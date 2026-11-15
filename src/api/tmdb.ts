@@ -1,5 +1,8 @@
 const API_URL = 'https://api.themoviedb.org/3'
 const API_KEY: string | undefined = import.meta.env.VITE_TMDB_API_KEY
+const LANGUAGE = 'en-US'
+// TMDB never serves pages beyond 500, whatever total_pages says.
+const MAX_PAGE = 500
 
 export const POSTER_URL = 'https://image.tmdb.org/t/p/w342'
 export const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280'
@@ -10,8 +13,10 @@ export interface Movie {
   title: string
   overview: string
   poster_path: string | null
+  backdrop_path: string | null
   release_date: string
   vote_average: number
+  genre_ids: number[]
 }
 
 export interface MoviesResponse {
@@ -19,6 +24,11 @@ export interface MoviesResponse {
   results: Movie[]
   total_pages: number
   total_results: number
+}
+
+export interface Genre {
+  id: number
+  name: string
 }
 
 export interface CastMember {
@@ -36,13 +46,26 @@ export interface Video {
   type: string
 }
 
-export interface MovieDetails extends Movie {
+export interface MovieDetails extends Omit<Movie, 'genre_ids'> {
   tagline: string
   runtime: number | null
-  backdrop_path: string | null
-  genres: { id: number; name: string }[]
+  genres: Genre[]
   credits: { cast: CastMember[] }
   videos: { results: Video[] }
+}
+
+export const SORT_OPTIONS = {
+  popular: 'Most popular',
+  top_rated: 'Top rated',
+  newest: 'Newest',
+} as const
+
+export type SortKey = keyof typeof SORT_OPTIONS
+
+export interface DiscoverFilters {
+  genre: string
+  year: string
+  sort: SortKey
 }
 
 export class NotFoundError extends Error {
@@ -59,6 +82,21 @@ export class MissingApiKeyError extends Error {
   }
 }
 
+// Errors that will not go away on a second attempt.
+export function shouldRetry(failureCount: number, error: Error) {
+  return (
+    !(error instanceof MissingApiKeyError) &&
+    !(error instanceof NotFoundError) &&
+    failureCount < 2
+  )
+}
+
+export function getNextPage(lastPage: MoviesResponse) {
+  const lastAvailable = Math.min(lastPage.total_pages, MAX_PAGE)
+
+  return lastPage.page < lastAvailable ? lastPage.page + 1 : undefined
+}
+
 async function request<T>(
   path: string,
   params: Record<string, string>,
@@ -70,6 +108,8 @@ async function request<T>(
 
   const url = new URL(API_URL + path)
   const headers: Record<string, string> = { accept: 'application/json' }
+
+  url.searchParams.set('language', LANGUAGE)
 
   Object.entries(params).forEach(([key, value]) => {
     url.searchParams.set(key, value)
@@ -95,22 +135,58 @@ async function request<T>(
   return response.json() as Promise<T>
 }
 
-export function getPopularMovies(signal?: AbortSignal) {
-  return request<MoviesResponse>('/movie/popular', { language: 'en-US' }, signal)
+export function discoverMovies(
+  { genre, year, sort }: DiscoverFilters,
+  page: number,
+  signal?: AbortSignal,
+) {
+  const params: Record<string, string> = {
+    page: String(page),
+    include_adult: 'false',
+    sort_by: 'popularity.desc',
+  }
+
+  if (sort === 'top_rated') {
+    params.sort_by = 'vote_average.desc'
+    // Without a vote threshold the top is full of films with a single 10/10.
+    params['vote_count.gte'] = '500'
+  }
+
+  if (sort === 'newest') {
+    params.sort_by = 'primary_release_date.desc'
+    params['primary_release_date.lte'] = new Date().toISOString().slice(0, 10)
+    params['vote_count.gte'] = '20'
+  }
+
+  if (genre) {
+    params.with_genres = genre
+  }
+
+  if (year) {
+    params.primary_release_year = year
+  }
+
+  return request<MoviesResponse>('/discover/movie', params, signal)
+}
+
+export function searchMovies(query: string, page: number, signal?: AbortSignal) {
+  return request<MoviesResponse>(
+    '/search/movie',
+    { query, page: String(page), include_adult: 'false' },
+    signal,
+  )
+}
+
+export async function getGenres(signal?: AbortSignal) {
+  const data = await request<{ genres: Genre[] }>('/genre/movie/list', {}, signal)
+
+  return data.genres
 }
 
 export function getMovie(id: string, signal?: AbortSignal) {
   return request<MovieDetails>(
     `/movie/${encodeURIComponent(id)}`,
-    { language: 'en-US', append_to_response: 'credits,videos' },
-    signal,
-  )
-}
-
-export function searchMovies(query: string, signal?: AbortSignal) {
-  return request<MoviesResponse>(
-    '/search/movie',
-    { query, language: 'en-US', include_adult: 'false' },
+    { append_to_response: 'credits,videos' },
     signal,
   )
 }

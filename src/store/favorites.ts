@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import type { Movie } from '../api/tmdb'
 
+// Just the fields a card needs; both list items and full details fit.
+export type MovieSummary = Omit<Movie, 'genre_ids'>
+
 const STORAGE_KEY = 'movie-night-picker:favorites'
 const listeners = new Set<() => void>()
 
-function read(): Movie[] {
+function read(): MovieSummary[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
 
@@ -36,19 +39,20 @@ window.addEventListener('storage', event => {
   }
 })
 
-export function toggleFavorite(movie: Movie) {
+export function toggleFavorite(movie: MovieSummary) {
   const exists = favorites.some(item => item.id === movie.id)
 
   favorites = exists
     ? favorites.filter(item => item.id !== movie.id)
     : [
         ...favorites,
-        // Store only what a card needs, not the whole API response.
+        // Copy field by field so a full API response is not stored.
         {
           id: movie.id,
           title: movie.title,
           overview: movie.overview,
           poster_path: movie.poster_path,
+          backdrop_path: movie.backdrop_path,
           release_date: movie.release_date,
           vote_average: movie.vote_average,
         },

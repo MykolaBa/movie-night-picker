@@ -1,33 +1,34 @@
 import { Link } from 'react-router-dom'
-import { MovieCard } from '../components/MovieCard'
-import { MOVIE_GRID } from '../components/movieGrid'
+import { MovieGrid } from '../components/MovieGrid'
+import { buttonStyles } from '../components/ui/buttonStyles'
+import { Container } from '../components/ui/Container'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useFavorites } from '../store/favorites'
 
 export function WatchlistPage() {
   const favorites = useFavorites()
 
+  if (favorites.length === 0) {
+    return (
+      <EmptyState
+        title="Your watchlist is empty"
+        text="Tap the heart on any movie to save it for later."
+      >
+        <Link to="/" className={buttonStyles('primary')}>
+          Browse movies
+        </Link>
+      </EmptyState>
+    )
+  }
+
   return (
-    <>
-      <h1 className="mb-6 text-lg font-semibold text-slate-300">
+    <Container className="py-8">
+      <h1 className="mb-6 font-display text-4xl tracking-wide sm:text-5xl">
         Your watchlist
+        <span className="ml-3 text-muted">{favorites.length}</span>
       </h1>
 
-      {favorites.length === 0 ? (
-        <div className="py-16 text-center text-slate-400">
-          <p className="mb-4">
-            Nothing here yet. Tap ♡ on a movie to save it for later.
-          </p>
-          <Link to="/" className="font-semibold text-amber-400 hover:underline">
-            Browse movies
-          </Link>
-        </div>
-      ) : (
-        <div className={MOVIE_GRID}>
-          {favorites.map(movie => (
-            <MovieCard key={movie.id} movie={movie} />
-          ))}
-        </div>
-      )}
-    </>
+      <MovieGrid movies={favorites} />
+    </Container>
   )
 }

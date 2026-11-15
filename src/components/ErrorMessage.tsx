@@ -1,4 +1,5 @@
 import { MissingApiKeyError } from '../api/tmdb'
+import { Button } from './ui/Button'
 
 interface Props {
   error: Error
@@ -9,7 +10,7 @@ export function ErrorMessage({ error, onRetry }: Props) {
   return (
     <div
       role="alert"
-      className="rounded-xl bg-slate-900 p-6 text-center ring-1 ring-red-500/40"
+      className="rounded-2xl bg-surface p-8 text-center ring-1 ring-danger/40"
     >
       {error instanceof MissingApiKeyError ? (
         <p>
@@ -20,13 +21,7 @@ export function ErrorMessage({ error, onRetry }: Props) {
       ) : (
         <>
           <p className="mb-4">Something went wrong while loading movies.</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300"
-          >
-            Try again
-          </button>
+          <Button onClick={onRetry}>Try again</Button>
         </>
       )}
     </div>
