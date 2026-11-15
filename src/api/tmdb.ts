@@ -7,6 +7,7 @@ const MAX_PAGE = 500
 export const POSTER_URL = 'https://image.tmdb.org/t/p/w342'
 export const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280'
 export const PROFILE_URL = 'https://image.tmdb.org/t/p/w185'
+export const THUMB_URL = 'https://image.tmdb.org/t/p/w92'
 
 export interface Movie {
   id: number
@@ -44,6 +45,7 @@ export interface Video {
   name: string
   site: string
   type: string
+  official: boolean
 }
 
 export interface MovieDetails extends Omit<Movie, 'genre_ids'> {
@@ -169,12 +171,56 @@ export function discoverMovies(
   return request<MoviesResponse>('/discover/movie', params, signal)
 }
 
-export function searchMovies(query: string, page: number, signal?: AbortSignal) {
-  return request<MoviesResponse>(
-    '/search/movie',
-    { query, page: String(page), include_adult: 'false' },
+export function searchMovies(
+  query: string,
+  year: string,
+  page: number,
+  signal?: AbortSignal,
+) {
+  const params: Record<string, string> = {
+    query,
+    page: String(page),
+    include_adult: 'false',
+  }
+
+  if (year) {
+    params.primary_release_year = year
+  }
+
+  return request<MoviesResponse>('/search/movie', params, signal)
+}
+
+export async function getMovieVideos(id: number, signal?: AbortSignal) {
+  const data = await request<{ results: Video[] }>(
+    `/movie/${id}/videos`,
+    {},
     signal,
   )
+
+  return data.results
+}
+
+const VIDEO_PRIORITY = {
+  trailer: ['Trailer', 'Teaser', 'Clip'],
+  clip: ['Clip', 'Teaser', 'Trailer'],
+}
+
+// YouTube ids of a movie's videos, best candidate first. Several are
+// returned because some videos cannot be embedded on other sites.
+export function pickVideoKeys(
+  videos: Video[],
+  prefer: keyof typeof VIDEO_PRIORITY,
+) {
+  const order = VIDEO_PRIORITY[prefer]
+
+  return videos
+    .filter(video => video.site === 'YouTube' && order.includes(video.type))
+    .sort(
+      (a, b) =>
+        order.indexOf(a.type) - order.indexOf(b.type) ||
+        Number(b.official) - Number(a.official),
+    )
+    .map(video => video.key)
 }
 
 export async function getGenres(signal?: AbortSignal) {

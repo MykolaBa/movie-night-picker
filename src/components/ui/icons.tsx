@@ -63,6 +63,27 @@ export function MoonIcon(props: IconProps) {
   )
 }
 
+export function CloseIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </Icon>
+  )
+}
+
+export function VolumeIcon({ muted = false, ...props }: IconProps & { muted?: boolean }) {
+  return (
+    <Icon {...props}>
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      {muted ? (
+        <path d="m22 9-6 6M16 9l6 6" />
+      ) : (
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+      )}
+    </Icon>
+  )
+}
+
 export function ArrowLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>

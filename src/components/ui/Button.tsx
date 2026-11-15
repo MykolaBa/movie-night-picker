@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { buttonStyles } from './buttonStyles'
 import type { ButtonSize, ButtonVariant } from './buttonStyles'
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends ComponentProps<'button'> {
   variant?: ButtonVariant
   size?: ButtonSize
 }

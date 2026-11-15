@@ -1,19 +1,23 @@
+import { useCallback, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useFavorites } from '../store/favorites'
 import { toggleTheme, useTheme } from '../store/theme'
+import { SearchPanel } from './SearchPanel'
 import { Button } from './ui/Button'
 import { Container } from './ui/Container'
-import { HeartIcon, MoonIcon, SunIcon } from './ui/icons'
-
-function navLinkClass({ isActive }: { isActive: boolean }) {
-  return `flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold transition hover:text-ink ${
-    isActive ? 'text-accent' : 'text-muted'
-  }`
-}
+import { HeartIcon, MoonIcon, SearchIcon, SunIcon } from './ui/icons'
 
 export function Layout() {
   const favoritesCount = useFavorites().length
   const theme = useTheme()
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
+
+  const closeSearch = useCallback(() => {
+    setIsSearchOpen(false)
+    // Put keyboard users back where they were.
+    searchButtonRef.current?.focus()
+  }, [])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -27,16 +31,25 @@ export function Layout() {
           </Link>
 
           <nav className="flex items-center gap-1" aria-label="Main">
-            <NavLink
-              to="/"
-              end
-              className={state => `max-sm:hidden ${navLinkClass(state)}`}
+            <Button
+              ref={searchButtonRef}
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search and filter movies"
             >
-              Discover
-            </NavLink>
+              <SearchIcon />
+            </Button>
 
-            <NavLink to="/watchlist" className={navLinkClass}>
-              <HeartIcon className="text-base" />
+            <NavLink
+              to="/watchlist"
+              className={({ isActive }) =>
+                `flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold transition hover:text-ink ${
+                  isActive ? 'text-accent' : 'text-muted'
+                }`
+              }
+            >
+              <HeartIcon className="text-lg" />
               <span className="hidden sm:inline">Watchlist</span>
               {favoritesCount > 0 && (
                 <span
@@ -70,6 +83,8 @@ export function Layout() {
           TMDB.
         </Container>
       </footer>
+
+      {isSearchOpen && <SearchPanel onClose={closeSearch} />}
     </div>
   )
 }

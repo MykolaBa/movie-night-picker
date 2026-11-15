@@ -48,6 +48,17 @@
   --danger: #b91c1c;
 }
 
+@theme {
+  --animate-pop: pop 180ms ease-out;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+}
+
 @layer base {
   body {
     @apply bg-bg font-sans text-ink antialiased;
