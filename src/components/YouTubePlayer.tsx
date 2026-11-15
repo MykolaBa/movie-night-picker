@@ -7,6 +7,9 @@ interface Props {
   muted?: boolean
   // Seconds to skip at the beginning (studio logos, rating cards).
   start?: number
+  // Replay this many seconds from `start` forever, like a GIF. The video
+  // never reaches its end, so YouTube's "watch next" screen never shows.
+  loopSeconds?: number
   onPlaying?: () => void
   onEnded?: () => void
   onError?: () => void
@@ -19,6 +22,7 @@ export function YouTubePlayer({
   videoId,
   muted = true,
   start = 0,
+  loopSeconds,
   onPlaying,
   onEnded,
   onError,
@@ -41,11 +45,17 @@ export function YouTubePlayer({
 
     let cancelled = false
     let player: YouTubePlayerInstance | null = null
+    let loopTimer: ReturnType<typeof setInterval> | undefined
     // YouTube replaces the element it is given with an iframe, so hand it
     // a node React does not manage.
     const mount = document.createElement('div')
 
     host.append(mount)
+
+    const restart = () => {
+      player?.seekTo(start, true)
+      player?.playVideo()
+    }
 
     loadYouTubeApi()
       .then(api => {
@@ -84,11 +94,20 @@ export function YouTubePlayer({
             },
             onStateChange: event => {
               if (event.data === PLAYER_STATE.playing) {
+                if (loopSeconds && !loopTimer) {
+                  loopTimer = setInterval(restart, loopSeconds * 1000)
+                }
+
                 latest.current.onPlaying?.()
               }
 
               if (event.data === PLAYER_STATE.ended) {
-                latest.current.onEnded?.()
+                // A video shorter than the loop still has to start over.
+                if (loopSeconds) {
+                  restart()
+                } else {
+                  latest.current.onEnded?.()
+                }
               }
             },
             onError: () => latest.current.onError?.(),
@@ -100,6 +119,7 @@ export function YouTubePlayer({
     return () => {
       cancelled = true
       playerRef.current = null
+      clearInterval(loopTimer)
 
       try {
         player?.destroy()
@@ -109,7 +129,7 @@ export function YouTubePlayer({
 
       host.replaceChildren()
     }
-  }, [videoId, start])
+  }, [videoId, start, loopSeconds])
 
   useEffect(() => {
     if (muted) {
