@@ -92,8 +92,8 @@ export function HeroVideo({ movies }: Props) {
         <div
           // Many trailers are wider than 16:9 and carry black bars at the
           // top and bottom; the extra zoom crops those away.
-          className={`absolute left-1/2 top-1/2 aspect-video -translate-x-1/2 -translate-y-1/2 scale-[1.35] transition-opacity duration-1000 ${
-            isPlaying ? 'opacity-100' : 'opacity-0'
+          className={`absolute left-1/2 top-1/2 aspect-video -translate-x-1/2 -translate-y-1/2 scale-[1.35] transition-opacity ${
+            isPlaying ? 'opacity-100 duration-1000' : 'opacity-0 duration-75'
           }`}
           style={{ width: COVER_WIDTH }}
         >
@@ -103,6 +103,7 @@ export function HeroVideo({ movies }: Props) {
             muted={muted}
             start={10}
             onPlaying={() => setPlayingKey(activeKey)}
+            onPaused={() => setPlayingKey(undefined)}
             onEnded={() => setIndex(current => (current + 1) % movieCount)}
             onError={skipVideo}
             className="h-full w-full"

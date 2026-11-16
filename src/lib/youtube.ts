@@ -38,7 +38,7 @@ declare global {
   }
 }
 
-export const PLAYER_STATE = { ended: 0, playing: 1 }
+export const PLAYER_STATE = { ended: 0, playing: 1, paused: 2 }
 
 let apiPromise: Promise<YouTubeApi> | null = null
 

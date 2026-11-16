@@ -2,38 +2,48 @@ import { useEffect, useRef } from 'react'
 import { loadYouTubeApi, PLAYER_STATE } from '../lib/youtube'
 import type { YouTubePlayerInstance } from '../lib/youtube'
 
+// YouTube shows a large pause icon over the video for about 3.5 seconds each
+// time playback starts or resumes (measured), plus its title at the start.
+// A page cannot remove them, so the video is reported as "playing" only once
+// they are gone, and as "paused" the instant it stops; the owner hides it.
+const SETTLE_MS = 3800
+const RESUME_MS = 250
+
 interface Props {
   videoId: string
   muted?: boolean
   // Seconds to skip at the beginning (studio logos, rating cards).
   start?: number
-  // Replay this many seconds from `start` forever, like a GIF. The video
-  // never reaches its end, so YouTube's "watch next" screen never shows.
-  loopSeconds?: number
+  // Start over from `start` when the video ends, instead of reporting it.
+  loop?: boolean
+  // The video is running and free of YouTube's overlays: safe to show.
   onPlaying?: () => void
+  // The video stopped for a moment and should be hidden until onPlaying.
+  onPaused?: () => void
   onEnded?: () => void
   onError?: () => void
   className?: string
 }
 
 // A chromeless, autoplaying YouTube video used as decoration: it ignores
-// the mouse and reports when it really starts, ends or fails.
+// the mouse, never stays paused, and reports when it is fit to be seen.
 export function YouTubePlayer({
   videoId,
   muted = true,
   start = 0,
-  loopSeconds,
+  loop = false,
   onPlaying,
+  onPaused,
   onEnded,
   onError,
   className = '',
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YouTubePlayerInstance>(null)
-  const latest = useRef({ muted, onPlaying, onEnded, onError })
+  const latest = useRef({ muted, onPlaying, onPaused, onEnded, onError })
 
   useEffect(() => {
-    latest.current = { muted, onPlaying, onEnded, onError }
+    latest.current = { muted, onPlaying, onPaused, onEnded, onError }
   })
 
   useEffect(() => {
@@ -45,17 +55,22 @@ export function YouTubePlayer({
 
     let cancelled = false
     let player: YouTubePlayerInstance | null = null
-    let loopTimer: ReturnType<typeof setInterval> | undefined
+    let settleTimer: ReturnType<typeof setTimeout> | undefined
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined
     // YouTube replaces the element it is given with an iframe, so hand it
     // a node React does not manage.
     const mount = document.createElement('div')
 
     host.append(mount)
 
-    const restart = () => {
-      player?.seekTo(start, true)
-      player?.playVideo()
+    const resume = () => {
+      // A hidden tab may refuse to play; try again when it is shown.
+      if (!document.hidden) {
+        player?.playVideo()
+      }
     }
+
+    document.addEventListener('visibilitychange', resume)
 
     loadYouTubeApi()
       .then(api => {
@@ -94,17 +109,31 @@ export function YouTubePlayer({
             },
             onStateChange: event => {
               if (event.data === PLAYER_STATE.playing) {
-                if (loopSeconds && !loopTimer) {
-                  loopTimer = setInterval(restart, loopSeconds * 1000)
-                }
+                clearTimeout(settleTimer)
+                settleTimer = setTimeout(
+                  () => latest.current.onPlaying?.(),
+                  SETTLE_MS,
+                )
+              }
 
-                latest.current.onPlaying?.()
+              if (event.data === PLAYER_STATE.paused) {
+                clearTimeout(settleTimer)
+                latest.current.onPaused?.()
+
+                // Nothing here is meant to be paused: the browser or
+                // YouTube did it, so start again.
+                clearTimeout(resumeTimer)
+                resumeTimer = setTimeout(resume, RESUME_MS)
               }
 
               if (event.data === PLAYER_STATE.ended) {
-                // A video shorter than the loop still has to start over.
-                if (loopSeconds) {
-                  restart()
+                if (loop) {
+                  // Hidden while it rewinds: both the end screen and the
+                  // restart bring YouTube's overlays back.
+                  clearTimeout(settleTimer)
+                  latest.current.onPaused?.()
+                  event.target.seekTo(start, true)
+                  event.target.playVideo()
                 } else {
                   latest.current.onEnded?.()
                 }
@@ -119,7 +148,9 @@ export function YouTubePlayer({
     return () => {
       cancelled = true
       playerRef.current = null
-      clearInterval(loopTimer)
+      clearTimeout(settleTimer)
+      clearTimeout(resumeTimer)
+      document.removeEventListener('visibilitychange', resume)
 
       try {
         player?.destroy()
@@ -129,7 +160,7 @@ export function YouTubePlayer({
 
       host.replaceChildren()
     }
-  }, [videoId, start, loopSeconds])
+  }, [videoId, start, loop])
 
   useEffect(() => {
     if (muted) {

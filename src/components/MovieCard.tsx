@@ -7,7 +7,7 @@ import { MovieCardVideo } from './MovieCardVideo'
 import { StarIcon } from './ui/icons'
 
 // Long enough that moving the mouse across the grid does not start videos.
-const VIDEO_DELAY = 350
+const VIDEO_DELAY = 200
 
 interface Props {
   movie: MovieSummary

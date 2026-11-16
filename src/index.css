@@ -51,6 +51,15 @@
 @theme {
   --animate-pop: pop 180ms ease-out;
 
+  /* Roughly how long a card video takes to become showable. */
+  --animate-loading: loading 5s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+
+  @keyframes loading {
+    from {
+      scale: 0 1;
+    }
+  }
+
   @keyframes pop {
     from {
       opacity: 0;
