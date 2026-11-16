@@ -3,20 +3,21 @@ import { Link } from 'react-router-dom'
 import { CARD_URL, POSTER_URL } from '../api/tmdb'
 import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
+import { MovieCardStills } from './MovieCardStills'
 import { MovieCardVideo } from './MovieCardVideo'
 import { StarIcon } from './ui/icons'
 
-// Long enough that moving the mouse across the grid does not start videos.
-const VIDEO_DELAY = 200
+// Long enough that moving the mouse across the grid does not start previews.
+const HOVER_DELAY = 150
 
 interface Props {
   movie: MovieSummary
 }
 
-// A landscape card: a still from the film with the title over it. The shape
-// matches video, so the clip played on hover fills the card uncropped.
+// A landscape card: a still from the film with the title over it. On hover
+// it comes alive: more stills right away, then a clip once that is ready.
 export function MovieCard({ movie }: Props) {
-  const [showVideo, setShowVideo] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const year = movie.release_date ? movie.release_date.slice(0, 4) : null
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : null
@@ -28,15 +29,15 @@ export function MovieCard({ movie }: Props) {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const handleMouseEnter = () => {
-    // Touch screens fire mouse events on tap; the video is for real hover.
+    // Touch screens fire mouse events on tap; previews are for real hover.
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      timerRef.current = setTimeout(() => setShowVideo(true), VIDEO_DELAY)
+      timerRef.current = setTimeout(() => setIsHovered(true), HOVER_DELAY)
     }
   }
 
   const handleMouseLeave = () => {
     clearTimeout(timerRef.current)
-    setShowVideo(false)
+    setIsHovered(false)
   }
 
   return (
@@ -58,7 +59,15 @@ export function MovieCard({ movie }: Props) {
           />
         )}
 
-        {showVideo && <MovieCardVideo movieId={movie.id} />}
+        {isHovered && (
+          <>
+            <MovieCardStills
+              movieId={movie.id}
+              currentPath={movie.backdrop_path}
+            />
+            <MovieCardVideo movieId={movie.id} />
+          </>
+        )}
 
         {/* Always dark, like the hero: the text sits on an image. */}
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-14 text-white">

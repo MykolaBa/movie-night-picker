@@ -20,7 +20,13 @@
   --color-danger: var(--danger);
 }
 
-:root {
+/*
+  Dark is the default. Any element can also opt into it with
+  data-theme="dark" (plus text-ink to pick the colour up), which is how
+  parts that sit on top of imagery stay readable in the light theme.
+*/
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0a0a0f;
   --surface: #14141c;
@@ -51,12 +57,16 @@
 @theme {
   --animate-pop: pop 180ms ease-out;
 
-  /* Roughly how long a card video takes to become showable. */
-  --animate-loading: loading 5s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+  /* A slow push-in that makes a still image feel alive. */
+  --animate-drift: drift 2.6s linear forwards;
 
-  @keyframes loading {
+  @keyframes drift {
     from {
-      scale: 0 1;
+      scale: 1;
+    }
+
+    to {
+      scale: 1.08;
     }
   }
 

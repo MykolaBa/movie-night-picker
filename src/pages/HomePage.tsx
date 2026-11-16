@@ -55,7 +55,7 @@ export function HomePage() {
   return (
     <>
       {isPending && (
-        <div className="h-[85svh] min-h-[32rem] animate-pulse bg-raised" />
+        <div className="h-[85svh] min-h-[32rem] animate-pulse bg-neutral-900" />
       )}
 
       {heroMovies.length > 0 && <HeroVideo movies={heroMovies} />}

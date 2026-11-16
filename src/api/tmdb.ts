@@ -201,6 +201,18 @@ export async function getMovieVideos(id: number, signal?: AbortSignal) {
   return data.results
 }
 
+// Paths of extra stills from a movie. Only images without a language are
+// requested: those are clean frames, without the title printed on them.
+export async function getMovieStills(id: number, signal?: AbortSignal) {
+  const data = await request<{ backdrops: { file_path: string }[] }>(
+    `/movie/${id}/images`,
+    { include_image_language: 'null' },
+    signal,
+  )
+
+  return data.backdrops.map(image => image.file_path)
+}
+
 const VIDEO_PRIORITY = {
   trailer: ['Trailer', 'Teaser', 'Clip'],
   clip: ['Clip', 'Teaser', 'Trailer'],

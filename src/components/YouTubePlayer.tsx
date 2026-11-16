@@ -8,6 +8,8 @@ import type { YouTubePlayerInstance } from '../lib/youtube'
 // they are gone, and as "paused" the instant it stops; the owner hides it.
 const SETTLE_MS = 3800
 const RESUME_MS = 250
+// The least a video must run after `start` to be worth showing at all.
+const MIN_PLAY_SECONDS = 15
 
 interface Props {
   videoId: string
@@ -109,6 +111,15 @@ export function YouTubePlayer({
             },
             onStateChange: event => {
               if (event.data === PLAYER_STATE.playing) {
+                const duration = event.target.getDuration()
+
+                // A clip this short would end before it could be shown.
+                if (duration > 0 && duration < start + MIN_PLAY_SECONDS) {
+                  latest.current.onError?.()
+
+                  return
+                }
+
                 clearTimeout(settleTimer)
                 settleTimer = setTimeout(
                   () => latest.current.onPlaying?.(),

@@ -113,6 +113,8 @@ export function HeroVideo({ movies }: Props) {
 
       {/* The hero stays dark in both themes so the text is always readable. */}
       <div className="absolute inset-0 bg-linear-to-r from-black/85 via-black/40 to-transparent" />
+      {/* Keeps the see-through header readable over bright scenes. */}
+      <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/70 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-bg to-transparent" />
 
       <Container className="relative flex h-full flex-col justify-end pb-24">
