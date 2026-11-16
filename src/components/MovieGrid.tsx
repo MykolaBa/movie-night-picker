@@ -12,7 +12,7 @@ export function MovieGrid({ movies, skeletons = 0, dimmed = false }: Props) {
   return (
     <div
       aria-busy={skeletons > 0}
-      className={`grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 ${
+      className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${
         dimmed ? 'opacity-50' : ''
       }`}
     >

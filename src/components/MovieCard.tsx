@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { POSTER_URL } from '../api/tmdb'
+import { CARD_URL, POSTER_URL } from '../api/tmdb'
 import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
 import { MovieCardVideo } from './MovieCardVideo'
@@ -13,11 +13,17 @@ interface Props {
   movie: MovieSummary
 }
 
+// A landscape card: a still from the film with the title over it. The shape
+// matches video, so the clip played on hover fills the card uncropped.
 export function MovieCard({ movie }: Props) {
   const [showVideo, setShowVideo] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const year = movie.release_date ? movie.release_date.slice(0, 4) : '—'
+  const year = movie.release_date ? movie.release_date.slice(0, 4) : null
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : null
+  // Films without a still fall back to the poster, cropped to the card.
+  const image = movie.backdrop_path
+    ? CARD_URL + movie.backdrop_path
+    : movie.poster_path && POSTER_URL + movie.poster_path
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
@@ -39,52 +45,47 @@ export function MovieCard({ movie }: Props) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <Link to={`/movie/${movie.id}`} className="block rounded-2xl">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-2xl bg-raised shadow-lg ring-1 ring-line transition duration-300 group-hover:shadow-2xl group-hover:ring-accent">
-          {movie.poster_path ? (
-            <img
-              src={POSTER_URL + movie.poster_path}
-              alt={`${movie.title} poster`}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center px-4 text-center font-display text-2xl tracking-wide text-muted">
-              {movie.title}
-            </div>
-          )}
+      <Link
+        to={`/movie/${movie.id}`}
+        className="relative block aspect-video overflow-hidden rounded-2xl bg-raised shadow-lg ring-1 ring-line transition duration-300 group-hover:shadow-2xl group-hover:ring-2 group-hover:ring-accent"
+      >
+        {image && (
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        )}
 
-          {showVideo && <MovieCardVideo movieId={movie.id} />}
+        {showVideo && <MovieCardVideo movieId={movie.id} />}
 
-          {rating && (
-            <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs font-semibold text-white backdrop-blur">
-              <StarIcon className="text-amber-400" />
-              {rating}
-            </span>
-          )}
-        </div>
-
-        <div className="px-1 pt-3">
-          <h3 className="truncate font-semibold" title={movie.title}>
+        {/* Always dark, like the hero: the text sits on an image. */}
+        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-14 text-white">
+          <h3
+            className="truncate font-display text-2xl leading-none tracking-wide"
+            title={movie.title}
+          >
             {movie.title}
           </h3>
-          <p className="text-sm text-muted">{year}</p>
+
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-white/75">
+            {rating && (
+              <span className="flex items-center gap-1 font-semibold text-white">
+                <StarIcon className="text-amber-400" />
+                {rating}
+              </span>
+            )}
+            {year}
+          </p>
         </div>
       </Link>
 
-      <FavoriteButton movie={movie} className="absolute right-2 top-2" />
+      <FavoriteButton movie={movie} className="absolute right-3 top-3" />
     </article>
   )
 }
 
 export function MovieCardSkeleton() {
-  return (
-    <div className="animate-pulse">
-      <div className="aspect-[2/3] rounded-2xl bg-raised" />
-      <div className="space-y-2 px-1 pt-3">
-        <div className="h-4 w-3/4 rounded bg-raised" />
-        <div className="h-3 w-1/4 rounded bg-raised" />
-      </div>
-    </div>
-  )
+  return <div className="aspect-video animate-pulse rounded-2xl bg-raised" />
 }

@@ -6,6 +6,7 @@ const MAX_PAGE = 500
 
 export const POSTER_URL = 'https://image.tmdb.org/t/p/w342'
 export const BACKDROP_URL = 'https://image.tmdb.org/t/p/w1280'
+export const CARD_URL = 'https://image.tmdb.org/t/p/w780'
 export const PROFILE_URL = 'https://image.tmdb.org/t/p/w185'
 export const THUMB_URL = 'https://image.tmdb.org/t/p/w92'
 
