@@ -6,6 +6,7 @@ import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
 import { buttonStyles } from './ui/buttonStyles'
 import { Container } from './ui/Container'
+import { ExpandableText } from './ui/ExpandableText'
 import { VolumeIcon } from './ui/icons'
 import { YouTubePlayer } from './YouTubePlayer'
 
@@ -39,6 +40,9 @@ export function HeroVideo({ movies }: Props) {
   const activeKey = !reducedMotion && inView ? videoKey : undefined
   const isPlaying = activeKey !== undefined && playingKey === activeKey
   const movieCount = movies.length
+  // Remembering which film was expanded collapses the text on the next one.
+  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const isExpanded = expandedId === movie.id
 
   useEffect(() => {
     const section = sectionRef.current
@@ -57,7 +61,8 @@ export function HeroVideo({ movies }: Props) {
   }, [])
 
   useEffect(() => {
-    if (reducedMotion || !inView || movieCount < 2) {
+    // Do not switch films under someone reading the full description.
+    if (reducedMotion || !inView || movieCount < 2 || isExpanded) {
       return
     }
 
@@ -67,7 +72,7 @@ export function HeroVideo({ movies }: Props) {
     )
 
     return () => clearTimeout(timerId)
-  }, [index, isPlaying, inView, reducedMotion, movieCount])
+  }, [index, isPlaying, inView, reducedMotion, movieCount, isExpanded])
 
   return (
     <section
@@ -116,9 +121,12 @@ export function HeroVideo({ movies }: Props) {
         <h1 className="mt-2 max-w-3xl font-display text-5xl leading-none tracking-wide sm:text-7xl lg:text-8xl">
           {movie.title}
         </h1>
-        <p className="mt-4 line-clamp-3 max-w-xl text-white/80">
-          {movie.overview}
-        </p>
+        <ExpandableText
+          text={movie.overview}
+          expanded={isExpanded}
+          onToggle={() => setExpandedId(isExpanded ? null : movie.id)}
+          className="mt-4 max-w-xl text-white/80"
+        />
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link to={`/movie/${movie.id}`} className={buttonStyles('primary')}>

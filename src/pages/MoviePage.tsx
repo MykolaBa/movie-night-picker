@@ -103,6 +103,19 @@ export function MoviePage() {
 
   return (
     <article>
+      {/*
+        Follows the reader down the page, just below the header. It has no
+        height of its own, so it floats over the content instead of pushing
+        it down, and only the button itself catches clicks.
+      */}
+      <div className="pointer-events-none sticky top-20 z-30 h-0">
+        <Container>
+          <div className="pointer-events-auto inline-block rounded-full shadow-lg">
+            {backButton}
+          </div>
+        </Container>
+      </div>
+
       <div className="relative overflow-hidden">
         {movie.backdrop_path && (
           <img
@@ -113,10 +126,8 @@ export function MoviePage() {
         )}
         <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/85 to-bg/40" />
 
-        <Container className="relative pb-10 pt-8">
-          {backButton}
-
-          <div className="mt-8 flex flex-col gap-8 md:flex-row md:items-end">
+        <Container className="relative pb-10 pt-20">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end">
             <div className="w-48 shrink-0 md:w-64">
               {movie.poster_path ? (
                 <img
