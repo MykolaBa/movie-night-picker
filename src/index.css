@@ -57,16 +57,20 @@
 @theme {
   --animate-pop: pop 180ms ease-out;
 
-  /* A slow push-in that makes a still image feel alive. */
-  --animate-drift: drift 2.6s linear forwards;
+  /*
+    Draws the ring of the badge that sits on a card video while YouTube's
+    own icon is on screen. Keep the duration equal to SETTLE_MS in
+    YouTubePlayer.tsx.
+  */
+  --animate-ring: ring 3.8s linear forwards;
 
-  @keyframes drift {
+  @keyframes ring {
     from {
-      scale: 1;
+      stroke-dashoffset: 100;
     }
 
     to {
-      scale: 1.08;
+      stroke-dashoffset: 0;
     }
   }
 

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { CARD_URL, POSTER_URL } from '../api/tmdb'
 import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
-import { MovieCardStills } from './MovieCardStills'
 import { MovieCardVideo } from './MovieCardVideo'
 import { StarIcon } from './ui/icons'
 
@@ -15,7 +14,7 @@ interface Props {
 }
 
 // A landscape card: a still from the film with the title over it. On hover
-// it comes alive: more stills right away, then a clip once that is ready.
+// it turns into a clip from the film.
 export function MovieCard({ movie }: Props) {
   const [isHovered, setIsHovered] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -59,15 +58,7 @@ export function MovieCard({ movie }: Props) {
           />
         )}
 
-        {isHovered && (
-          <>
-            <MovieCardStills
-              movieId={movie.id}
-              currentPath={movie.backdrop_path}
-            />
-            <MovieCardVideo movieId={movie.id} />
-          </>
-        )}
+        {isHovered && <MovieCardVideo movieId={movie.id} />}
 
         {/* Always dark, like the hero: the text sits on an image. */}
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-14 text-white">

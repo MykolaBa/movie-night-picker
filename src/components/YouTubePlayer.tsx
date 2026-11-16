@@ -20,6 +20,9 @@ interface Props {
   loop?: boolean
   // The video is running and free of YouTube's overlays: safe to show.
   onPlaying?: () => void
+  // The picture is moving, but YouTube's overlays are still on it. For
+  // owners that would rather show the video now and cover the overlays.
+  onStart?: () => void
   // The video stopped for a moment and should be hidden until onPlaying.
   onPaused?: () => void
   onEnded?: () => void
@@ -35,6 +38,7 @@ export function YouTubePlayer({
   start = 0,
   loop = false,
   onPlaying,
+  onStart,
   onPaused,
   onEnded,
   onError,
@@ -42,10 +46,10 @@ export function YouTubePlayer({
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YouTubePlayerInstance>(null)
-  const latest = useRef({ muted, onPlaying, onPaused, onEnded, onError })
+  const latest = useRef({ muted, onPlaying, onStart, onPaused, onEnded, onError })
 
   useEffect(() => {
-    latest.current = { muted, onPlaying, onPaused, onEnded, onError }
+    latest.current = { muted, onPlaying, onStart, onPaused, onEnded, onError }
   })
 
   useEffect(() => {
@@ -120,6 +124,7 @@ export function YouTubePlayer({
                   return
                 }
 
+                latest.current.onStart?.()
                 clearTimeout(settleTimer)
                 settleTimer = setTimeout(
                   () => latest.current.onPlaying?.(),
