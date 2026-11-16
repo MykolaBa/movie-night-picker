@@ -1,7 +1,6 @@
 import type { RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useHeaderScroll } from '../hooks/useHeaderScroll'
-import { HEADER_VARIANT } from '../lib/headerVariant'
 import { useFavorites } from '../store/favorites'
 import { useHeaderTitle } from '../store/headerTitle'
 import { toggleTheme, useTheme } from '../store/theme'
@@ -34,32 +33,25 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
   const isHome = location.pathname === '/'
-  const isIsland = HEADER_VARIANT === 'island'
   const isMoviePage = location.pathname.startsWith('/movie/')
   // The home page opens with a video that is dark in both themes.
-  const onDarkImage = isHome && atTop && !isIsland
+  const onDarkImage = isHome && atTop
 
   // A page opened directly has no history entry to go back to.
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
-
-  const barStyle = atTop
-    ? 'border-b border-transparent'
-    : 'border-b border-line bg-bg/80 backdrop-blur-md'
 
   return (
     <header
       data-theme={onDarkImage ? 'dark' : undefined}
       className={`fixed inset-x-0 top-0 z-40 text-ink transition duration-300 ${
         hidden && !pinned ? '-translate-y-full' : ''
-      } ${isIsland ? 'px-3 pt-3' : barStyle}`}
+      } ${
+        atTop
+          ? 'border-b border-transparent'
+          : 'border-b border-line bg-bg/80 backdrop-blur-md'
+      }`}
     >
-      <div
-        className={`mx-auto flex items-center justify-between gap-2 ${
-          isIsland
-            ? 'h-14 max-w-5xl rounded-full bg-surface/85 pl-5 pr-2 shadow-xl ring-1 ring-line backdrop-blur-md'
-            : 'h-16 max-w-7xl px-4 sm:px-6'
-        }`}
-      >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-1">
           {!isHome && (
             <Button
