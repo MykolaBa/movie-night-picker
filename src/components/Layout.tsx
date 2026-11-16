@@ -1,17 +1,30 @@
 import { useCallback, useRef, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useFavorites } from '../store/favorites'
 import { toggleTheme, useTheme } from '../store/theme'
 import { SearchPanel } from './SearchPanel'
 import { Button } from './ui/Button'
 import { Container } from './ui/Container'
-import { HeartIcon, MoonIcon, SearchIcon, SunIcon } from './ui/icons'
+import {
+  ArrowLeftIcon,
+  HeartIcon,
+  MoonIcon,
+  SearchIcon,
+  SunIcon,
+} from './ui/icons'
 
 export function Layout() {
   const favoritesCount = useFavorites().length
   const theme = useTheme()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchButtonRef = useRef<HTMLButtonElement>(null)
+
+  const navigate = useNavigate()
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+
+  // A page opened directly has no history entry to go back to.
+  const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
 
   const closeSearch = useCallback(() => {
     setIsSearchOpen(false)
@@ -23,12 +36,26 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md">
         <Container className="flex h-16 items-center justify-between gap-2">
-          <Link
-            to="/"
-            className="font-display text-2xl tracking-wide sm:text-3xl"
-          >
-            Movie Night <span className="text-accent">Picker</span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-1">
+            {!isHome && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={goBack}
+                aria-label="Go back"
+                className="-ml-2"
+              >
+                <ArrowLeftIcon />
+              </Button>
+            )}
+
+            <Link
+              to="/"
+              className="truncate font-display text-2xl tracking-wide sm:text-3xl"
+            >
+              Movie Night <span className="text-accent">Picker</span>
+            </Link>
+          </div>
 
           <nav className="flex items-center gap-1" aria-label="Main">
             <Button

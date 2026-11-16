@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import {
   BACKDROP_URL,
   getMovie,
@@ -10,12 +10,11 @@ import {
 } from '../api/tmdb'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { FavoriteButton } from '../components/FavoriteButton'
-import { Button } from '../components/ui/Button'
 import { buttonStyles } from '../components/ui/buttonStyles'
 import { Chip } from '../components/ui/Chip'
 import { Container } from '../components/ui/Container'
 import { EmptyState } from '../components/ui/EmptyState'
-import { ArrowLeftIcon, StarIcon } from '../components/ui/icons'
+import { StarIcon } from '../components/ui/icons'
 
 const CAST_LIMIT = 12
 
@@ -32,8 +31,6 @@ function formatRuntime(minutes: number | null) {
 
 export function MoviePage() {
   const { movieId = '' } = useParams()
-  const navigate = useNavigate()
-  const location = useLocation()
 
   const { data: movie, error, isPending, refetch } = useQuery({
     queryKey: ['movie', movieId],
@@ -42,22 +39,11 @@ export function MoviePage() {
     retry: shouldRetry,
   })
 
-  // A page opened directly has no history entry to go back to.
-  const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
-
-  const backButton = (
-    <Button variant="secondary" size="sm" onClick={goBack}>
-      <ArrowLeftIcon />
-      Back
-    </Button>
-  )
-
   if (isPending) {
     return (
-      <Container className="py-8">
-        {backButton}
+      <Container className="py-10">
         <div
-          className="mt-8 flex animate-pulse flex-col gap-8 md:flex-row md:items-end"
+          className="flex animate-pulse flex-col gap-8 md:flex-row md:items-end"
           aria-busy="true"
         >
           <div className="aspect-[2/3] w-48 rounded-2xl bg-raised md:w-64" />
@@ -86,8 +72,7 @@ export function MoviePage() {
 
   if (error) {
     return (
-      <Container className="space-y-8 py-8">
-        {backButton}
+      <Container className="py-10">
         <ErrorMessage error={error} onRetry={() => refetch()} />
       </Container>
     )
@@ -103,19 +88,6 @@ export function MoviePage() {
 
   return (
     <article>
-      {/*
-        Follows the reader down the page, just below the header. It has no
-        height of its own, so it floats over the content instead of pushing
-        it down, and only the button itself catches clicks.
-      */}
-      <div className="pointer-events-none sticky top-20 z-30 h-0">
-        <Container>
-          <div className="pointer-events-auto inline-block rounded-full shadow-lg">
-            {backButton}
-          </div>
-        </Container>
-      </div>
-
       <div className="relative overflow-hidden">
         {movie.backdrop_path && (
           <img
@@ -126,7 +98,7 @@ export function MoviePage() {
         )}
         <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/85 to-bg/40" />
 
-        <Container className="relative pb-10 pt-20">
+        <Container className="relative pb-10 pt-10">
           <div className="flex flex-col gap-8 md:flex-row md:items-end">
             <div className="w-48 shrink-0 md:w-64">
               {movie.poster_path ? (
