@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   BACKDROP_URL,
@@ -16,10 +16,9 @@ import { Chip } from '../components/ui/Chip'
 import { Container } from '../components/ui/Container'
 import { EmptyState } from '../components/ui/EmptyState'
 import { StarIcon } from '../components/ui/icons'
-import { setHeaderTitle, setHeaderTitleVisible } from '../store/headerTitle'
+import { setHeaderTitle } from '../store/headerTitle'
 
 const CAST_LIMIT = 12
-const HEADER_HEIGHT = 64
 
 function formatRuntime(minutes: number | null) {
   if (!minutes) {
@@ -42,36 +41,13 @@ export function MoviePage() {
     retry: shouldRetry,
   })
 
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  const title = movie?.title
+  const title = movie?.title ?? null
 
-  // Once the big title has scrolled up out of view, the header carries it.
+  // On this page the header shows the film's name instead of the site's.
   useEffect(() => {
-    const heading = titleRef.current
-
-    if (!title || !heading) {
-      return
-    }
-
     setHeaderTitle(title)
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // Not visible *and* above the viewport: on a small screen the title
-        // can also start out below the fold, which must not count.
-        setHeaderTitleVisible(
-          !entry.isIntersecting && entry.boundingClientRect.top < HEADER_HEIGHT,
-        )
-      },
-      { rootMargin: `-${HEADER_HEIGHT}px 0px 0px 0px` },
-    )
-
-    observer.observe(heading)
-
-    return () => {
-      observer.disconnect()
-      setHeaderTitle(null)
-    }
+    return () => setHeaderTitle(null)
   }, [title])
 
   if (isPending) {
@@ -156,10 +132,7 @@ export function MoviePage() {
                 </p>
               )}
 
-              <h1
-                ref={titleRef}
-                className="mt-2 font-display text-5xl leading-none tracking-wide sm:text-7xl"
-              >
+              <h1 className="mt-2 font-display text-5xl leading-none tracking-wide sm:text-7xl">
                 {movie.title}
               </h1>
 

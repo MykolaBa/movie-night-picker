@@ -14,7 +14,7 @@ import {
   SunIcon,
 } from './ui/icons'
 
-const BRAND = 'min-w-0 truncate font-display text-2xl tracking-wide transition duration-300 [grid-area:1/1] sm:text-3xl'
+const BRAND = 'min-w-0 truncate font-display text-2xl tracking-wide sm:text-3xl'
 
 interface Props {
   onOpenSearch: () => void
@@ -35,7 +35,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const location = useLocation()
   const isHome = location.pathname === '/'
   const isIsland = HEADER_VARIANT === 'island'
-  const showTitle = title.visible && title.text !== null
+  const isMoviePage = location.pathname.startsWith('/movie/')
   // The home page opens with a video that is dark in both themes.
   const onDarkImage = isHome && atTop && !isIsland
 
@@ -73,32 +73,27 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             </Button>
           )}
 
-          {/* Both names share one grid cell and trade places. */}
-          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] items-center">
-            <Link
-              to="/"
-              aria-hidden={showTitle}
-              tabIndex={showTitle ? -1 : undefined}
-              className={`${BRAND} ${
-                showTitle ? 'pointer-events-none -translate-y-3 opacity-0' : ''
-              }`}
-            >
+          {/*
+            The movie page shows the film's name instead of the site's; the
+            two never appear together. While the film is still loading that
+            spot stays empty rather than flashing the site name.
+          */}
+          {isMoviePage ? (
+            title && (
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                title="Back to top"
+                className={`${BRAND} cursor-pointer text-left`}
+              >
+                {title}
+              </button>
+            )
+          ) : (
+            <Link to="/" className={BRAND}>
               Movie Night <span className="text-accent">Picker</span>
             </Link>
-
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              aria-hidden={!showTitle}
-              tabIndex={showTitle ? undefined : -1}
-              title="Back to top"
-              className={`${BRAND} cursor-pointer text-left ${
-                showTitle ? '' : 'pointer-events-none translate-y-3 opacity-0'
-              }`}
-            >
-              {title.text}
-            </button>
-          </div>
+          )}
         </div>
 
         <nav className="flex shrink-0 items-center gap-1" aria-label="Main">
