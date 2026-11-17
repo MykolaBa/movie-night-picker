@@ -5,6 +5,7 @@ export interface YouTubePlayerInstance {
   mute(): void
   unMute(): void
   playVideo(): void
+  pauseVideo(): void
   seekTo(seconds: number, allowSeekAhead: boolean): void
   // Seconds; 0 until the video's metadata has loaded.
   getDuration(): number

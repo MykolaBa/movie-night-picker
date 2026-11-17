@@ -20,6 +20,9 @@ interface Props {
   start?: number
   // Start over from `start` when the video ends, instead of reporting it.
   loop?: boolean
+  // Hold the video where it is (for example while it is scrolled out of
+  // view); it carries on from the same moment when this turns false.
+  paused?: boolean
   // The video is running and free of YouTube's overlays: safe to show.
   onPlaying?: () => void
   // The picture is moving, but YouTube's overlays are still on it. For
@@ -42,6 +45,7 @@ export function YouTubePlayer({
   muted = true,
   start = 0,
   loop = false,
+  paused = false,
   onPlaying,
   onStart,
   onPaused,
@@ -54,6 +58,7 @@ export function YouTubePlayer({
   const playerRef = useRef<YouTubePlayerInstance>(null)
   const latest = useRef({
     muted,
+    paused,
     onPlaying,
     onStart,
     onPaused,
@@ -65,6 +70,7 @@ export function YouTubePlayer({
   useEffect(() => {
     latest.current = {
       muted,
+      paused,
       onPlaying,
       onStart,
       onPaused,
@@ -101,7 +107,8 @@ export function YouTubePlayer({
       // A hidden tab may refuse to play; try again when it is shown. Only
       // a ready player has its methods: before onReady the object exists
       // but playVideo does not.
-      if (!document.hidden) {
+      // A video paused on purpose stays paused.
+      if (!document.hidden && !latest.current.paused) {
         playerRef.current?.playVideo()
       }
     }
@@ -141,7 +148,9 @@ export function YouTubePlayer({
                 event.target.unMute()
               }
 
-              event.target.playVideo()
+              if (!latest.current.paused) {
+                event.target.playVideo()
+              }
             },
             onStateChange: event => {
               if (event.data === PLAYER_STATE.playing) {
@@ -225,6 +234,14 @@ export function YouTubePlayer({
       host.replaceChildren()
     }
   }, [videoId, start, loop])
+
+  useEffect(() => {
+    if (paused) {
+      playerRef.current?.pauseVideo()
+    } else {
+      playerRef.current?.playVideo()
+    }
+  }, [paused])
 
   useEffect(() => {
     if (muted) {

@@ -48,8 +48,9 @@ export function HeroVideo({ movies }: Props) {
   const movie = movies[index % movies.length]
   const movieCount = movies.length
   const { videoKey, skipVideo } = useMovieVideo(movie.id, 'trailer')
-  // No video for people who asked for less motion, or once scrolled past.
-  const activeKey = !reducedMotion && inView ? videoKey : undefined
+  // No video for people who asked for less motion. Scrolled out of view it
+  // stays loaded but paused, and carries on from the same moment on return.
+  const activeKey = !reducedMotion ? videoKey : undefined
   const isPlaying = activeKey !== undefined && playingKey === activeKey
   const isRunning = !reducedMotion && inView && movieCount > 1
 
@@ -100,13 +101,24 @@ export function HeroVideo({ movies }: Props) {
 
   // A new film starts its segment empty. Without a trailer the segment
   // fills over the still image's time; with one it waits for the trailer.
+  // Only a change of film resets it: scrolling away and back keeps the
+  // progress, just as the paused trailer keeps its place.
+  const shownSlideRef = useRef<string>(undefined)
+
   useLayoutEffect(() => {
     const fill = fillRef.current
+    const slide = `${index}:${activeKey ?? ''}`
 
-    if (!fill) {
+    if (!fill || shownSlideRef.current === slide) {
       return
     }
 
+    if (!isRunning && !reducedMotion) {
+      // Wait until the banner is on screen to start this film's segment.
+      return
+    }
+
+    shownSlideRef.current = slide
     fill.style.transition = 'none'
     fill.style.width = reducedMotion ? '100%' : '0%'
     void fill.offsetWidth
@@ -164,6 +176,7 @@ export function HeroVideo({ movies }: Props) {
             key={activeKey}
             videoId={activeKey}
             muted={muted}
+            paused={!inView}
             start={VIDEO_START}
             onPlaying={() => setPlayingKey(activeKey)}
             onPaused={() => setPlayingKey(undefined)}
