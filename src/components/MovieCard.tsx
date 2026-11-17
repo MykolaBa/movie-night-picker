@@ -11,16 +11,19 @@ const HOVER_DELAY = 150
 
 interface Props {
   movie: MovieSummary
+  // Position in the list, shown on the frame like a reel number.
+  index?: number
 }
 
-// A landscape card: a still from the film with the title over it. On hover
-// it turns into a clip from the film.
-export function MovieCard({ movie }: Props) {
+// A cinemascope frame (2.39:1) with the credits underneath: title in the
+// display face, year and rating as a timecode. On hover the frame turns
+// into a clip from the film.
+export function MovieCard({ movie, index }: Props) {
   const [isHovered, setIsHovered] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const year = movie.release_date ? movie.release_date.slice(0, 4) : null
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : null
-  // Films without a still fall back to the poster, cropped to the card.
+  // Films without a still fall back to the poster, cropped to the frame.
   const image = movie.backdrop_path
     ? CARD_URL + movie.backdrop_path
     : movie.poster_path && POSTER_URL + movie.poster_path
@@ -45,47 +48,63 @@ export function MovieCard({ movie }: Props) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <Link
-        to={`/movie/${movie.id}`}
-        className="relative block aspect-video overflow-hidden rounded-2xl bg-raised shadow-lg ring-1 ring-line transition duration-300 group-hover:shadow-2xl group-hover:ring-2 group-hover:ring-accent"
-      >
-        {image && (
-          <img
-            src={image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-          />
-        )}
+      <Link to={`/movie/${movie.id}`} className="block rounded-xl">
+        <div className="relative aspect-[2.39/1] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition duration-300 group-hover:ring-accent">
+          {image && (
+            <img
+              src={image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            />
+          )}
 
-        {isHovered && <MovieCardVideo movieId={movie.id} />}
+          {isHovered && <MovieCardVideo movieId={movie.id} />}
 
-        {/* Always dark, like the hero: the text sits on an image. */}
-        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-14 text-white">
+          {index !== undefined && (
+            // On the image, so its colours do not follow the theme.
+            <span className="absolute left-3 top-3 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-xs text-amber-400 backdrop-blur">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-baseline justify-between gap-3 px-1 pt-3">
           <h3
-            className="truncate font-display text-2xl leading-none tracking-wide"
+            className="min-w-0 truncate font-display text-2xl leading-none tracking-[0.03em] transition-colors group-hover:text-accent"
             title={movie.title}
           >
             {movie.title}
           </h3>
 
-          <p className="mt-1.5 flex items-center gap-2 text-sm text-white/75">
-            {rating && (
-              <span className="flex items-center gap-1 font-semibold text-white">
-                <StarIcon className="text-amber-400" />
-                {rating}
-              </span>
-            )}
+          <p className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted">
             {year}
+            {rating && (
+              <>
+                <span aria-hidden="true">—</span>
+                <span className="flex items-center gap-1 text-ink">
+                  <StarIcon className="text-accent" />
+                  {rating}
+                </span>
+              </>
+            )}
           </p>
         </div>
       </Link>
 
-      <FavoriteButton movie={movie} className="absolute right-3 top-3" />
+      <FavoriteButton movie={movie} className="absolute right-2 top-2" />
     </article>
   )
 }
 
 export function MovieCardSkeleton() {
-  return <div className="aspect-video animate-pulse rounded-2xl bg-raised" />
+  return (
+    <div className="animate-pulse">
+      <div className="aspect-[2.39/1] rounded-xl bg-raised" />
+      <div className="flex justify-between gap-3 px-1 pt-3">
+        <div className="h-5 w-1/2 rounded bg-raised" />
+        <div className="h-4 w-20 rounded bg-raised" />
+      </div>
+    </div>
+  )
 }

@@ -10,7 +10,8 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
       height="1em"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      // A light, even line for every icon, like a film-titles typeface.
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -25,6 +26,24 @@ export function HeartIcon({ filled = false, ...props }: IconProps & { filled?: b
   return (
     <Icon fill={filled ? 'currentColor' : 'none'} {...props}>
       <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </Icon>
+  )
+}
+
+export function BookmarkIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <Icon fill={filled ? 'currentColor' : 'none'} {...props}>
+      <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.5.86L12 17.7l-5.5 3.16A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />
+    </Icon>
+  )
+}
+
+// A camera aperture: the mark of the logo.
+export function ApertureIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94" />
     </Icon>
   )
 }

@@ -61,14 +61,21 @@ export function HomePage() {
       {heroMovies.length > 0 && <HeroVideo movies={heroMovies} />}
 
       <Container className="py-10">
-        <h2 className="mb-6 font-display text-4xl tracking-wide sm:text-5xl">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
+          Reel 01 — Tonight's programme
+        </p>
+        <h2 className="mb-8 mt-2 font-display text-4xl tracking-[0.03em] sm:text-5xl">
           Popular right now
         </h2>
 
         {isPending && <MovieGrid movies={[]} skeletons={PAGE_SIZE} />}
 
         {movies.length > 0 && (
-          <MovieGrid movies={movies} skeletons={isFetchingNextPage ? 6 : 0} />
+          <MovieGrid
+            movies={movies}
+            skeletons={isFetchingNextPage ? 6 : 0}
+            numbered
+          />
         )}
 
         {error && (

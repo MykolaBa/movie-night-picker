@@ -1,7 +1,7 @@
 import { toggleFavorite, useIsFavorite } from '../store/favorites'
 import type { MovieSummary } from '../store/favorites'
 import { buttonStyles } from './ui/buttonStyles'
-import { HeartIcon } from './ui/icons'
+import { BookmarkIcon } from './ui/icons'
 
 interface Props {
   movie: MovieSummary
@@ -21,7 +21,7 @@ export function FavoriteButton({ movie, withLabel = false, className = '' }: Pro
         aria-pressed={isFavorite}
         className={buttonStyles('secondary', 'md', className)}
       >
-        <HeartIcon filled={isFavorite} className={isFavorite ? 'text-accent' : ''} />
+        <BookmarkIcon filled={isFavorite} className={isFavorite ? 'text-accent' : ''} />
         {label}
       </button>
     )
@@ -39,7 +39,7 @@ export function FavoriteButton({ movie, withLabel = false, className = '' }: Pro
         isFavorite ? 'text-amber-400' : 'text-white'
       } ${className}`}
     >
-      <HeartIcon filled={isFavorite} />
+      <BookmarkIcon filled={isFavorite} />
     </button>
   )
 }

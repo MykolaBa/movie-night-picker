@@ -70,9 +70,11 @@ export function YouTubePlayer({
     host.append(mount)
 
     const resume = () => {
-      // A hidden tab may refuse to play; try again when it is shown.
+      // A hidden tab may refuse to play; try again when it is shown. Only
+      // a ready player has its methods: before onReady the object exists
+      // but playVideo does not.
       if (!document.hidden) {
-        player?.playVideo()
+        playerRef.current?.playVideo()
       }
     }
 

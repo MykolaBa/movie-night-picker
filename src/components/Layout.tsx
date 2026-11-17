@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Header } from './Header'
 import { SearchPanel } from './SearchPanel'
 import { Container } from './ui/Container'
+import { Logo } from './ui/Logo'
+
+const CREDITS = [
+  ['Film data', 'TMDB'],
+  ['Trailers', 'YouTube'],
+  ['Built with', 'React · TypeScript · Tailwind'],
+]
 
 export function Layout() {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -39,10 +46,32 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line py-6 text-center text-sm text-muted">
-        <Container>
-          This product uses the TMDB API but is not endorsed or certified by
-          TMDB.
+      {/* The footer is laid out like closing credits. */}
+      <footer className="mt-16 border-t border-line py-14 text-center">
+        <Container className="flex flex-col items-center">
+          <Logo className="text-2xl" />
+
+          <dl className="mt-8 grid grid-cols-[1fr_auto_1fr] gap-x-4 gap-y-2 font-mono text-xs">
+            {CREDITS.map(([role, name]) => (
+              <Fragment key={role}>
+                <dt className="text-right uppercase tracking-[0.18em] text-muted">
+                  {role}
+                </dt>
+                <span aria-hidden="true" className="text-line">
+                  —
+                </span>
+                <dd className="text-left text-ink">{name}</dd>
+              </Fragment>
+            ))}
+          </dl>
+
+          <p className="mt-8 max-w-md text-xs text-muted">
+            This product uses the TMDB API but is not endorsed or certified by
+            TMDB.
+          </p>
+          <p className="mt-6 font-mono text-xs tracking-[0.3em] text-muted">
+            — fin —
+          </p>
         </Container>
       </footer>
 

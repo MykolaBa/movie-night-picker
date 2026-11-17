@@ -7,7 +7,7 @@ import { FavoriteButton } from './FavoriteButton'
 import { buttonStyles } from './ui/buttonStyles'
 import { Container } from './ui/Container'
 import { ExpandableText } from './ui/ExpandableText'
-import { VolumeIcon } from './ui/icons'
+import { StarIcon, VolumeIcon } from './ui/icons'
 import { YouTubePlayer } from './YouTubePlayer'
 
 // How long one film stays on screen once its video is playing.
@@ -15,8 +15,19 @@ const VIDEO_SLIDE_MS = 30_000
 // …and when there is only a still image, or the video will not start.
 const IMAGE_SLIDE_MS = 10_000
 
+const HERO_HEIGHT = 'max(85svh, 32rem)'
+
 // A 16:9 box that always covers the hero, whatever the hero's own shape.
-const COVER_WIDTH = 'max(100%, calc(85svh * 16 / 9), calc(32rem * 16 / 9))'
+const COVER_WIDTH = `max(100%, calc(${HERO_HEIGHT} * 16 / 9))`
+
+// Black bars above and below that frame the hero as a 2.39:1 cinemascope
+// picture. Where the screen is too narrow for that shape (phones), the
+// bars shrink to nothing instead of squeezing the picture.
+const LETTERBOX = `max(0px, calc((${HERO_HEIGHT} - 100vw / 2.39) / 2))`
+
+function pad(value: number) {
+  return String(value).padStart(2, '0')
+}
 
 interface Props {
   movies: MovieSummary[]
@@ -77,7 +88,8 @@ export function HeroVideo({ movies }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="relative h-[85svh] min-h-[32rem] overflow-hidden bg-black text-white"
+      className="relative overflow-hidden bg-black text-white"
+      style={{ height: HERO_HEIGHT }}
     >
       {movie.backdrop_path && (
         <img
@@ -117,11 +129,42 @@ export function HeroVideo({ movies }: Props) {
       <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/70 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-bg to-transparent" />
 
-      <Container className="relative flex h-full flex-col justify-end pb-24">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
-          Trending tonight
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 origin-top animate-letterbox bg-black"
+        style={{ height: LETTERBOX }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 origin-bottom animate-letterbox bg-black"
+        style={{ height: LETTERBOX }}
+      />
+
+      <Container className="relative flex h-full flex-col justify-end pb-16">
+        {/* Film metadata reads like a timecode: counter, year, rating. */}
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+          <span>Now showing</span>
+          <span className="text-white/40">—</span>
+          <span>
+            {pad(index + 1)} / {pad(movieCount)}
+          </span>
+          {movie.release_date && (
+            <>
+              <span className="text-white/40">—</span>
+              <span className="text-white/70">{movie.release_date.slice(0, 4)}</span>
+            </>
+          )}
+          {movie.vote_average > 0 && (
+            <>
+              <span className="text-white/40">—</span>
+              <span className="flex items-center gap-1 text-white/70">
+                <StarIcon className="text-amber-400" />
+                {movie.vote_average.toFixed(1)}
+              </span>
+            </>
+          )}
         </p>
-        <h1 className="mt-2 max-w-3xl font-display text-5xl leading-none tracking-wide sm:text-7xl lg:text-8xl">
+        <h1 className="mt-3 max-w-3xl font-display text-5xl leading-none tracking-[0.03em] sm:text-7xl lg:text-8xl">
           {movie.title}
         </h1>
         <ExpandableText
@@ -142,7 +185,7 @@ export function HeroVideo({ movies }: Props) {
               type="button"
               onClick={() => setMuted(current => !current)}
               aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl ring-1 ring-white/30 backdrop-blur transition hover:bg-white/20"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
             >
               <VolumeIcon muted={muted} />
             </button>
@@ -150,7 +193,8 @@ export function HeroVideo({ movies }: Props) {
         </div>
 
         {movieCount > 1 && (
-          <div className="mt-8 flex gap-2" role="group" aria-label="Featured films">
+          // A reel of thin frames: one per film, the current one lit.
+          <div className="mt-8 flex gap-1.5" role="group" aria-label="Featured films">
             {movies.map((item, itemIndex) => (
               <button
                 key={item.id}
@@ -158,12 +202,16 @@ export function HeroVideo({ movies }: Props) {
                 onClick={() => setIndex(itemIndex)}
                 aria-label={item.title}
                 aria-current={itemIndex === index}
-                className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                  itemIndex === index
-                    ? 'w-10 bg-amber-400'
-                    : 'w-5 bg-white/40 hover:bg-white/70'
-                }`}
-              />
+                className="group/frame flex h-6 cursor-pointer items-center"
+              >
+                <span
+                  className={`block h-0.5 transition-all duration-500 ${
+                    itemIndex === index
+                      ? 'w-12 bg-amber-400'
+                      : 'w-6 bg-white/30 group-hover/frame:bg-white/70'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

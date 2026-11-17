@@ -7,13 +7,14 @@ import { toggleTheme, useTheme } from '../store/theme'
 import { Button } from './ui/Button'
 import {
   ArrowLeftIcon,
-  HeartIcon,
+  BookmarkIcon,
   MoonIcon,
   SearchIcon,
   SunIcon,
 } from './ui/icons'
+import { Logo } from './ui/Logo'
 
-const BRAND = 'min-w-0 truncate font-display text-2xl tracking-wide sm:text-3xl'
+const BRAND = 'min-w-0 truncate font-display text-xl tracking-[0.06em] sm:text-[1.75rem]'
 
 interface Props {
   onOpenSearch: () => void
@@ -94,7 +95,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
                 }
               }}
             >
-              Movie Night <span className="text-accent">Picker</span>
+              <Logo />
             </Link>
           )}
         </div>
@@ -113,19 +114,20 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
           <NavLink
             to="/watchlist"
             className={({ isActive }) =>
-              `flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold transition hover:text-ink ${
+              `flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium transition hover:text-ink ${
                 isActive ? 'text-accent' : 'text-muted'
               }`
             }
           >
-            <HeartIcon className="text-lg" />
+            <BookmarkIcon className="text-lg" />
             <span className="hidden sm:inline">Watchlist</span>
             {favoritesCount > 0 && (
+              // A counter in the timecode style: two digits, outlined.
               <span
-                className="rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent"
+                className="rounded-md px-1.5 py-0.5 font-mono text-xs text-accent ring-1 ring-accent/50"
                 aria-label={`${favoritesCount} saved`}
               >
-                {favoritesCount}
+                {String(favoritesCount).padStart(2, '0')}
               </span>
             )}
           </NavLink>
