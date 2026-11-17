@@ -16,12 +16,17 @@ import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { ErrorMessage } from './ErrorMessage'
 import { Button } from './ui/Button'
 import { CloseIcon, SearchIcon, StarIcon } from './ui/icons'
-import { Select } from './ui/Select'
+import { Dropdown } from './ui/Dropdown'
 
 const CURRENT_YEAR = new Date().getFullYear()
-const YEARS = Array.from({ length: CURRENT_YEAR - 1949 }, (_, index) =>
-  String(CURRENT_YEAR - index),
-)
+const YEAR_OPTIONS = [
+  { value: '', label: 'Any year' },
+  ...Array.from({ length: CURRENT_YEAR - 1949 }, (_, index) => {
+    const year = String(CURRENT_YEAR - index)
+
+    return { value: year, label: year }
+  }),
+]
 const DEFAULT_FILTERS: DiscoverFilters = { genre: '', year: '', sort: 'popular' }
 
 // TMDB's text search cannot sort or filter by genre, so for search results
@@ -142,7 +147,8 @@ export function SearchPanel({ onClose }: Props) {
       />
 
       <div className="relative mx-auto flex max-h-full w-full max-w-2xl animate-pop flex-col overflow-hidden rounded-3xl bg-bg shadow-2xl ring-1 ring-line">
-        <div className="space-y-3 border-b border-line p-4">
+        {/* Above the results, so open menus are drawn over them. */}
+        <div className="relative z-10 space-y-3 border-b border-line p-4">
           <div className="flex items-center gap-2">
             <label className="relative block flex-1">
               <SearchIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted" />
@@ -168,46 +174,36 @@ export function SearchPanel({ onClose }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Select
+            <Dropdown
+              label="Genre"
               value={genre}
-              onChange={event => updateFilters({ genre: event.target.value })}
-              aria-label="Genre"
-            >
-              <option value="">All genres</option>
-              {genres.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </Select>
+              onChange={value => updateFilters({ genre: value })}
+              options={[
+                { value: '', label: 'All genres' },
+                ...genres.map(item => ({
+                  value: String(item.id),
+                  label: item.name,
+                })),
+              ]}
+            />
 
-            <Select
+            <Dropdown
+              label="Release year"
               value={year}
-              onChange={event => updateFilters({ year: event.target.value })}
-              aria-label="Release year"
-            >
-              <option value="">Any year</option>
-              {YEARS.map(item => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </Select>
+              onChange={value => updateFilters({ year: value })}
+              options={YEAR_OPTIONS}
+            />
 
-            <Select
+            <Dropdown
+              label="Sort by"
               value={sort}
-              onChange={event =>
-                updateFilters({ sort: event.target.value as SortKey })
-              }
-              aria-label="Sort by"
-            >
-              {Object.entries(SORT_OPTIONS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {/* Search results arrive ordered by relevance. */}
-                  {isSearching && value === 'popular' ? 'Best match' : label}
-                </option>
-              ))}
-            </Select>
+              onChange={value => updateFilters({ sort: value as SortKey })}
+              options={Object.entries(SORT_OPTIONS).map(([value, label]) => ({
+                value,
+                // Search results arrive ordered by relevance.
+                label: isSearching && value === 'popular' ? 'Best match' : label,
+              }))}
+            />
           </div>
         </div>
 
