@@ -4,9 +4,8 @@ import { BACKDROP_URL } from '../api/tmdb'
 import { useMovieVideo } from '../hooks/useMovieVideo'
 import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
-import { buttonStyles } from './ui/buttonStyles'
 import { Container } from './ui/Container'
-import { StarIcon, VolumeIcon } from './ui/icons'
+import { ArrowRightIcon, StarIcon, VolumeIcon } from './ui/icons'
 import { YouTubePlayer } from './YouTubePlayer'
 
 // Seconds skipped at the start of every trailer (studio logos).
@@ -109,12 +108,12 @@ export function HeroVideo({ movies }: Props) {
     }
 
     fill.style.transition = 'none'
-    fill.style.transform = `scaleX(${reducedMotion ? 1 : 0})`
+    fill.style.width = reducedMotion ? '100%' : '0%'
     void fill.offsetWidth
 
     if (isRunning && !activeKey) {
-      fill.style.transition = `transform ${IMAGE_SLIDE_MS}ms linear`
-      fill.style.transform = 'scaleX(1)'
+      fill.style.transition = `width ${IMAGE_SLIDE_MS}ms linear`
+      fill.style.width = '100%'
     }
   }, [index, activeKey, isRunning, reducedMotion])
 
@@ -125,8 +124,8 @@ export function HeroVideo({ movies }: Props) {
 
     if (fill) {
       // Matches the player's tick, so the fill moves smoothly between reports.
-      fill.style.transition = 'transform 250ms linear'
-      fill.style.transform = `scaleX(${progress})`
+      fill.style.transition = 'width 250ms linear'
+      fill.style.width = `${progress * 100}%`
     }
 
     if (progress >= 1 && isRunning) {
@@ -141,7 +140,7 @@ export function HeroVideo({ movies }: Props) {
       // header's height, so the header sits in the top bar and the bottom
       // bar mirrors it. Phones have no bars.
       className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:4rem]"
-      style={{ minHeight: HERO_HEIGHT }}
+      style={{ height: HERO_HEIGHT }}
     >
       {movie.backdrop_path && (
         <img
@@ -192,97 +191,122 @@ export function HeroVideo({ movies }: Props) {
       />
 
       {/*
-        Anchored to the bottom of the picture: the buttons and the reel stay
-        put from film to film, and a title on two lines grows upwards.
+        Two fixed anchors: the title block hangs from the top of the picture
+        and the controls stand on its bottom edge. A title on two lines grows
+        into the space between them, so nothing else ever moves.
       */}
-      <Container className="relative flex flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-[calc(var(--bar)+6rem)]">
-        {/* Film metadata reads like a timecode: counter, year, rating. */}
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
-          <span>Now showing</span>
-          <span className="text-white/40">—</span>
-          <span>
-            {pad(index + 1)} / {pad(movieCount)}
-          </span>
-          {movie.release_date && (
-            <>
-              <span className="text-white/40">—</span>
-              <span className="text-white/70">{movie.release_date.slice(0, 4)}</span>
-            </>
-          )}
-          {movie.vote_average > 0 && (
-            <>
-              <span className="text-white/40">—</span>
-              <span className="flex items-center gap-1 text-white/70">
-                <StarIcon className="text-amber-400" />
-                {movie.vote_average.toFixed(1)}
-              </span>
-            </>
-          )}
-        </p>
+      <Container className="relative flex min-h-0 flex-1 flex-col justify-between pb-[calc(var(--bar)+2rem)] pt-24 sm:pt-[calc(var(--bar)+3rem)]">
+        <div>
+          {/* Film metadata reads like a timecode: counter, year, rating. */}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+            <span>Now showing</span>
+            <span className="text-white/40">—</span>
+            <span>
+              {pad(index + 1)} / {pad(movieCount)}
+            </span>
+            {movie.release_date && (
+              <>
+                <span className="text-white/40">—</span>
+                <span className="text-white/70">{movie.release_date.slice(0, 4)}</span>
+              </>
+            )}
+            {movie.vote_average > 0 && (
+              <>
+                <span className="text-white/40">—</span>
+                <span className="flex items-center gap-1 text-white/70">
+                  <StarIcon className="text-amber-400" />
+                  {movie.vote_average.toFixed(1)}
+                </span>
+              </>
+            )}
+          </p>
 
-        <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-5xl leading-[0.95] tracking-[0.03em] sm:text-7xl lg:text-8xl">
-          {movie.title}
-        </h1>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link to={`/movie/${movie.id}`} className={buttonStyles('primary')}>
-            View details
-          </Link>
-          <FavoriteButton movie={movie} withLabel />
-
-          {isPlaying && (
-            <button
-              type="button"
-              onClick={() => setMuted(current => !current)}
-              aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
-            >
-              <VolumeIcon muted={muted} />
-            </button>
-          )}
+          {/* Sized by width and height so two lines always fit. */}
+          <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(7.5vw,10svh),6rem)] leading-[0.95] tracking-[0.03em]">
+            {movie.title}
+          </h1>
         </div>
 
-        {movieCount > 1 && (
-          // The reel: one short dash per film. The current one grows long
-          // and fills with gold as its trailer runs; watched films keep
-          // their gold, the ones still to come stay grey.
-          <div className="mt-10 flex gap-1.5" role="group" aria-label="Featured films">
-            {movies.map((item, itemIndex) => {
-              const isCurrent = itemIndex === index
-              const isWatched = itemIndex < index
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Solid gold, with an arrow that steps forward on hover. */}
+            <Link
+              to={`/movie/${movie.id}`}
+              className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-amber-400 pl-6 pr-5 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-amber-400/60 transition hover:bg-amber-300"
+            >
+              View details
+              <ArrowRightIcon className="transition-transform duration-300 group-hover/cta:translate-x-1" />
+            </Link>
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setIndex(itemIndex)}
-                  aria-label={item.title}
-                  aria-current={isCurrent}
-                  className="group/frame flex h-6 cursor-pointer items-center"
-                >
-                  <span
-                    className={`relative block h-0.5 overflow-hidden transition-[width,background-color] duration-500 ease-out ${
-                      isCurrent ? 'w-12 bg-white/25' : 'w-5'
-                    } ${
-                      isWatched
-                        ? 'bg-amber-400'
-                        : isCurrent
-                          ? ''
-                          : 'bg-white/30 group-hover/frame:bg-white/60'
-                    }`}
-                  >
-                    {isCurrent && (
-                      <span
-                        ref={fillRef}
-                        className="absolute inset-0 origin-left bg-amber-400"
-                      />
-                    )}
-                  </span>
-                </button>
-              )
-            })}
+            {/* Frosted glass over the picture. */}
+            <FavoriteButton
+              movie={movie}
+              withLabel
+              className="h-12! bg-white/10! px-6! text-white! ring-white/20! backdrop-blur-md hover:bg-white/20!"
+            />
+
+            {isPlaying && (
+              <button
+                type="button"
+                onClick={() => setMuted(current => !current)}
+                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
+              >
+                <VolumeIcon muted={muted} />
+              </button>
+            )}
           </div>
-        )}
+
+          {movieCount > 1 && (
+            // The reel, framed by the film counter: short dashes for the
+            // films, the current one long with a glowing playhead that runs
+            // with the trailer. Watched films stay gold.
+            <div className="mt-8 flex items-center gap-3 font-mono text-xs">
+              <span className="text-amber-400">{pad(index + 1)}</span>
+
+              <div className="flex gap-1.5" role="group" aria-label="Featured films">
+                {movies.map((item, itemIndex) => {
+                  const isCurrent = itemIndex === index
+                  const isWatched = itemIndex < index
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setIndex(itemIndex)}
+                      aria-label={item.title}
+                      aria-current={isCurrent}
+                      className="group/frame flex h-6 cursor-pointer items-center"
+                    >
+                      <span
+                        className={`relative block h-0.5 rounded-full transition-[width,background-color] duration-500 ease-out ${
+                          isCurrent ? 'w-16 bg-white/20' : 'w-5'
+                        } ${
+                          isWatched
+                            ? 'bg-amber-400/70'
+                            : isCurrent
+                              ? ''
+                              : 'bg-white/30 group-hover/frame:bg-white/60'
+                        }`}
+                      >
+                        {isCurrent && (
+                          <span
+                            ref={fillRef}
+                            className="absolute inset-y-0 left-0 rounded-full bg-amber-400 shadow-[0_0_10px_1px] shadow-amber-400/70"
+                          >
+                            <span className="absolute right-0 top-1/2 size-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-amber-300 shadow-[0_0_8px_2px] shadow-amber-400/80" />
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <span className="text-white/40">{pad(movieCount)}</span>
+            </div>
+          )}
+        </div>
       </Container>
     </section>
   )

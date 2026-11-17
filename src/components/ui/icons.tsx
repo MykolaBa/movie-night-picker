@@ -126,3 +126,11 @@ export function ArrowLeftIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 12h14M13 5l7 7-7 7" />
+    </Icon>
+  )
+}
