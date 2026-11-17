@@ -40,6 +40,12 @@ export interface CastMember {
   profile_path: string | null
 }
 
+export interface CrewMember {
+  id: number
+  name: string
+  job: string
+}
+
 export interface Video {
   id: string
   key: string
@@ -53,7 +59,7 @@ export interface MovieDetails extends Omit<Movie, 'genre_ids'> {
   tagline: string
   runtime: number | null
   genres: Genre[]
-  credits: { cast: CastMember[] }
+  credits: { cast: CastMember[]; crew: CrewMember[] }
   videos: { results: Video[] }
 }
 

@@ -36,7 +36,9 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const isHome = location.pathname === '/'
   const isMoviePage = location.pathname.startsWith('/movie/')
   // The home page opens with a video that is dark in both themes.
-  const onDarkImage = isHome && atTop
+  // The home and movie pages open with a picture that is dark in both
+  // themes, so over it the header uses the dark colours.
+  const onDarkImage = (isHome || isMoviePage) && atTop
 
   // A page opened directly has no history entry to go back to.
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
