@@ -35,7 +35,7 @@ export function FavoriteButton({ movie, withLabel = false, className = '' }: Pro
       aria-pressed={isFavorite}
       aria-label={label}
       title={label}
-      className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/60 text-lg backdrop-blur transition hover:scale-110 hover:bg-black/80 ${
+      className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20 ${
         isFavorite ? 'text-amber-400' : 'text-white'
       } ${className}`}
     >

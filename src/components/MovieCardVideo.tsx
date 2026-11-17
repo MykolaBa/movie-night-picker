@@ -50,30 +50,32 @@ export function MovieCardVideo({ movieId }: Props) {
       </div>
 
       {isStarted && (
-        <svg
-          viewBox="0 0 56 56"
+        // Frosted glass like the other buttons on images. The strong blur is
+        // what still hides YouTube's icon underneath.
+        <div
           aria-hidden="true"
-          className={`pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 drop-shadow-lg transition duration-500 ${
+          className={`pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/40 ring-1 ring-white/20 backdrop-blur-xl transition duration-500 ${
             isClean ? 'scale-50 opacity-0' : ''
           }`}
         >
-          <circle cx="28" cy="28" r="27" fill="#0a0a0f" fillOpacity="0.9" />
-          {/* The ring fills up over the time the badge is needed. */}
-          <circle
-            cx="28"
-            cy="28"
-            r="24.5"
-            fill="none"
-            stroke="#f5b83d"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            pathLength="100"
-            strokeDasharray="100"
-            transform="rotate(-90 28 28)"
-            className="animate-ring"
-          />
-          <path d="M23.5 18.5v19l15-9.5z" fill="#f5b83d" />
-        </svg>
+          <svg viewBox="0 0 56 56" className="h-full w-full">
+            {/* The ring fills up over the time the badge is needed. */}
+            <circle
+              cx="28"
+              cy="28"
+              r="24.5"
+              fill="none"
+              stroke="#f5b83d"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              pathLength="100"
+              strokeDasharray="100"
+              transform="rotate(-90 28 28)"
+              className="animate-ring"
+            />
+            <path d="M23.5 18.5v19l15-9.5z" fill="#f5b83d" />
+          </svg>
+        </div>
       )}
     </>
   )

@@ -63,7 +63,7 @@ export function MovieCard({ movie, index }: Props) {
 
           {index !== undefined && (
             // On the image, so its colours do not follow the theme.
-            <span className="absolute left-3 top-3 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-xs text-amber-400 backdrop-blur">
+            <span className="absolute left-3 top-3 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-xs text-amber-400 ring-1 ring-white/20 backdrop-blur-md">
               {String(index + 1).padStart(2, '0')}
             </span>
           )}

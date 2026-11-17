@@ -4,7 +4,9 @@ const BASE =
 const VARIANTS = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover',
   secondary: 'bg-surface text-ink ring-1 ring-line hover:ring-accent',
-  ghost: 'text-muted hover:bg-raised hover:text-ink',
+  // Icon buttons in bars and lists: only the colour changes on hover, the
+  // same quiet response as the header's Watchlist link.
+  ghost: 'text-muted hover:text-ink',
 }
 
 const SIZES = {
