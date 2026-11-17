@@ -10,6 +10,7 @@ import { Header } from './Header'
 import { SearchPanel } from './SearchPanel'
 import { Container } from './ui/Container'
 import { Logo } from './ui/Logo'
+import { useFavorites } from '../store/favorites'
 
 const CREDITS = [
   ['Film data', 'TMDB'],
@@ -32,7 +33,11 @@ export function Layout() {
   const navigationType = useNavigationType()
   // These pages open with a full-width image that runs under the header;
   // every other page starts below it.
-  const hasHero = pathname === '/' || pathname.startsWith('/movie/')
+  const hasSavedFilms = useFavorites().length > 0
+  const hasHero =
+    pathname === '/' ||
+    pathname.startsWith('/movie/') ||
+    (pathname === '/watchlist' && hasSavedFilms)
 
   // A newly opened page starts at its top. Going back is left alone so the
   // browser can return to where the reader was.

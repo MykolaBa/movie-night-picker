@@ -142,3 +142,12 @@ export function PlayIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function ShuffleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m18 14 4 4-4 4M18 2l4 4-4 4" />
+      <path d="M2 18h1.97a4 4 0 0 0 3.3-1.7l5.45-8.6a4 4 0 0 1 3.3-1.7H22M2 6h1.97a4 4 0 0 1 3.3 1.7l.75 1.17M22 18h-6a4 4 0 0 1-3.3-1.7l-.73-1.17" />
+    </Icon>
+  )
+}
