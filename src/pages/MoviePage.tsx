@@ -306,11 +306,7 @@ export function MoviePage() {
           <section id="trailer" className="scroll-mt-24">
             <SectionHeading eyebrow="Reel 03 — Trailer" title="Now playing" />
             <div className="max-w-5xl">
-              <TrailerPlayer
-                videoKey={trailer.key}
-                name={trailer.name}
-                backdropPath={movie.backdrop_path}
-              />
+              <TrailerPlayer videoKey={trailer.key} name={trailer.name} />
             </div>
           </section>
         )}
