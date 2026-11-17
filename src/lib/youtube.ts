@@ -8,6 +8,7 @@ export interface YouTubePlayerInstance {
   seekTo(seconds: number, allowSeekAhead: boolean): void
   // Seconds; 0 until the video's metadata has loaded.
   getDuration(): number
+  getCurrentTime(): number
   destroy(): void
 }
 

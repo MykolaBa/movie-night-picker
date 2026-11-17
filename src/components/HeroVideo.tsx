@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BACKDROP_URL } from '../api/tmdb'
 import { useMovieVideo } from '../hooks/useMovieVideo'
@@ -6,21 +6,23 @@ import type { MovieSummary } from '../store/favorites'
 import { FavoriteButton } from './FavoriteButton'
 import { buttonStyles } from './ui/buttonStyles'
 import { Container } from './ui/Container'
-import { ExpandableText } from './ui/ExpandableText'
 import { StarIcon, VolumeIcon } from './ui/icons'
 import { YouTubePlayer } from './YouTubePlayer'
 
-// How long one film stays on screen once its video is playing.
-const VIDEO_SLIDE_MS = 30_000
-// …and when there is only a still image, or the video will not start.
+// Seconds skipped at the start of every trailer (studio logos).
+const VIDEO_START = 10
+// The longest one film stays on screen while its trailer plays.
+const VIDEO_SLIDE_SECONDS = 30
+// How long a film stays when it only has a still image.
 const IMAGE_SLIDE_MS = 10_000
+// How long to wait for a trailer that does not start before moving on.
+const VIDEO_TIMEOUT_MS = 15_000
 
 const HERO_HEIGHT = 'max(85svh, 32rem)'
 
 // A 16:9 box that always covers the hero, whatever the hero's own shape.
-// --hero-h is the hero's measured height (it can grow to fit its text).
+// --hero-h is the hero's measured height.
 const COVER_WIDTH = `max(100%, calc(var(--hero-h, ${HERO_HEIGHT}) * 16 / 9))`
-
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
@@ -30,10 +32,12 @@ interface Props {
   movies: MovieSummary[]
 }
 
-// Full-width opener of the home page: trailers of the given films play
-// one after another behind the title of the current film.
+// Full-width opener of the home page: trailers of the given films play one
+// after another inside cinemascope letterbox bars. A reel of thin segments
+// at the bottom shows which film is on and how far its trailer has run.
 export function HeroVideo({ movies }: Props) {
   const sectionRef = useRef<HTMLElement>(null)
+  const fillRef = useRef<HTMLSpanElement>(null)
   const [index, setIndex] = useState(0)
   const [inView, setInView] = useState(true)
   const [muted, setMuted] = useState(true)
@@ -43,14 +47,17 @@ export function HeroVideo({ movies }: Props) {
   )
 
   const movie = movies[index % movies.length]
+  const movieCount = movies.length
   const { videoKey, skipVideo } = useMovieVideo(movie.id, 'trailer')
   // No video for people who asked for less motion, or once scrolled past.
   const activeKey = !reducedMotion && inView ? videoKey : undefined
   const isPlaying = activeKey !== undefined && playingKey === activeKey
-  const movieCount = movies.length
-  // Remembering which film was expanded collapses the text on the next one.
-  const [expandedId, setExpandedId] = useState<number | null>(null)
-  const isExpanded = expandedId === movie.id
+  const isRunning = !reducedMotion && inView && movieCount > 1
+
+  const next = useCallback(
+    () => setIndex(current => (current + 1) % movieCount),
+    [movieCount],
+  )
 
   useEffect(() => {
     const section = sectionRef.current
@@ -59,49 +66,81 @@ export function HeroVideo({ movies }: Props) {
       return
     }
 
-    const observer = new IntersectionObserver(([entry]) =>
+    const intersection = new IntersectionObserver(([entry]) =>
       setInView(entry.isIntersecting),
     )
-
-    observer.observe(section)
-
-    // The hero is at least HERO_HEIGHT tall but grows when its text needs
-    // more room; the video is sized from the real height so it still
-    // covers it.
-    const resizeObserver = new ResizeObserver(([entry]) => {
+    // The video is sized from the hero's real height so it always covers it.
+    const resize = new ResizeObserver(([entry]) => {
       section.style.setProperty('--hero-h', `${entry.contentRect.height}px`)
     })
 
-    resizeObserver.observe(section)
+    intersection.observe(section)
+    resize.observe(section)
 
     return () => {
-      observer.disconnect()
-      resizeObserver.disconnect()
+      intersection.disconnect()
+      resize.disconnect()
     }
   }, [])
 
+  // While a trailer plays, its own clock moves the reel on (see handleTime).
+  // Otherwise a timer does: the still image's turn, or a trailer that never
+  // started.
   useEffect(() => {
-    // Do not switch films under someone reading the full description.
-    if (reducedMotion || !inView || movieCount < 2 || isExpanded) {
+    if (!isRunning || isPlaying) {
       return
     }
 
     const timerId = setTimeout(
-      () => setIndex(current => (current + 1) % movieCount),
-      isPlaying ? VIDEO_SLIDE_MS : IMAGE_SLIDE_MS,
+      next,
+      activeKey ? VIDEO_TIMEOUT_MS : IMAGE_SLIDE_MS,
     )
 
     return () => clearTimeout(timerId)
-  }, [index, isPlaying, inView, reducedMotion, movieCount, isExpanded])
+  }, [index, isRunning, isPlaying, activeKey, next])
+
+  // A new film starts its segment empty. Without a trailer the segment
+  // fills over the still image's time; with one it waits for the trailer.
+  useLayoutEffect(() => {
+    const fill = fillRef.current
+
+    if (!fill) {
+      return
+    }
+
+    fill.style.transition = 'none'
+    fill.style.transform = `scaleX(${reducedMotion ? 1 : 0})`
+    void fill.offsetWidth
+
+    if (isRunning && !activeKey) {
+      fill.style.transition = `transform ${IMAGE_SLIDE_MS}ms linear`
+      fill.style.transform = 'scaleX(1)'
+    }
+  }, [index, activeKey, isRunning, reducedMotion])
+
+  const handleTime = (seconds: number, duration: number) => {
+    const length = Math.min(VIDEO_SLIDE_SECONDS, duration - VIDEO_START)
+    const progress = Math.min(1, Math.max(0, (seconds - VIDEO_START) / length))
+    const fill = fillRef.current
+
+    if (fill) {
+      // Matches the player's tick, so the fill moves smoothly between reports.
+      fill.style.transition = 'transform 250ms linear'
+      fill.style.transform = `scaleX(${progress})`
+    }
+
+    if (progress >= 1 && isRunning) {
+      next()
+    }
+  }
 
   return (
     <section
       ref={sectionRef}
-      // --bar is the height of the black letterbox bars. It is fixed rather
-      // than derived from a strict 2.39:1 picture: on wide-but-short windows
-      // that shape left too little picture for the text, and the layout
-      // shifted from film to film. Phones get no bars at all.
-      className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:clamp(28px,7svh,64px)]"
+      // --bar is the height of the black letterbox bars: exactly the
+      // header's height, so the header sits in the top bar and the bottom
+      // bar mirrors it. Phones have no bars.
+      className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:4rem]"
       style={{ minHeight: HERO_HEIGHT }}
     >
       {movie.backdrop_path && (
@@ -126,11 +165,12 @@ export function HeroVideo({ movies }: Props) {
             key={activeKey}
             videoId={activeKey}
             muted={muted}
-            start={10}
+            start={VIDEO_START}
             onPlaying={() => setPlayingKey(activeKey)}
             onPaused={() => setPlayingKey(undefined)}
-            onEnded={() => setIndex(current => (current + 1) % movieCount)}
+            onEnded={next}
             onError={skipVideo}
+            onTime={handleTime}
             className="h-full w-full"
           />
         </div>
@@ -138,9 +178,9 @@ export function HeroVideo({ movies }: Props) {
 
       {/* The hero stays dark in both themes so the text is always readable. */}
       <div className="absolute inset-0 bg-linear-to-r from-black/85 via-black/40 to-transparent" />
-      {/* Keeps the see-through header readable over bright scenes. */}
-      <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/70 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-bg to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-black/70 to-transparent" />
+      {/* Phones have no top bar, so the see-through header needs a shade. */}
+      <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 to-transparent sm:hidden" />
 
       <div
         aria-hidden="true"
@@ -152,11 +192,10 @@ export function HeroVideo({ movies }: Props) {
       />
 
       {/*
-        Everything sits inside the picture, anchored to its bottom edge, so
-        a long title or description grows upwards and never runs onto the
-        bars.
+        Anchored to the bottom of the picture: the buttons and the reel stay
+        put from film to film, and a title on two lines grows upwards.
       */}
-      <Container className="relative flex flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-[calc(var(--bar)+5rem)]">
+      <Container className="relative flex flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-[calc(var(--bar)+6rem)]">
         {/* Film metadata reads like a timecode: counter, year, rating. */}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
           <span>Now showing</span>
@@ -180,22 +219,12 @@ export function HeroVideo({ movies }: Props) {
             </>
           )}
         </p>
-        {/*
-          Sized by both width and height, so on a wide but short window a
-          long title stays on one or two lines instead of pushing the
-          banner taller.
-        */}
-        <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(8vw,11svh),6rem)] leading-[0.95] tracking-[0.03em]">
+
+        <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-5xl leading-[0.95] tracking-[0.03em] sm:text-7xl lg:text-8xl">
           {movie.title}
         </h1>
-        <ExpandableText
-          text={movie.overview}
-          expanded={isExpanded}
-          onToggle={() => setExpandedId(isExpanded ? null : movie.id)}
-          className="mt-4 max-w-xl text-white/80"
-        />
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link to={`/movie/${movie.id}`} className={buttonStyles('primary')}>
             View details
           </Link>
@@ -214,8 +243,9 @@ export function HeroVideo({ movies }: Props) {
         </div>
 
         {movieCount > 1 && (
-          // A reel of thin frames: one per film, the current one lit.
-          <div className="mt-8 flex gap-1.5" role="group" aria-label="Featured films">
+          // The reel: one segment per film. Watched ones are full, the
+          // current one fills as its trailer runs, the rest wait.
+          <div className="mt-10 flex gap-1.5" role="group" aria-label="Featured films">
             {movies.map((item, itemIndex) => (
               <button
                 key={item.id}
@@ -223,15 +253,19 @@ export function HeroVideo({ movies }: Props) {
                 onClick={() => setIndex(itemIndex)}
                 aria-label={item.title}
                 aria-current={itemIndex === index}
-                className="group/frame flex h-6 cursor-pointer items-center"
+                className="group/frame flex h-6 w-12 cursor-pointer items-center"
               >
-                <span
-                  className={`block h-0.5 transition-all duration-500 ${
-                    itemIndex === index
-                      ? 'w-12 bg-amber-400'
-                      : 'w-6 bg-white/30 group-hover/frame:bg-white/70'
-                  }`}
-                />
+                <span className="relative block h-0.5 w-full overflow-hidden bg-white/25 transition-colors group-hover/frame:bg-white/50">
+                  {itemIndex < index && (
+                    <span className="absolute inset-0 bg-white/70" />
+                  )}
+                  {itemIndex === index && (
+                    <span
+                      ref={fillRef}
+                      className="absolute inset-0 origin-left bg-amber-400"
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>

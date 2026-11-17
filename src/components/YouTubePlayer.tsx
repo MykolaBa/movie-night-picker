@@ -10,6 +10,8 @@ const SETTLE_MS = 3800
 const RESUME_MS = 250
 // The least a video must run after `start` to be worth showing at all.
 const MIN_PLAY_SECONDS = 15
+// How often a playing video reports its position.
+const TIME_TICK_MS = 250
 
 interface Props {
   videoId: string
@@ -27,6 +29,9 @@ interface Props {
   onPaused?: () => void
   onEnded?: () => void
   onError?: () => void
+  // Called a few times a second while the video plays: the current
+  // position and the full length, both in seconds.
+  onTime?: (seconds: number, duration: number) => void
   className?: string
 }
 
@@ -42,14 +47,31 @@ export function YouTubePlayer({
   onPaused,
   onEnded,
   onError,
+  onTime,
   className = '',
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YouTubePlayerInstance>(null)
-  const latest = useRef({ muted, onPlaying, onStart, onPaused, onEnded, onError })
+  const latest = useRef({
+    muted,
+    onPlaying,
+    onStart,
+    onPaused,
+    onEnded,
+    onError,
+    onTime,
+  })
 
   useEffect(() => {
-    latest.current = { muted, onPlaying, onStart, onPaused, onEnded, onError }
+    latest.current = {
+      muted,
+      onPlaying,
+      onStart,
+      onPaused,
+      onEnded,
+      onError,
+      onTime,
+    }
   })
 
   useEffect(() => {
@@ -63,6 +85,12 @@ export function YouTubePlayer({
     let player: YouTubePlayerInstance | null = null
     let settleTimer: ReturnType<typeof setTimeout> | undefined
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
+    let timeTicker: ReturnType<typeof setInterval> | undefined
+
+    const stopTicking = () => {
+      clearInterval(timeTicker)
+      timeTicker = undefined
+    }
     // YouTube replaces the element it is given with an iframe, so hand it
     // a node React does not manage.
     const mount = document.createElement('div')
@@ -127,6 +155,20 @@ export function YouTubePlayer({
                 }
 
                 latest.current.onStart?.()
+
+                if (!timeTicker) {
+                  timeTicker = setInterval(() => {
+                    const target = playerRef.current
+
+                    if (target) {
+                      latest.current.onTime?.(
+                        target.getCurrentTime(),
+                        target.getDuration(),
+                      )
+                    }
+                  }, TIME_TICK_MS)
+                }
+
                 clearTimeout(settleTimer)
                 settleTimer = setTimeout(
                   () => latest.current.onPlaying?.(),
@@ -135,6 +177,7 @@ export function YouTubePlayer({
               }
 
               if (event.data === PLAYER_STATE.paused) {
+                stopTicking()
                 clearTimeout(settleTimer)
                 latest.current.onPaused?.()
 
@@ -145,6 +188,8 @@ export function YouTubePlayer({
               }
 
               if (event.data === PLAYER_STATE.ended) {
+                stopTicking()
+
                 if (loop) {
                   // Hidden while it rewinds: both the end screen and the
                   // restart bring YouTube's overlays back.
@@ -168,6 +213,7 @@ export function YouTubePlayer({
       playerRef.current = null
       clearTimeout(settleTimer)
       clearTimeout(resumeTimer)
+      stopTicking()
       document.removeEventListener('visibilitychange', resume)
 
       try {
