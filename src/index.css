@@ -74,32 +74,42 @@
     }
   }
 
-  /* Dropdown menus unfold from their button; options slide in one by one. */
-  --animate-menu-in: menu-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  --animate-menu-out: menu-out 140ms ease-in both;
-  --animate-option-in: option-in 260ms ease-out both;
+  /*
+    Dropdown menus drop down from their button like a blind being pulled,
+    and their options fall into place one after another the same way.
+  */
+  --animate-menu-in: menu-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-menu-out: menu-out 160ms ease-in both;
+  --animate-option-in: option-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes menu-in {
     from {
-      opacity: 0;
-      translate: 0 -8px;
-      scale: 0.92 0.6;
-      filter: blur(4px);
+      opacity: 0.4;
+      translate: 0 -6px;
+      clip-path: inset(0 0 100% 0 round 1rem);
+    }
+
+    to {
+      clip-path: inset(0 0 0 0 round 1rem);
     }
   }
 
   @keyframes menu-out {
+    from {
+      clip-path: inset(0 0 0 0 round 1rem);
+    }
+
     to {
       opacity: 0;
       translate: 0 -6px;
-      scale: 0.96 0.8;
+      clip-path: inset(0 0 100% 0 round 1rem);
     }
   }
 
   @keyframes option-in {
     from {
       opacity: 0;
-      translate: -10px 0;
+      translate: 0 -10px;
     }
   }
 
@@ -119,15 +129,59 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
+
+  /*
+    The page's own scrollbar in the site's colours, without the arrow
+    buttons Windows adds. Chrome, Edge and Safari read the ::-webkit
+    rules; Firefox reads scrollbar-color and has no arrows anyway. Chrome
+    ignores the ::-webkit rules once scrollbar-color is set, so that is
+    kept for Firefox only.
+  */
+  html {
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--line) var(--bg);
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: var(--bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid var(--bg);
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
 }
 
-/* A slim scrollbar in the site's colours, for lists inside panels and menus. */
-@utility scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+/*
+  A slim scrollbar for lists inside panels and menus. Not called
+  scrollbar-thin: Tailwind has a utility of that name, which turns the
+  arrow buttons back on in Chrome.
+*/
+@utility scrollbar-slim {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
 
-  &:hover {
-    scrollbar-color: var(--muted) transparent;
+  &::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 0;
   }
 }
 

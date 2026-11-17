@@ -207,7 +207,7 @@ export function SearchPanel({ onClose }: Props) {
           </div>
         </div>
 
-        <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto p-2">
           {isPending && (
             <ul aria-busy="true">
               {Array.from({ length: 8 }, (_, index) => (
