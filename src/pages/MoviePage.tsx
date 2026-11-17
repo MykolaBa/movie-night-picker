@@ -104,7 +104,10 @@ export function MoviePage() {
           <img
             src={BACKDROP_URL + movie.backdrop_path}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-top"
+            // One pixel past every edge: at fractional widths (Windows
+            // display scaling) a scaled image can show a light seam along
+            // its edge. The container clips the overflow.
+            className="absolute -inset-px size-[calc(100%+2px)] max-w-none object-cover object-top"
           />
         )}
         <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/85 to-bg/40" />
