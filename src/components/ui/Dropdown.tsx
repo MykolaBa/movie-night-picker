@@ -44,19 +44,24 @@ export function Dropdown({ value, options, onChange, label }: Props) {
   }
 
   // Plays the folding animation before the menu leaves the page.
-  const close = (returnFocus = true) => {
+  // focus: where to leave keyboard focus. 'keyboard' shows the focus ring
+  // on the button, 'pointer' moves focus there quietly, false leaves it.
+  const close = (focus: 'keyboard' | 'pointer' | false) => {
     setState(current => (current === 'closed' ? current : 'closing'))
     clearTimeout(closeTimer.current)
     closeTimer.current = setTimeout(() => setState('closed'), CLOSE_MS)
 
-    if (returnFocus) {
-      buttonRef.current?.focus()
+    if (focus) {
+      // Browsers that do not know the focusVisible option simply ignore it.
+      buttonRef.current?.focus({
+        focusVisible: focus === 'keyboard',
+      } as FocusOptions)
     }
   }
 
-  const choose = (index: number) => {
+  const choose = (index: number, via: 'keyboard' | 'pointer') => {
     onChange(options[index].value)
-    close()
+    close(via)
   }
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
@@ -69,8 +74,16 @@ export function Dropdown({ value, options, onChange, label }: Props) {
     listRef.current?.focus()
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Element
+
+      if (!rootRef.current?.contains(target)) {
         close(false)
+
+        // Another menu's button: let the click through, so one click
+        // swaps one open menu for the other.
+        if (target.closest('[aria-haspopup="listbox"]')) {
+          return
+        }
 
         // Like a native menu, a click outside only closes it: swallow the
         // click that follows so it does not also open a film underneath.
@@ -128,12 +141,12 @@ export function Dropdown({ value, options, onChange, label }: Props) {
       setActiveIndex(moves[event.key])
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      choose(activeIndex)
+      choose(activeIndex, 'keyboard')
     } else if (event.key === 'Escape') {
       // Close only the menu, not the dialog it sits in.
       event.preventDefault()
       event.stopPropagation()
-      close()
+      close('keyboard')
     } else if (event.key === 'Tab') {
       close(false)
     }
@@ -144,7 +157,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => (isOpen ? close() : open())}
+        onClick={() => (isOpen ? close('pointer') : open())}
         onKeyDown={handleButtonKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -171,7 +184,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
           aria-label={label}
           aria-activedescendant={`${id}-${activeIndex}`}
           onKeyDown={handleListKeyDown}
-          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top overflow-y-auto overscroll-contain rounded-2xl [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin] bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
+          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top scrollbar-thin overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
             isOpen ? 'animate-menu-in' : 'pointer-events-none animate-menu-out'
           }`}
         >
@@ -187,7 +200,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
                 role="option"
                 aria-selected={isSelected}
                 onPointerEnter={() => setActiveIndex(index)}
-                onClick={() => choose(index)}
+                onClick={() => choose(index, 'pointer')}
                 style={{
                   animationDelay: `${Math.min(index, STAGGERED_OPTIONS) * 18}ms`,
                 }}
