@@ -80,14 +80,14 @@ export function Dropdown({ value, options, onChange, label }: Props) {
       if (!rootRef.current?.contains(target)) {
         close(false)
 
-        // Another menu's button: let the click through, so one click
-        // swaps one open menu for the other.
-        if (target.closest('[aria-haspopup="listbox"]')) {
+        // Buttons outside (another menu, the close button, the backdrop)
+        // act on the first click. Only links are held back: a click that
+        // was meant to dismiss the menu must not also open a film that
+        // happens to sit underneath it.
+        if (!target.closest('a')) {
           return
         }
 
-        // Like a native menu, a click outside only closes it: swallow the
-        // click that follows so it does not also open a film underneath.
         const swallowClick = (clickEvent: MouseEvent) => {
           clickEvent.preventDefault()
           clickEvent.stopPropagation()
@@ -196,7 +196,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
         aria-expanded={isOpen}
         aria-controls={`${id}-list`}
         aria-label={`${label}: ${selected?.label}`}
-        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium text-ink ring-1 transition hover:ring-accent ${
+        className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-surface px-4 text-sm font-medium text-ink ring-1 transition hover:ring-accent ${
           isOpen ? 'ring-2 ring-accent' : 'ring-line'
         }`}
       >
@@ -217,21 +217,21 @@ export function Dropdown({ value, options, onChange, label }: Props) {
           aria-label={label}
           aria-activedescendant={`${id}-${activeIndex}`}
           onKeyDown={handleListKeyDown}
-          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top scrollbar-none overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
+          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top scrollbar-none overflow-y-auto overscroll-contain rounded-[18px] bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
             isOpen ? 'animate-menu-in' : 'pointer-events-none animate-menu-out'
           }`}
         >
           {/*
-            Spacing follows one rule: the menu has a 6px inner padding and a
-            16px corner, so the highlight inside it has a 10px corner and
-            sits 6px from every edge. Options are a fixed 36px tall with 12px
+            Spacing follows one rule: the menu has a 6px inner padding and an
+            18px corner, so the highlight inside it has a 12px corner (the
+            same as the buttons around it) and sits 6px from every edge. Options are a fixed 36px tall with 12px
             on both sides, and the check mark has its own fixed slot.
           */}
           <li
             ref={highlightRef}
             role="none"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-1.5 top-0 rounded-[10px] bg-raised transition-[transform,height] duration-200 ease-out"
+            className="pointer-events-none absolute inset-x-1.5 top-0 rounded-xl bg-raised transition-[transform,height] duration-200 ease-out"
           />
 
           {options.map((option, index) => {

@@ -86,23 +86,23 @@
     from {
       opacity: 0.4;
       translate: 0 -6px;
-      clip-path: inset(0 0 100% 0 round 1rem);
+      clip-path: inset(0 0 100% 0 round 18px);
     }
 
     to {
-      clip-path: inset(0 0 0 0 round 1rem);
+      clip-path: inset(0 0 0 0 round 18px);
     }
   }
 
   @keyframes menu-out {
     from {
-      clip-path: inset(0 0 0 0 round 1rem);
+      clip-path: inset(0 0 0 0 round 18px);
     }
 
     to {
       opacity: 0;
       translate: 0 -6px;
-      clip-path: inset(0 0 100% 0 round 1rem);
+      clip-path: inset(0 0 100% 0 round 18px);
     }
   }
 

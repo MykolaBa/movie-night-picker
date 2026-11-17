@@ -147,8 +147,13 @@ export function SearchPanel({ onClose }: Props) {
       />
 
       <div className="relative mx-auto flex max-h-full w-full max-w-2xl animate-pop flex-col overflow-hidden rounded-3xl bg-bg shadow-2xl ring-1 ring-line">
-        {/* Above the results, so open menus are drawn over them. */}
-        <div className="relative z-10 space-y-3 border-b border-line p-4">
+        {/*
+          One spacing system for the whole panel: a 24px corner, 12px of
+          padding, and 12px corners on everything inside it (24 - 12), with
+          8px between neighbours. Concentric corners keep the edges parallel.
+          This part sits above the results, so open menus cover them.
+        */}
+        <div className="relative z-10 space-y-2 border-b border-line p-3">
           <div className="flex items-center gap-2">
             <label className="relative block flex-1">
               <SearchIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted" />
@@ -159,7 +164,7 @@ export function SearchPanel({ onClose }: Props) {
                 placeholder="Search for a movie…"
                 aria-label="Movie title"
                 autoFocus
-                className="h-12 w-full rounded-full bg-surface pl-12 pr-5 ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
+                className="h-12 w-full rounded-xl bg-surface pl-12 pr-4 ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </label>
 
@@ -168,6 +173,7 @@ export function SearchPanel({ onClose }: Props) {
               size="icon"
               onClick={onClose}
               aria-label="Close search"
+              className="h-12! w-12! rounded-xl!"
             >
               <CloseIcon />
             </Button>
@@ -207,12 +213,12 @@ export function SearchPanel({ onClose }: Props) {
           </div>
         </div>
 
-        <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto p-3">
           {isPending && (
             <ul aria-busy="true">
               {Array.from({ length: 8 }, (_, index) => (
                 <li key={index} className="flex animate-pulse items-center gap-4 p-2">
-                  <div className="aspect-[2/3] w-12 rounded-lg bg-raised" />
+                  <div className="aspect-[2/3] w-12 rounded bg-raised" />
                   <div className="flex-1 space-y-2">
                     <div className="h-4 w-1/2 rounded bg-raised" />
                     <div className="h-3 w-1/3 rounded bg-raised" />
@@ -243,17 +249,17 @@ export function SearchPanel({ onClose }: Props) {
                     <Link
                       to={`/movie/${movie.id}`}
                       onClick={onClose}
-                      className="flex items-center gap-4 rounded-2xl p-2 transition hover:bg-raised"
+                      className="flex items-center gap-4 rounded-xl p-2 transition hover:bg-raised"
                     >
                       {movie.poster_path ? (
                         <img
                           src={THUMB_URL + movie.poster_path}
                           alt=""
                           loading="lazy"
-                          className="aspect-[2/3] w-12 shrink-0 rounded-lg object-cover"
+                          className="aspect-[2/3] w-12 shrink-0 rounded object-cover"
                         />
                       ) : (
-                        <div className="aspect-[2/3] w-12 shrink-0 rounded-lg bg-raised" />
+                        <div className="aspect-[2/3] w-12 shrink-0 rounded bg-raised" />
                       )}
 
                       <div className="min-w-0 flex-1">
@@ -264,7 +270,7 @@ export function SearchPanel({ onClose }: Props) {
                       </div>
 
                       {movie.vote_average > 0 && (
-                        <span className="flex shrink-0 items-center gap-1 pr-2 text-sm font-semibold">
+                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
                           <StarIcon className="text-accent" />
                           {movie.vote_average.toFixed(1)}
                         </span>
@@ -277,7 +283,7 @@ export function SearchPanel({ onClose }: Props) {
           )}
 
           {error && (
-            <div className="p-2">
+            <div>
               <ErrorMessage
                 error={error}
                 onRetry={() => (movies.length > 0 ? fetchNextPage() : refetch())}
@@ -285,11 +291,12 @@ export function SearchPanel({ onClose }: Props) {
             </div>
           )}
 
-          <div ref={sentinelRef} className="flex justify-center p-2">
+          <div ref={sentinelRef} className="flex justify-center pt-2">
             {hasNextPage && !error && (
               <Button
                 variant="secondary"
                 size="sm"
+                className="rounded-xl!"
                 disabled={isFetchingNextPage}
                 onClick={() => fetchNextPage()}
               >
