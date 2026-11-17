@@ -163,7 +163,9 @@
 }
 
 /*
-  A slim scrollbar for lists inside panels and menus. Not called
+  A slim scrollbar for lists inside panels and menus. Currently unused:
+  they hide theirs with scrollbar-none; swap the class back to bring it
+  back. Not called
   scrollbar-thin: Tailwind has a utility of that name, which turns the
   arrow buttons back on in Chrome.
 */

@@ -184,7 +184,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
           aria-label={label}
           aria-activedescendant={`${id}-${activeIndex}`}
           onKeyDown={handleListKeyDown}
-          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top scrollbar-slim overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
+          className={`absolute left-0 top-full z-20 mt-2 max-h-72 min-w-full origin-top scrollbar-none overflow-y-auto overscroll-contain rounded-2xl bg-surface/95 p-1.5 shadow-2xl ring-1 ring-line backdrop-blur-xl focus:outline-none ${
             isOpen ? 'animate-menu-in' : 'pointer-events-none animate-menu-out'
           }`}
         >
