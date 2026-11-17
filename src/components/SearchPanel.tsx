@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   discoverMovies,
@@ -12,6 +12,7 @@ import {
 } from '../api/tmdb'
 import type { DiscoverFilters, Movie, SortKey } from '../api/tmdb'
 import { useDebounce } from '../hooks/useDebounce'
+import { useGlidingHighlight } from '../hooks/useGlidingHighlight'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
 import { ErrorMessage } from './ErrorMessage'
 import { Button } from './ui/Button'
@@ -57,6 +58,11 @@ export function SearchPanel({ onClose }: Props) {
   const query = useDebounce(input.trim())
   const isSearching = query !== ''
   const { genre, year, sort } = filters
+  const listRef = useRef<HTMLUListElement>(null)
+  const highlightRef = useRef<HTMLLIElement>(null)
+  // The row under the pointer or keyboard focus; null when neither is on
+  // the list.
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -119,6 +125,9 @@ export function SearchPanel({ onClose }: Props) {
 
     return isSearching ? refineSearchResults(loaded, filters) : loaded
   }, [data, isSearching, filters])
+
+  // Same gliding highlight as in the filter menus.
+  useGlidingHighlight(listRef, highlightRef, hoveredIndex, movies)
 
   const sentinelRef = useInfiniteScroll(
     fetchNextPage,
@@ -235,8 +244,26 @@ export function SearchPanel({ onClose }: Props) {
           )}
 
           {movies.length > 0 && (
-            <ul className={`transition-opacity ${isPlaceholderData ? 'opacity-50' : ''}`}>
-              {movies.map(movie => {
+            <ul
+              ref={listRef}
+              onPointerLeave={() => setHoveredIndex(null)}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setHoveredIndex(null)
+                }
+              }}
+              className={`relative transition-opacity ${isPlaceholderData ? 'opacity-50' : ''}`}
+            >
+              <li
+                ref={highlightRef}
+                role="none"
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-raised transition-[transform,height,opacity] duration-200 ease-out ${
+                  hoveredIndex === null ? 'opacity-0' : 'opacity-100'
+                }`}
+              />
+
+              {movies.map((movie, index) => {
                 const details = [
                   movie.release_date.slice(0, 4),
                   ...movie.genre_ids
@@ -245,11 +272,18 @@ export function SearchPanel({ onClose }: Props) {
                 ].filter(Boolean)
 
                 return (
-                  <li key={movie.id}>
+                  <li
+                    key={movie.id}
+                    data-index={index}
+                    // Move, not enter: a list scrolling under a resting
+                    // mouse must not drag the highlight along.
+                    onPointerMove={() => setHoveredIndex(index)}
+                  >
                     <Link
                       to={`/movie/${movie.id}`}
                       onClick={onClose}
-                      className="flex items-center gap-4 rounded-xl p-2 transition hover:bg-raised"
+                      onFocus={() => setHoveredIndex(index)}
+                      className="relative flex items-center gap-4 rounded-xl p-2"
                     >
                       {movie.poster_path ? (
                         <img

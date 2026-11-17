@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useGlidingHighlight } from '../../hooks/useGlidingHighlight'
 import { CheckIcon, ChevronDownIcon } from './icons'
 
 export interface DropdownOption {
@@ -110,37 +111,14 @@ export function Dropdown({ value, options, onChange, label }: Props) {
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [isOpen])
 
-  // One highlight glides between options instead of each option lighting
-  // up on its own. It is moved directly rather than through state, so it
-  // follows the pointer without re-rendering the whole list.
-  useLayoutEffect(() => {
-    const highlight = highlightRef.current
-    const option = listRef.current?.querySelector<HTMLElement>(
-      `[data-index="${activeIndex}"]`,
-    )
-
-    if (!highlight || !option) {
-      return
-    }
-
-    const isFirstPlacement = highlight.dataset.placed !== 'true'
-
-    // When the menu opens the highlight appears in place, without gliding
-    // in from the top.
-    if (isFirstPlacement) {
-      highlight.style.transition = 'none'
-    }
-
-    highlight.style.height = `${option.offsetHeight}px`
-    highlight.style.transform = `translateY(${option.offsetTop}px)`
-    highlight.dataset.placed = 'true'
-
-    if (isFirstPlacement) {
-      // Read layout once so the jump is applied before transitions return.
-      void highlight.offsetHeight
-      highlight.style.transition = ''
-    }
-  }, [activeIndex, state, options.length])
+  // The menu is rebuilt on every opening, so the highlight appears on the
+  // chosen option in place and then glides from there.
+  useGlidingHighlight(
+    listRef,
+    highlightRef,
+    state === 'closed' ? null : activeIndex,
+    `${state}-${options.length}`,
+  )
 
   // Keep the highlighted option in view while moving with the keyboard.
   useEffect(() => {
