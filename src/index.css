@@ -131,24 +131,22 @@
   }
 
   /*
-    The page's own scrollbar in the site's colours, without the arrow
-    buttons Windows adds. Chrome, Edge and Safari read the ::-webkit
-    rules; Firefox reads scrollbar-color and has no arrows anyway. Chrome
-    ignores the ::-webkit rules once scrollbar-color is set, so that is
-    kept for Firefox only.
+    The page itself scrolls without a visible scrollbar, so the video and
+    images run edge to edge. Wheel, touch and keyboard scrolling still work.
   */
   html {
-    @supports not selector(::-webkit-scrollbar) {
-      scrollbar-color: var(--line) var(--bg);
-    }
+    scrollbar-width: none;
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    background: var(--bg);
+  html::-webkit-scrollbar {
+    display: none;
   }
 
+  /*
+    Scrollbars inside panels and menus (see scrollbar-slim): site colours
+    and no arrow buttons. Chrome, Edge and Safari read these ::-webkit
+    rules; Firefox uses scrollbar-color and has no arrows anyway.
+  */
   ::-webkit-scrollbar-thumb {
     border: 2px solid var(--bg);
     border-radius: 999px;
