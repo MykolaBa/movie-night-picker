@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { CheckIcon, ChevronDownIcon } from './icons'
 
@@ -28,6 +28,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const highlightRef = useRef<HTMLLIElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const id = useId()
   const selectedIndex = Math.max(
@@ -109,6 +110,38 @@ export function Dropdown({ value, options, onChange, label }: Props) {
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [isOpen])
 
+  // One highlight glides between options instead of each option lighting
+  // up on its own. It is moved directly rather than through state, so it
+  // follows the pointer without re-rendering the whole list.
+  useLayoutEffect(() => {
+    const highlight = highlightRef.current
+    const option = listRef.current?.querySelector<HTMLElement>(
+      `[data-index="${activeIndex}"]`,
+    )
+
+    if (!highlight || !option) {
+      return
+    }
+
+    const isFirstPlacement = highlight.dataset.placed !== 'true'
+
+    // When the menu opens the highlight appears in place, without gliding
+    // in from the top.
+    if (isFirstPlacement) {
+      highlight.style.transition = 'none'
+    }
+
+    highlight.style.height = `${option.offsetHeight}px`
+    highlight.style.transform = `translateY(${option.offsetTop}px)`
+    highlight.dataset.placed = 'true'
+
+    if (isFirstPlacement) {
+      // Read layout once so the jump is applied before transitions return.
+      void highlight.offsetHeight
+      highlight.style.transition = ''
+    }
+  }, [activeIndex, state, options.length])
+
   // Keep the highlighted option in view while moving with the keyboard.
   useEffect(() => {
     if (isOpen) {
@@ -163,7 +196,7 @@ export function Dropdown({ value, options, onChange, label }: Props) {
         aria-expanded={isOpen}
         aria-controls={`${id}-list`}
         aria-label={`${label}: ${selected?.label}`}
-        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface pl-4 pr-3 text-sm font-medium text-ink ring-1 transition hover:ring-accent ${
+        className={`flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface px-4 text-sm font-medium text-ink ring-1 transition hover:ring-accent ${
           isOpen ? 'ring-2 ring-accent' : 'ring-line'
         }`}
       >
@@ -188,9 +221,27 @@ export function Dropdown({ value, options, onChange, label }: Props) {
             isOpen ? 'animate-menu-in' : 'pointer-events-none animate-menu-out'
           }`}
         >
+          {/*
+            Spacing follows one rule: the menu has a 6px inner padding and a
+            16px corner, so the highlight inside it has a 10px corner and
+            sits 6px from every edge. Options are a fixed 36px tall with 12px
+            on both sides, and the check mark has its own fixed slot.
+          */}
+          <li
+            ref={highlightRef}
+            role="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-1.5 top-0 rounded-[10px] bg-raised transition-[transform,height] duration-200 ease-out"
+          />
+
           {options.map((option, index) => {
             const isSelected = index === selectedIndex
             const isActive = index === activeIndex
+            const tone = isSelected
+              ? 'font-semibold text-accent'
+              : isActive
+                ? 'text-ink'
+                : 'text-muted'
 
             return (
               <li
@@ -199,25 +250,19 @@ export function Dropdown({ value, options, onChange, label }: Props) {
                 data-index={index}
                 role="option"
                 aria-selected={isSelected}
-                onPointerEnter={() => setActiveIndex(index)}
+                // Move, not enter: when the keyboard scrolls the list under
+                // a resting mouse, the option under it must not steal the
+                // highlight.
+                onPointerMove={() => setActiveIndex(index)}
                 onClick={() => choose(index, 'pointer')}
                 style={{
                   animationDelay: `${40 + Math.min(index, STAGGERED_OPTIONS) * 22}ms`,
                 }}
-                className={`relative flex animate-option-in cursor-pointer items-center justify-between gap-6 whitespace-nowrap rounded-xl py-2 pl-3 pr-2 text-sm transition-colors ${
-                  isActive ? 'bg-raised text-ink' : 'text-muted'
-                } ${isSelected ? 'font-semibold text-accent' : ''}`}
+                className={`relative flex h-9 animate-option-in cursor-pointer items-center gap-3 whitespace-nowrap px-3 text-sm transition-colors duration-150 ${tone}`}
               >
-                {/* An accent bar slides in next to the highlighted option. */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-accent transition-transform duration-200 ${
-                    isActive ? 'scale-y-100' : 'scale-y-0'
-                  }`}
-                />
-                {option.label}
+                <span className="flex-1">{option.label}</span>
                 <CheckIcon
-                  className={`shrink-0 transition duration-200 ${
+                  className={`size-4 shrink-0 transition duration-200 ${
                     isSelected ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
                   }`}
                 />
