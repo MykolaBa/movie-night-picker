@@ -82,7 +82,18 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
               </button>
             )
           ) : (
-            <Link to="/" className={BRAND}>
+            <Link
+              to="/"
+              className={BRAND}
+              onClick={event => {
+                // Already home: the link would do nothing, so go back to
+                // the top instead, as most sites do.
+                if (isHome) {
+                  event.preventDefault()
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }
+              }}
+            >
               Movie Night <span className="text-accent">Picker</span>
             </Link>
           )}
