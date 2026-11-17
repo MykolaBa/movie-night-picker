@@ -18,12 +18,9 @@ const IMAGE_SLIDE_MS = 10_000
 const HERO_HEIGHT = 'max(85svh, 32rem)'
 
 // A 16:9 box that always covers the hero, whatever the hero's own shape.
-const COVER_WIDTH = `max(100%, calc(${HERO_HEIGHT} * 16 / 9))`
+// --hero-h is the hero's measured height (it can grow to fit its text).
+const COVER_WIDTH = `max(100%, calc(var(--hero-h, ${HERO_HEIGHT}) * 16 / 9))`
 
-// Black bars above and below that frame the hero as a 2.39:1 cinemascope
-// picture. Where the screen is too narrow for that shape (phones), the
-// bars shrink to nothing instead of squeezing the picture.
-const LETTERBOX = `max(0px, calc((${HERO_HEIGHT} - 100vw / 2.39) / 2))`
 
 function pad(value: number) {
   return String(value).padStart(2, '0')
@@ -68,7 +65,19 @@ export function HeroVideo({ movies }: Props) {
 
     observer.observe(section)
 
-    return () => observer.disconnect()
+    // The hero is at least HERO_HEIGHT tall but grows when its text needs
+    // more room; the video is sized from the real height so it still
+    // covers it.
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      section.style.setProperty('--hero-h', `${entry.contentRect.height}px`)
+    })
+
+    resizeObserver.observe(section)
+
+    return () => {
+      observer.disconnect()
+      resizeObserver.disconnect()
+    }
   }, [])
 
   useEffect(() => {
@@ -88,8 +97,12 @@ export function HeroVideo({ movies }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-black text-white"
-      style={{ height: HERO_HEIGHT }}
+      // --bar is the height of the black letterbox bars. It is fixed rather
+      // than derived from a strict 2.39:1 picture: on wide-but-short windows
+      // that shape left too little picture for the text, and the layout
+      // shifted from film to film. Phones get no bars at all.
+      className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:clamp(28px,7svh,64px)]"
+      style={{ minHeight: HERO_HEIGHT }}
     >
       {movie.backdrop_path && (
         <img
@@ -131,16 +144,19 @@ export function HeroVideo({ movies }: Props) {
 
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 origin-top animate-letterbox bg-black"
-        style={{ height: LETTERBOX }}
+        className="absolute inset-x-0 top-0 h-(--bar) origin-top animate-letterbox bg-black"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 origin-bottom animate-letterbox bg-black"
-        style={{ height: LETTERBOX }}
+        className="absolute inset-x-0 bottom-0 h-(--bar) origin-bottom animate-letterbox bg-black"
       />
 
-      <Container className="relative flex h-full flex-col justify-end pb-16">
+      {/*
+        Everything sits inside the picture, anchored to its bottom edge, so
+        a long title or description grows upwards and never runs onto the
+        bars.
+      */}
+      <Container className="relative flex flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-[calc(var(--bar)+5rem)]">
         {/* Film metadata reads like a timecode: counter, year, rating. */}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
           <span>Now showing</span>
@@ -164,7 +180,12 @@ export function HeroVideo({ movies }: Props) {
             </>
           )}
         </p>
-        <h1 className="mt-3 max-w-3xl font-display text-5xl leading-none tracking-[0.03em] sm:text-7xl lg:text-8xl">
+        {/*
+          Sized by both width and height, so on a wide but short window a
+          long title stays on one or two lines instead of pushing the
+          banner taller.
+        */}
+        <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(8vw,11svh),6rem)] leading-[0.95] tracking-[0.03em]">
           {movie.title}
         </h1>
         <ExpandableText
