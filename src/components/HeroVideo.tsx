@@ -243,31 +243,44 @@ export function HeroVideo({ movies }: Props) {
         </div>
 
         {movieCount > 1 && (
-          // The reel: one segment per film. Watched ones are full, the
-          // current one fills as its trailer runs, the rest wait.
+          // The reel: one short dash per film. The current one grows long
+          // and fills with gold as its trailer runs; watched films keep
+          // their gold, the ones still to come stay grey.
           <div className="mt-10 flex gap-1.5" role="group" aria-label="Featured films">
-            {movies.map((item, itemIndex) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setIndex(itemIndex)}
-                aria-label={item.title}
-                aria-current={itemIndex === index}
-                className="group/frame flex h-6 w-12 cursor-pointer items-center"
-              >
-                <span className="relative block h-0.5 w-full overflow-hidden bg-white/25 transition-colors group-hover/frame:bg-white/50">
-                  {itemIndex < index && (
-                    <span className="absolute inset-0 bg-white/70" />
-                  )}
-                  {itemIndex === index && (
-                    <span
-                      ref={fillRef}
-                      className="absolute inset-0 origin-left bg-amber-400"
-                    />
-                  )}
-                </span>
-              </button>
-            ))}
+            {movies.map((item, itemIndex) => {
+              const isCurrent = itemIndex === index
+              const isWatched = itemIndex < index
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setIndex(itemIndex)}
+                  aria-label={item.title}
+                  aria-current={isCurrent}
+                  className="group/frame flex h-6 cursor-pointer items-center"
+                >
+                  <span
+                    className={`relative block h-0.5 overflow-hidden transition-[width,background-color] duration-500 ease-out ${
+                      isCurrent ? 'w-12 bg-white/25' : 'w-5'
+                    } ${
+                      isWatched
+                        ? 'bg-amber-400'
+                        : isCurrent
+                          ? ''
+                          : 'bg-white/30 group-hover/frame:bg-white/60'
+                    }`}
+                  >
+                    {isCurrent && (
+                      <span
+                        ref={fillRef}
+                        className="absolute inset-0 origin-left bg-amber-400"
+                      />
+                    )}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         )}
       </Container>
