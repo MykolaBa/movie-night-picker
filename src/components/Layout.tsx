@@ -1,5 +1,11 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
+import { Fragment, useCallback, useEffect, useRef } from 'react'
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router-dom'
 import { Header } from './Header'
 import { SearchPanel } from './SearchPanel'
 import { Container } from './ui/Container'
@@ -12,9 +18,17 @@ const CREDITS = [
 ]
 
 export function Layout() {
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchButtonRef = useRef<HTMLButtonElement>(null)
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { pathname } = location
+  // The search panel lives in the address (?search=open plus its query and
+  // filters). Opening a film leaves that address behind, and the browser's
+  // Back button returns to it: panel open, filters and results as they were.
+  const isSearchOpen = searchParams.has('search')
+  const openedHere = (location.state as { searchOpenedHere?: boolean } | null)
+    ?.searchOpenedHere
   const navigationType = useNavigationType()
   // These pages open with a full-width image that runs under the header;
   // every other page starts below it.
@@ -28,16 +42,31 @@ export function Layout() {
     }
   }, [pathname, navigationType])
 
+  const openSearch = () => {
+    navigate(
+      { pathname, search: '?search=open' },
+      { state: { searchOpenedHere: true } },
+    )
+  }
+
   const closeSearch = useCallback(() => {
-    setIsSearchOpen(false)
+    if (openedHere) {
+      // Step back over the history entry that opening the panel added, so
+      // Back afterwards does not reopen it.
+      navigate(-1)
+    } else {
+      // Arrived with the panel already open (a shared link, a reload).
+      setSearchParams({}, { replace: true })
+    }
+
     // Put keyboard users back where they were.
     searchButtonRef.current?.focus()
-  }, [])
+  }, [openedHere, navigate, setSearchParams])
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header
-        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSearch={openSearch}
         searchButtonRef={searchButtonRef}
         pinned={isSearchOpen}
       />

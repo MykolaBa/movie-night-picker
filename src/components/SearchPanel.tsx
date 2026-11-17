@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import {
   discoverMovies,
   getGenres,
@@ -28,7 +28,22 @@ const YEAR_OPTIONS = [
     return { value: year, label: year }
   }),
 ]
-const DEFAULT_FILTERS: DiscoverFilters = { genre: '', year: '', sort: 'popular' }
+function isSortKey(value: string): value is SortKey {
+  return value in SORT_OPTIONS
+}
+
+// The address is user input: keep only values the API understands.
+function readFilters(params: URLSearchParams): DiscoverFilters {
+  const genre = params.get('genre') ?? ''
+  const year = params.get('year') ?? ''
+  const sort = params.get('sort') ?? ''
+
+  return {
+    genre: /^\d+$/.test(genre) ? genre : '',
+    year: /^\d{4}$/.test(year) ? year : '',
+    sort: isSortKey(sort) ? sort : 'popular',
+  }
+}
 
 // TMDB's text search cannot sort or filter by genre, so for search results
 // that part is done here, over the pages loaded so far.
@@ -53,8 +68,18 @@ interface Props {
 }
 
 export function SearchPanel({ onClose }: Props) {
-  const [input, setInput] = useState('')
-  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  // Query and filters live in the address next to ?search=open, so going
+  // back from a film restores them. The text box is a draft that is written
+  // there once typing pauses.
+  const paramsKey = searchParams.toString()
+  const filters = useMemo(
+    () => readFilters(new URLSearchParams(paramsKey)),
+    [paramsKey],
+  )
+  const urlQuery = searchParams.get('q') ?? ''
+  const [input, setInput] = useState(urlQuery)
   const query = useDebounce(input.trim())
   const isSearching = query !== ''
   const { genre, year, sort } = filters
@@ -139,8 +164,36 @@ export function SearchPanel({ onClose }: Props) {
     [genres],
   )
 
+  const updateParams = useCallback(
+    (patch: Record<string, string>) => {
+      // Read the live address: the delayed query update may land after a
+      // filter has already changed it.
+      const next = new URLSearchParams(window.location.search)
+
+      Object.entries(patch).forEach(([key, value]) => {
+        // Defaults stay out of the address to keep links short.
+        if (value && value !== 'popular') {
+          next.set(key, value)
+        } else {
+          next.delete(key)
+        }
+      })
+
+      // Replace, not push: refining a search should not fill the history.
+      // The state keeps the note that this tab opened the panel.
+      setSearchParams(next, { replace: true, state: location.state })
+    },
+    [setSearchParams, location.state],
+  )
+
+  useEffect(() => {
+    if (query !== urlQuery) {
+      updateParams({ q: query })
+    }
+  }, [query, urlQuery, updateParams])
+
   const updateFilters = (patch: Partial<DiscoverFilters>) => {
-    setFilters(current => ({ ...current, ...patch }))
+    updateParams(patch)
   }
 
   return (
@@ -281,7 +334,6 @@ export function SearchPanel({ onClose }: Props) {
                   >
                     <Link
                       to={`/movie/${movie.id}`}
-                      onClick={onClose}
                       onFocus={() => setHoveredIndex(index)}
                       className="relative flex items-center gap-4 rounded-xl p-2"
                     >
