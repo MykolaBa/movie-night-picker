@@ -59,8 +59,8 @@ export function MovieCard({ movie, index, action, renderPreview }: Props) {
 
           <MovieMeta
             className="shrink-0 flex-nowrap"
-            facts={[formatYear(movie.release_date)]}
-            rating={movie.vote_average}
+            facts={[formatYear(movie.releaseDate)]}
+            rating={movie.rating}
           />
         </div>
       </Link>

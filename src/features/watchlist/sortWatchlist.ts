@@ -19,11 +19,11 @@ export function sortWatchlist(
   const list = [...movies]
 
   if (sort === 'rating') {
-    list.sort((a, b) => b.vote_average - a.vote_average)
+    list.sort((a, b) => b.rating - a.rating)
   }
 
   if (sort === 'newest') {
-    list.sort((a, b) => b.release_date.localeCompare(a.release_date))
+    list.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
   }
 
   if (sort === 'runtime') {

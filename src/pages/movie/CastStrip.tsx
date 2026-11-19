@@ -12,9 +12,9 @@ export function CastStrip({ cast }: Props) {
       {cast.map(person => (
         <li key={person.id} className="group/person w-32 shrink-0 sm:w-36">
           <div className="aspect-[2/3] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition group-hover/person:ring-accent">
-            {person.profile_path ? (
+            {person.profilePath ? (
               <img
-                src={IMAGE_URL.profile + person.profile_path}
+                src={IMAGE_URL.profile + person.profilePath}
                 alt={person.name}
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-500 group-hover/person:scale-105"

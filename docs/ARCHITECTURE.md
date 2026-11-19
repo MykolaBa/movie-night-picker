@@ -39,14 +39,16 @@ src/
 │
 ├─ features/                 самостійні можливості
 │  ├─ search/                SearchPanel, SearchResultRow, useSearchPanel, filters
-│  ├─ watchlist/             store, FavoriteButton, PickerReel, sortWatchlist
+│  ├─ watchlist/             store, storage (схема + міграція), FavoriteButton,
+│  │                         PickerReel, sortWatchlist
 │  ├─ video/                 youtube, YouTubePlayer, TrailerPlayer, MovieCardVideo,
 │  │                         useMovieVideo, pickVideoKeys
 │  └─ theme/                 store
 │
 ├─ entities/movie/           усе про фільм
-│  ├─ model.ts               типи, SORT_OPTIONS, DEFAULT_FILTERS, getMovieImage()
-│  ├─ api.ts                 запити до TMDB
+│  ├─ model.ts               власна модель (camelCase), toSummary(), getMovieImage()
+│  ├─ dto.ts                 valibot-схеми відповідей TMDB → модель (єдине місце з полями TMDB)
+│  ├─ api.ts                 запити до TMDB, кожен зі своєю схемою
 │  ├─ queries.ts             movieQueries.*, useMovieFeed, useMovieDetails
 │  └─ ui/                    MovieCard (слоти action / renderPreview), MovieMeta
 │
@@ -79,6 +81,12 @@ flowchart LR
 
 - **Серверні дані** йдуть тільки через `movieQueries.*`. Ключі, `staleTime` і
   `retry` задано в одному місці.
+- **Межа API.** `request(path, schema)` перевіряє кожну відповідь схемою з `dto.ts`
+  і віддає вже модель застосунку. Поля, які TMDB інколи не надсилає, отримують
+  значення за замовчуванням. Якщо форма відповіді інша, кидається
+  `InvalidResponseError`, і запит не повторюється.
+- **localStorage** теж перевіряється схемою (`watchlist/storage.ts`). Старий формат
+  зі snake_case-полями мігрує автоматично, биті записи відкидаються поодинці.
 - **Обране й тема** живуть у `createStore()`. Обране синхронізується між вкладками
   через подію `storage`.
 - **Стан пошуку** живе в адресі: кнопка «Назад» повертає відкриту панель з тими
@@ -90,12 +98,12 @@ flowchart LR
 
 | | До | Після |
 |---|---|---|
-| Файлів коду | 36 | 60 (+5 тестів) |
+| Файлів коду | 36 | 60 (+7 тестів) |
 | Рядків коду (без тестів) | 3 880 | 4 230 |
 | з них коментарів / імпортів | 230 / 146 | 310 / 244 |
 | Найбільший файл | SearchPanel, 397 | HeroVideo, 281 |
 | Сторінки | 316–339 рядків | 121–156 рядків |
-| Тести | 0 | 19 |
+| Тести | 0 | 28 |
 | JS-бандл | 354 KB (109 gzip), 1 чанк | 418 KB (132 gzip) + 2 ліниві чанки |
 
 Загальний обсяг **не зменшився**. Дубльовану логіку прибрано (кадр зі смугами,
@@ -110,10 +118,8 @@ flowchart LR
 
 ## 5. Що ще варто зробити
 
-- 🟡 **Адаптер TMDB.** Компоненти досі читають `snake_case`-поля (`poster_path`).
-  Функція `toMovie()` в `entities/movie/api.ts` замкнула б формат API в одному файлі.
-- 🟡 **Перевірка схемою.** Дані з `localStorage` і адреси перевіряються вручну.
-  `valibot` або `zod` дали б одну перевірку.
+- ✅ **Адаптер TMDB і перевірка схемою** зроблено: `entities/movie/dto.ts`,
+  `features/watchlist/storage.ts` (valibot). Фільтри з адреси перевіряє `readFilters`.
 - 🟡 **Тести компонентів.** Testing Library + MSW для `SearchPanel`, `WatchlistPage`.
 - 🟡 **Межі шарів лінтером.** Зараз правило «тільки вниз» тримається на дисципліні.
 - 🟢 **Розмір бандла.** `YouTubePlayer` і `PickerReel` можна вантажити ліниво.

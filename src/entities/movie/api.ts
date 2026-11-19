@@ -1,17 +1,12 @@
 import { request } from '@/shared/api/tmdb'
-import type {
-  DiscoverFilters,
-  Genre,
-  MovieDetails,
-  MoviesPage,
-  Video,
-} from './model'
+import { genresSchema, movieDetailsSchema, moviesPageSchema, videosSchema } from './dto'
+import type { DiscoverFilters, MoviesPage } from './model'
 
-// TMDB never serves pages beyond 500, whatever total_pages says.
+// TMDB never serves pages beyond 500, whatever totalPages says.
 const MAX_PAGE = 500
 
 export function getNextPage(lastPage: MoviesPage) {
-  const lastAvailable = Math.min(lastPage.total_pages, MAX_PAGE)
+  const lastAvailable = Math.min(lastPage.totalPages, MAX_PAGE)
 
   return lastPage.page < lastAvailable ? lastPage.page + 1 : undefined
 }
@@ -47,7 +42,7 @@ export function discoverMovies(
     params.primary_release_year = year
   }
 
-  return request<MoviesPage>('/discover/movie', params, signal)
+  return request('/discover/movie', moviesPageSchema, params, signal)
 }
 
 export function searchMovies(
@@ -66,29 +61,22 @@ export function searchMovies(
     params.primary_release_year = year
   }
 
-  return request<MoviesPage>('/search/movie', params, signal)
+  return request('/search/movie', moviesPageSchema, params, signal)
 }
 
 export function getMovie(id: string, signal?: AbortSignal) {
-  return request<MovieDetails>(
+  return request(
     `/movie/${encodeURIComponent(id)}`,
+    movieDetailsSchema,
     { append_to_response: 'credits,videos' },
     signal,
   )
 }
 
-export async function getMovieVideos(id: number, signal?: AbortSignal) {
-  const data = await request<{ results: Video[] }>(
-    `/movie/${id}/videos`,
-    {},
-    signal,
-  )
-
-  return data.results
+export function getMovieVideos(id: number, signal?: AbortSignal) {
+  return request(`/movie/${id}/videos`, videosSchema, {}, signal)
 }
 
-export async function getGenres(signal?: AbortSignal) {
-  const data = await request<{ genres: Genre[] }>('/genre/movie/list', {}, signal)
-
-  return data.genres
+export function getGenres(signal?: AbortSignal) {
+  return request('/genre/movie/list', genresSchema, {}, signal)
 }

@@ -84,13 +84,13 @@ export function WatchlistPage() {
     0,
   )
   // The banner shows the first saved film that has a still.
-  const lead = favorites.find(movie => movie.backdrop_path)
+  const lead = favorites.find(movie => movie.backdropPath)
 
   return (
     <>
       <LetterboxHero
         height="max(56svh, 26rem)"
-        image={lead?.backdrop_path && IMAGE_URL.backdrop + lead.backdrop_path}
+        image={lead?.backdropPath && IMAGE_URL.backdrop + lead.backdropPath}
       >
         <MovieMeta
           variant="eyebrow"

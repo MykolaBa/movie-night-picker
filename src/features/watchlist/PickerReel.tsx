@@ -178,8 +178,8 @@ export function PickerReel({ movies, onClose }: Props) {
               <MovieMeta
                 className="mt-2"
                 onImage
-                facts={[formatYear(chosen.release_date)]}
-                rating={chosen.vote_average}
+                facts={[formatYear(chosen.releaseDate)]}
+                rating={chosen.rating}
               />
 
               <div className="mt-6 flex flex-wrap gap-3">

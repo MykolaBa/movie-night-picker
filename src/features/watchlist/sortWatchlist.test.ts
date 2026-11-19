@@ -3,9 +3,9 @@ import { movie } from '@/test/fixtures'
 import { sortWatchlist } from './sortWatchlist'
 
 describe('sortWatchlist', () => {
-  const short = movie({ vote_average: 6, release_date: '2001-01-01' })
-  const long = movie({ vote_average: 9, release_date: '2021-01-01' })
-  const unknown = movie({ vote_average: 7, release_date: '1991-01-01' })
+  const short = movie({ rating: 6, releaseDate: '2001-01-01' })
+  const long = movie({ rating: 9, releaseDate: '2021-01-01' })
+  const unknown = movie({ rating: 7, releaseDate: '1991-01-01' })
   const list = [unknown, long, short]
   const runtimes = new Map([[short.id, 90], [long.id, 180]])
   const runtimeOf = (id: number) => runtimes.get(id)

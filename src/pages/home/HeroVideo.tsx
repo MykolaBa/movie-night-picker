@@ -152,7 +152,7 @@ export function HeroVideo({ movies }: Props) {
     <LetterboxHero
       ref={sectionRef}
       height={HERO_HEIGHT}
-      image={movie.backdrop_path && IMAGE_URL.backdrop + movie.backdrop_path}
+      image={movie.backdropPath && IMAGE_URL.backdrop + movie.backdropPath}
       imageKey={movie.id}
       media={
         activeKey && (
@@ -190,8 +190,8 @@ export function HeroVideo({ movies }: Props) {
             variant="eyebrow"
             onImage
             label="Now showing"
-            facts={[`${pad(index + 1)} / ${pad(movieCount)}`, formatYear(movie.release_date)]}
-            rating={movie.vote_average}
+            facts={[`${pad(index + 1)} / ${pad(movieCount)}`, formatYear(movie.releaseDate)]}
+            rating={movie.rating}
           />
 
           {/* Sized by width and height so two lines always fit. */}

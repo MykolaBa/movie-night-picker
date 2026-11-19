@@ -34,8 +34,8 @@ describe('withParams', () => {
 })
 
 describe('refineSearchResults', () => {
-  const old = movie({ release_date: '1990-01-01', vote_average: 9, genre_ids: [35] })
-  const fresh = movie({ release_date: '2020-01-01', vote_average: 6, genre_ids: [18] })
+  const old = movie({ releaseDate: '1990-01-01', rating: 9, genreIds: [35] })
+  const fresh = movie({ releaseDate: '2020-01-01', rating: 6, genreIds: [18] })
 
   it('keeps relevance order for "popular"', () => {
     expect(refineSearchResults([fresh, old], { genre: '', year: '', sort: 'popular' })).toEqual([fresh, old])

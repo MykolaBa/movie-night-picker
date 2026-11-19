@@ -24,7 +24,7 @@ export function HomePage() {
   } = useMovieFeed(movieQueries.discover(DEFAULT_FILTERS))
 
   const heroMovies = useMemo(
-    () => movies.filter(movie => movie.backdrop_path).slice(0, HERO_MOVIES),
+    () => movies.filter(movie => movie.backdropPath).slice(0, HERO_MOVIES),
     [movies],
   )
 

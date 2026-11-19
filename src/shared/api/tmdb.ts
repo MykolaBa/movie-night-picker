@@ -1,5 +1,8 @@
+import * as v from 'valibot'
+
 // The TMDB HTTP client: one request() for every endpoint, the errors it can
-// raise, and the image CDN. Knows nothing about what the endpoints return.
+// raise, and the image CDN. Each caller passes the schema of what it expects
+// back, so nothing unchecked leaves this file.
 
 const API_URL = 'https://api.themoviedb.org/3'
 const API_KEY: string | undefined = import.meta.env.VITE_TMDB_API_KEY
@@ -30,21 +33,31 @@ export class MissingApiKeyError extends Error {
   }
 }
 
+// TMDB answered, but not in the expected shape (the API changed).
+export class InvalidResponseError extends Error {
+  constructor(path: string, issues: v.BaseIssue<unknown>[]) {
+    super(`Unexpected TMDB response for ${path}: ${v.summarize(issues as [v.BaseIssue<unknown>])}`)
+    this.name = 'InvalidResponseError'
+  }
+}
+
 // Errors that will not go away on a second attempt. Used as the default
 // retry policy of every query.
 export function shouldRetry(failureCount: number, error: Error) {
   return (
     !(error instanceof MissingApiKeyError) &&
     !(error instanceof NotFoundError) &&
+    !(error instanceof InvalidResponseError) &&
     failureCount < 2
   )
 }
 
-export async function request<T>(
+export async function request<TSchema extends v.GenericSchema>(
   path: string,
+  schema: TSchema,
   params: Record<string, string> = {},
   signal?: AbortSignal,
-): Promise<T> {
+): Promise<v.InferOutput<TSchema>> {
   if (!API_KEY) {
     throw new MissingApiKeyError()
   }
@@ -75,5 +88,11 @@ export async function request<T>(
     throw new Error(`TMDB request failed with status ${response.status}`)
   }
 
-  return response.json() as Promise<T>
+  const result = v.safeParse(schema, await response.json())
+
+  if (!result.success) {
+    throw new InvalidResponseError(path, result.issues)
+  }
+
+  return result.output
 }

@@ -11,10 +11,10 @@ interface Props {
 }
 
 export function SearchResultRow({ movie, genreNames, onFocus }: Props) {
-  const rating = formatRating(movie.vote_average)
+  const rating = formatRating(movie.rating)
   const details = [
-    formatYear(movie.release_date),
-    ...movie.genre_ids.slice(0, 2).map(id => genreNames.get(id)),
+    formatYear(movie.releaseDate),
+    ...movie.genreIds.slice(0, 2).map(id => genreNames.get(id)),
   ].filter(Boolean)
 
   return (
@@ -23,9 +23,9 @@ export function SearchResultRow({ movie, genreNames, onFocus }: Props) {
       onFocus={onFocus}
       className="relative flex items-center gap-4 rounded-xl p-2"
     >
-      {movie.poster_path ? (
+      {movie.posterPath ? (
         <img
-          src={IMAGE_URL.thumb + movie.poster_path}
+          src={IMAGE_URL.thumb + movie.posterPath}
           alt=""
           loading="lazy"
           className="aspect-[2/3] w-12 shrink-0 rounded object-cover"

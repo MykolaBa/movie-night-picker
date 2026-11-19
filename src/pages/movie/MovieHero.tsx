@@ -19,13 +19,13 @@ export function MovieHero({ movie, trailerId }: Props) {
   return (
     <LetterboxHero
       height={MOVIE_HERO_HEIGHT}
-      image={movie.backdrop_path && IMAGE_URL.backdrop + movie.backdrop_path}
+      image={movie.backdropPath && IMAGE_URL.backdrop + movie.backdropPath}
       className="flex-row items-end gap-8 lg:gap-12"
     >
       <div className="hidden w-48 shrink-0 md:block lg:w-56">
-        {movie.poster_path ? (
+        {movie.posterPath ? (
           <img
-            src={IMAGE_URL.poster + movie.poster_path}
+            src={IMAGE_URL.poster + movie.posterPath}
             alt={`${movie.title} poster`}
             className="w-full rounded-xl shadow-2xl ring-1 ring-white/15"
           />
@@ -41,8 +41,8 @@ export function MovieHero({ movie, trailerId }: Props) {
           variant="eyebrow"
           onImage
           label="Feature presentation"
-          facts={[formatYear(movie.release_date), formatRuntime(movie.runtime)]}
-          rating={movie.vote_average}
+          facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
+          rating={movie.rating}
         />
 
         <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(7vw,10svh),6rem)] leading-[0.95] tracking-[0.03em]">

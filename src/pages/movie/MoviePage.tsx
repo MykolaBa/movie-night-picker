@@ -64,13 +64,13 @@ export function MoviePage() {
     )
   }
 
-  const cast = movie.credits.cast.slice(0, CAST_LIMIT)
-  const directors = movie.credits.crew
+  const cast = movie.cast.slice(0, CAST_LIMIT)
+  const directors = movie.crew
     .filter(person => person.job === 'Director')
     .map(person => person.name)
-  const trailerKey = pickVideoKeys(movie.videos.results, 'trailer')[0]
-  const trailer = movie.videos.results.find(video => video.key === trailerKey)
-  const rating = formatRating(movie.vote_average)
+  const trailerKey = pickVideoKeys(movie.videos, 'trailer')[0]
+  const trailer = movie.videos.find(video => video.key === trailerKey)
+  const rating = formatRating(movie.rating)
 
   return (
     <article>
@@ -90,7 +90,7 @@ export function MoviePage() {
             items={[
               ['Directed by', directors.join(', ')],
               ['Starring', cast.slice(0, 3).map(person => person.name).join(', ')],
-              ['Released', formatDate(movie.release_date)],
+              ['Released', formatDate(movie.releaseDate)],
               ['Running time', formatRuntime(movie.runtime)],
               ['Genres', movie.genres.map(genre => genre.name).join(', ')],
               ['Rating', rating && `${rating} / 10`],

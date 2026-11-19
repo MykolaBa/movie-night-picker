@@ -56,15 +56,15 @@ export function refineSearchResults(
   { genre, sort }: DiscoverFilters,
 ) {
   const result = genre
-    ? movies.filter(movie => movie.genre_ids.includes(Number(genre)))
+    ? movies.filter(movie => movie.genreIds.includes(Number(genre)))
     : [...movies]
 
   if (sort === 'top_rated') {
-    result.sort((a, b) => b.vote_average - a.vote_average)
+    result.sort((a, b) => b.rating - a.rating)
   }
 
   if (sort === 'newest') {
-    result.sort((a, b) => b.release_date.localeCompare(a.release_date))
+    result.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
   }
 
   return result

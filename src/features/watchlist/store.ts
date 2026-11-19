@@ -1,14 +1,15 @@
+import { toSummary } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
 import { createStore, useStore } from '@/shared/lib/createStore'
+import { parseFavorites } from './storage'
 
 const STORAGE_KEY = 'movie-night-picker:favorites'
 
-function read(): MovieSummary[] {
+function read() {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-
-    return Array.isArray(parsed) ? parsed : []
+    return parseFavorites(localStorage.getItem(STORAGE_KEY))
   } catch {
+    // Storage may be blocked (private mode, site settings).
     return []
   }
 }
@@ -42,19 +43,7 @@ export function toggleFavorite(movie: MovieSummary) {
   favorites.set(current =>
     current.some(item => item.id === movie.id)
       ? current.filter(item => item.id !== movie.id)
-      : [
-          ...current,
-          // Copy field by field so a full API response is not stored.
-          {
-            id: movie.id,
-            title: movie.title,
-            overview: movie.overview,
-            poster_path: movie.poster_path,
-            backdrop_path: movie.backdrop_path,
-            release_date: movie.release_date,
-            vote_average: movie.vote_average,
-          },
-        ],
+      : [...current, toSummary(movie)],
   )
 }
 

@@ -73,12 +73,12 @@ export function ProgrammeRow({
               <MovieMeta
                 className="mt-2"
                 facts={[
-                  formatYear(movie.release_date),
+                  formatYear(movie.releaseDate),
                   formatRuntime(details?.runtime),
                   // Left out on phones, where it would wrap the row.
                   { text: genres || null, wide: true },
                 ]}
-                rating={movie.vote_average}
+                rating={movie.rating}
               />
             </div>
           </Link>

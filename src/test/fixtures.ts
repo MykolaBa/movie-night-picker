@@ -8,18 +8,17 @@ export function movie(fields: Partial<Movie> = {}): Movie {
     id: nextId++,
     title: 'Film',
     overview: '',
-    poster_path: null,
-    backdrop_path: null,
-    release_date: '2000-01-01',
-    vote_average: 5,
-    genre_ids: [],
+    posterPath: null,
+    backdropPath: null,
+    releaseDate: '2000-01-01',
+    rating: 5,
+    genreIds: [],
     ...fields,
   }
 }
 
 export function video(fields: Partial<Video> = {}): Video {
   return {
-    id: String(nextId++),
     key: 'key',
     name: 'Video',
     site: 'YouTube',
