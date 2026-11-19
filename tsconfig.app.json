@@ -19,6 +19,10 @@
     /* Imports: "@/shared/ui/Button" instead of relative paths */
     "paths": { "@/*": ["./src/*"] },
 
+    /* Type safety: arrays and maps may miss an entry, so lookups are T | undefined */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,

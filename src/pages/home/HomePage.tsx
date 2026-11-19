@@ -7,6 +7,7 @@ import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
+import { isNonEmpty } from '@/shared/lib/nonEmpty'
 
 const HERO_MOVIES = 6
 const PAGE_SIZE = 20
@@ -38,7 +39,7 @@ export function HomePage() {
         <div className="animate-pulse bg-neutral-900" style={{ height: HERO_HEIGHT }} />
       )}
 
-      {heroMovies.length > 0 && <HeroVideo movies={heroMovies} />}
+      {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} />}
 
       <Container className="py-10">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">

@@ -8,6 +8,7 @@ import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { IMAGE_URL } from '@/shared/api/tmdb'
 import { usePrefersReducedMotion } from '@/shared/hooks/useMediaQuery'
 import { formatYear, pad } from '@/shared/lib/format'
+import type { NonEmptyArray } from '@/shared/lib/nonEmpty'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { ArrowRightIcon, VolumeIcon } from '@/shared/ui/icons'
 import { LetterboxHero } from '@/shared/ui/LetterboxHero'
@@ -28,7 +29,7 @@ export const HERO_HEIGHT = 'max(85svh, 32rem)'
 const COVER_WIDTH = `max(100%, calc(var(--hero-h, ${HERO_HEIGHT}) * 16 / 9))`
 
 interface Props {
-  movies: MovieSummary[]
+  movies: NonEmptyArray<MovieSummary>
 }
 
 // Full-width opener of the home page: trailers of the given films play one
@@ -43,7 +44,8 @@ export function HeroVideo({ movies }: Props) {
   const [playingKey, setPlayingKey] = useState<string>()
   const reducedMotion = usePrefersReducedMotion()
 
-  const movie = movies[index % movies.length]
+  // The list can shrink under the index when the feed refreshes.
+  const movie = movies[index % movies.length] ?? movies[0]
   const movieCount = movies.length
   const { videoKey, skipVideo } = useMovieVideo(movie.id, 'trailer')
   // No video for people who asked for less motion. Scrolled out of view it
@@ -64,12 +66,15 @@ export function HeroVideo({ movies }: Props) {
       return
     }
 
+    // Both observers watch only the section, so each call has one entry.
     const intersection = new IntersectionObserver(([entry]) =>
-      setInView(entry.isIntersecting),
+      setInView(entry?.isIntersecting ?? true),
     )
     // The video is sized from the hero's real height so it always covers it.
     const resize = new ResizeObserver(([entry]) => {
-      section.style.setProperty('--hero-h', `${entry.contentRect.height}px`)
+      if (entry) {
+        section.style.setProperty('--hero-h', `${entry.contentRect.height}px`)
+      }
     })
 
     intersection.observe(section)

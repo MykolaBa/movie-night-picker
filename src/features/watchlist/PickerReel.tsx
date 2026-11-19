@@ -53,9 +53,9 @@ export function PickerReel({ movies, onClose }: Props) {
   // The strip repeats the list a few times and ends on the chosen film.
   const strip = useMemo(
     () =>
-      Array.from({ length: LAPS * movies.length + spin.pick + 1 }, (_, index) =>
-        movies[index % movies.length],
-      ),
+      Array.from({ length: LAPS + 1 }, () => movies)
+        .flat()
+        .slice(0, LAPS * movies.length + spin.pick + 1),
     [movies, spin.pick],
   )
   const target = strip.length - 1
@@ -170,7 +170,7 @@ export function PickerReel({ movies, onClose }: Props) {
           }`}
           aria-live="polite"
         >
-          {isStopped && (
+          {isStopped && chosen && (
             <>
               <h2 className="font-display text-5xl leading-none tracking-[0.03em] sm:text-6xl">
                 {chosen.title}

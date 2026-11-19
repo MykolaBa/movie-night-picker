@@ -62,7 +62,12 @@ export function Dropdown({ value, options, onChange, label }: Props) {
   }
 
   const choose = (index: number, via: 'keyboard' | 'pointer') => {
-    onChange(options[index].value)
+    const option = options[index]
+
+    if (option) {
+      onChange(option.value)
+    }
+
     close(via)
   }
 
@@ -147,9 +152,11 @@ export function Dropdown({ value, options, onChange, label }: Props) {
       PageUp: Math.max(activeIndex - 8, 0),
     }
 
-    if (event.key in moves) {
+    const move = moves[event.key]
+
+    if (move !== undefined) {
       event.preventDefault()
-      setActiveIndex(moves[event.key])
+      setActiveIndex(move)
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       choose(activeIndex, 'keyboard')
