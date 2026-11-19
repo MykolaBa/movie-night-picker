@@ -58,14 +58,14 @@ export function MovieCardVideo({ movieId }: Props) {
             isClean ? 'scale-50 opacity-0' : ''
           }`}
         >
-          <svg viewBox="0 0 56 56" className="h-full w-full">
+          <svg viewBox="0 0 56 56" className="h-full w-full text-gold">
             {/* The ring fills up over the time the badge is needed. */}
             <circle
               cx="28"
               cy="28"
               r="24.5"
               fill="none"
-              stroke="#f5b83d"
+              stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
               pathLength="100"
@@ -73,7 +73,7 @@ export function MovieCardVideo({ movieId }: Props) {
               transform="rotate(-90 28 28)"
               className="animate-ring"
             />
-            <path d="M23.5 18.5v19l15-9.5z" fill="#f5b83d" />
+            <path d="M23.5 18.5v19l15-9.5z" fill="currentColor" />
           </svg>
         </div>
       )}

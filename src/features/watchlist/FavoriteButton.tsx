@@ -1,5 +1,5 @@
 import { toggleFavorite, useIsFavorite } from '@/features/watchlist/store'
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { BookmarkIcon } from '@/shared/ui/icons'
 
@@ -36,7 +36,7 @@ export function FavoriteButton({ movie, withLabel = false, className = '' }: Pro
       aria-label={label}
       title={label}
       className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20 ${
-        isFavorite ? 'text-amber-400' : 'text-white'
+        isFavorite ? 'text-gold' : 'text-white'
       } ${className}`}
     >
       <BookmarkIcon filled={isFavorite} />

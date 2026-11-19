@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CARD_URL, POSTER_URL } from '@/entities/movie/api'
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { MovieCardVideo } from '@/features/video/MovieCardVideo'
 import { StarIcon } from '@/shared/ui/icons'
+import { pad } from '@/shared/lib/format'
 
 // Long enough that moving the mouse across the grid does not start previews.
 const HOVER_DELAY = 150
@@ -63,8 +64,8 @@ export function MovieCard({ movie, index }: Props) {
 
           {index !== undefined && (
             // On the image, so its colours do not follow the theme.
-            <span className="absolute left-3 top-3 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-xs text-amber-400 ring-1 ring-white/20 backdrop-blur-md">
-              {String(index + 1).padStart(2, '0')}
+            <span className="absolute left-3 top-3 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-xs text-gold ring-1 ring-white/20 backdrop-blur-md">
+              {pad(index + 1)}
             </span>
           )}
         </div>

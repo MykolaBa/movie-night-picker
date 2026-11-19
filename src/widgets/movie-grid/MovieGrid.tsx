@@ -1,4 +1,4 @@
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
 import { MovieCard, MovieCardSkeleton } from '@/entities/movie/ui/MovieCard'
 
 interface Props {

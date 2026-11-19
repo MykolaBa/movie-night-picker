@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CARD_URL, POSTER_URL } from '@/entities/movie/api'
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { CloseIcon, ShuffleIcon, StarIcon } from '@/shared/ui/icons'
 
@@ -117,7 +117,7 @@ export function PickerReel({ movies, onClose }: Props) {
 
       <div className="relative w-full max-w-3xl animate-pop">
         <div className="mb-5 flex items-center justify-between">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-gold">
             {isStopped ? "Tonight's pick" : 'Rolling the reel…'}
           </p>
           <button
@@ -171,10 +171,10 @@ export function PickerReel({ movies, onClose }: Props) {
             </div>
 
             {/* Viewfinder marks in the corners. */}
-            <span className="pointer-events-none absolute left-3 top-3 size-5 border-l-2 border-t-2 border-amber-400/80" />
-            <span className="pointer-events-none absolute right-3 top-3 size-5 border-r-2 border-t-2 border-amber-400/80" />
-            <span className="pointer-events-none absolute bottom-3 left-3 size-5 border-b-2 border-l-2 border-amber-400/80" />
-            <span className="pointer-events-none absolute bottom-3 right-3 size-5 border-b-2 border-r-2 border-amber-400/80" />
+            <span className="pointer-events-none absolute left-3 top-3 size-5 border-l-2 border-t-2 border-gold/80" />
+            <span className="pointer-events-none absolute right-3 top-3 size-5 border-r-2 border-t-2 border-gold/80" />
+            <span className="pointer-events-none absolute bottom-3 left-3 size-5 border-b-2 border-l-2 border-gold/80" />
+            <span className="pointer-events-none absolute bottom-3 right-3 size-5 border-b-2 border-r-2 border-gold/80" />
           </div>
 
           <div className="h-5 bg-black sm:h-8" />
@@ -197,7 +197,7 @@ export function PickerReel({ movies, onClose }: Props) {
                   <>
                     <span aria-hidden="true">—</span>
                     <span className="flex items-center gap-1 text-white">
-                      <StarIcon className="text-amber-400" />
+                      <StarIcon className="text-gold" />
                       {chosen.vote_average.toFixed(1)}
                     </span>
                   </>

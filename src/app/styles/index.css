@@ -57,6 +57,13 @@
 }
 
 @theme {
+  /*
+    Gold for things drawn over pictures (banners, cards, players). Pictures
+    are dark in both themes, so unlike --color-accent this never changes.
+  */
+  --color-gold: #f5b83d;
+  --color-gold-light: #ffcd66;
+
   --animate-pop: pop 180ms ease-out;
 
   /*

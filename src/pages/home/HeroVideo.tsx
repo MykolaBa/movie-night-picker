@@ -2,11 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link } from 'react-router-dom'
 import { BACKDROP_URL } from '@/entities/movie/api'
 import { useMovieVideo } from '@/features/video/useMovieVideo'
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { Container } from '@/shared/ui/Container'
 import { ArrowRightIcon, StarIcon, VolumeIcon } from '@/shared/ui/icons'
 import { YouTubePlayer } from '@/features/video/YouTubePlayer'
+import { pad } from '@/shared/lib/format'
 
 // Seconds skipped at the start of every trailer (studio logos).
 const VIDEO_START = 10
@@ -22,10 +23,6 @@ const HERO_HEIGHT = 'max(85svh, 32rem)'
 // A 16:9 box that always covers the hero, whatever the hero's own shape.
 // --hero-h is the hero's measured height.
 const COVER_WIDTH = `max(100%, calc(var(--hero-h, ${HERO_HEIGHT}) * 16 / 9))`
-
-function pad(value: number) {
-  return String(value).padStart(2, '0')
-}
 
 interface Props {
   movies: MovieSummary[]
@@ -211,7 +208,7 @@ export function HeroVideo({ movies }: Props) {
       <Container className="relative flex min-h-0 flex-1 flex-col justify-between pb-[calc(var(--bar)+2rem)] pt-24 sm:pt-[calc(var(--bar)+3rem)]">
         <div>
           {/* Film metadata reads like a timecode: counter, year, rating. */}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-gold">
             <span>Now showing</span>
             <span className="text-white/40">—</span>
             <span>
@@ -227,7 +224,7 @@ export function HeroVideo({ movies }: Props) {
               <>
                 <span className="text-white/40">—</span>
                 <span className="flex items-center gap-1 text-white/70">
-                  <StarIcon className="text-amber-400" />
+                  <StarIcon className="text-gold" />
                   {movie.vote_average.toFixed(1)}
                 </span>
               </>
@@ -245,7 +242,7 @@ export function HeroVideo({ movies }: Props) {
             {/* Solid gold, with an arrow that steps forward on hover. */}
             <Link
               to={`/movie/${movie.id}`}
-              className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-amber-400 pl-6 pr-5 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-amber-400/60 transition hover:bg-amber-300"
+              className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-gold pl-6 pr-5 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 transition hover:bg-gold-light"
             >
               View details
               <ArrowRightIcon className="transition-transform duration-300 group-hover/cta:translate-x-1" />
@@ -275,7 +272,7 @@ export function HeroVideo({ movies }: Props) {
             // films, the current one long with a glowing playhead that runs
             // with the trailer. Watched films stay gold.
             <div className="mt-8 flex items-center gap-3 font-mono text-xs">
-              <span className="text-amber-400">{pad(index + 1)}</span>
+              <span className="text-gold">{pad(index + 1)}</span>
 
               <div className="flex gap-1.5" role="group" aria-label="Featured films">
                 {movies.map((item, itemIndex) => {
@@ -296,7 +293,7 @@ export function HeroVideo({ movies }: Props) {
                           isCurrent ? 'w-16 bg-white/20' : 'w-5'
                         } ${
                           isWatched
-                            ? 'bg-amber-400/70'
+                            ? 'bg-gold/70'
                             : isCurrent
                               ? ''
                               : 'bg-white/30 group-hover/frame:bg-white/60'
@@ -305,9 +302,9 @@ export function HeroVideo({ movies }: Props) {
                         {isCurrent && (
                           <span
                             ref={fillRef}
-                            className="absolute inset-y-0 left-0 rounded-full bg-amber-400 shadow-[0_0_10px_1px] shadow-amber-400/70"
+                            className="absolute inset-y-0 left-0 rounded-full bg-gold shadow-[0_0_10px_1px] shadow-gold/70"
                           >
-                            <span className="absolute right-0 top-1/2 size-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-amber-300 shadow-[0_0_8px_2px] shadow-amber-400/80" />
+                            <span className="absolute right-0 top-1/2 size-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-gold-light shadow-[0_0_8px_2px] shadow-gold/80" />
                           </span>
                         )}
                       </span>

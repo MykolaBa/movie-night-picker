@@ -18,32 +18,10 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 import { PlayIcon, StarIcon } from '@/shared/ui/icons'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { setHeaderTitle } from '@/widgets/layout/headerTitle'
+import { formatDate, formatRuntime } from '@/shared/lib/format'
 
 const CAST_LIMIT = 12
 const HERO_HEIGHT = 'max(78svh, 30rem)'
-
-function formatRuntime(minutes: number | null) {
-  if (!minutes) {
-    return null
-  }
-
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-
-  return hours ? `${hours}h ${rest}m` : `${rest}m`
-}
-
-function formatDate(date: string) {
-  if (!date) {
-    return null
-  }
-
-  return new Date(date).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 // Same frame as the home banner: black letterbox bars the height of the
 // header, and a picture that stays dark in both themes.
@@ -176,7 +154,7 @@ export function MoviePage() {
 
           <div className="min-w-0 flex-1">
             {/* Film metadata reads like a timecode. */}
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-gold">
               <span>Feature presentation</span>
               {[year, runtime].filter(Boolean).map(fact => (
                 <Fragment key={fact}>
@@ -188,7 +166,7 @@ export function MoviePage() {
                 <>
                   <span className="text-white/40">—</span>
                   <span className="flex items-center gap-1 text-white/70">
-                    <StarIcon className="text-amber-400" />
+                    <StarIcon className="text-gold" />
                     {rating}
                   </span>
                 </>
@@ -221,7 +199,7 @@ export function MoviePage() {
                       .getElementById('trailer')
                       ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }}
-                  className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-amber-400 pl-5 pr-6 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-amber-400/60 transition hover:bg-amber-300"
+                  className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-gold pl-5 pr-6 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 transition hover:bg-gold-light"
                 >
                   <PlayIcon className="transition-transform duration-300 group-hover/cta:scale-110" />
                   Watch trailer

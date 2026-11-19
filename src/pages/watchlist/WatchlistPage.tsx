@@ -12,7 +12,8 @@ import { BookmarkIcon, ShuffleIcon, StarIcon } from '@/shared/ui/icons'
 import { useGlidingHighlight } from '@/shared/hooks/useGlidingHighlight'
 import { useMovieDetails } from '@/entities/movie/useMovieDetails'
 import { toggleFavorite, useFavorites } from '@/features/watchlist/store'
-import type { MovieSummary } from '@/features/watchlist/store'
+import type { MovieSummary } from '@/entities/movie/model'
+import { formatRuntime, pad } from '@/shared/lib/format'
 
 const LEAVE_MS = 300
 const HOVER_DELAY = 150
@@ -23,17 +24,6 @@ const SORT_OPTIONS = [
   { value: 'runtime', label: 'Shortest first' },
   { value: 'newest', label: 'Newest' },
 ]
-
-function pad(value: number) {
-  return String(value).padStart(2, '0')
-}
-
-function formatRuntime(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-
-  return hours ? `${hours}h ${rest}m` : `${rest}m`
-}
 
 interface RowProps {
   movie: MovieSummary
@@ -248,7 +238,7 @@ export function WatchlistPage() {
         />
 
         <Container className="relative flex flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-24">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-amber-400">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-gold">
             <span>Tonight's programme</span>
             <span className="text-white/40">—</span>
             <span className="text-white/70">
@@ -272,7 +262,7 @@ export function WatchlistPage() {
             <button
               type="button"
               onClick={() => setIsPicking(true)}
-              className="group/cta inline-flex h-12 cursor-pointer items-center gap-3 rounded-full bg-amber-400 pl-5 pr-6 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-amber-400/60 transition hover:bg-amber-300"
+              className="group/cta inline-flex h-12 cursor-pointer items-center gap-3 rounded-full bg-gold pl-5 pr-6 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 transition hover:bg-gold-light"
             >
               <ShuffleIcon className="transition-transform duration-500 group-hover/cta:rotate-180" />
               Pick for me

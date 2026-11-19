@@ -13,6 +13,7 @@ import {
   SunIcon,
 } from '@/shared/ui/icons'
 import { Logo } from '@/shared/ui/Logo'
+import { pad } from '@/shared/lib/format'
 
 const BRAND = 'min-w-0 truncate font-display text-xl tracking-[0.06em] sm:text-[1.75rem]'
 
@@ -132,7 +133,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
                 className="rounded-md px-1.5 py-0.5 font-mono text-xs text-accent ring-1 ring-accent/50"
                 aria-label={`${favoritesCount} saved`}
               >
-                {String(favoritesCount).padStart(2, '0')}
+                {pad(favoritesCount)}
               </span>
             )}
           </NavLink>
