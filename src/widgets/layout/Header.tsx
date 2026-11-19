@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useHeaderScroll } from '@/shared/hooks/useHeaderScroll'
 import { useFavorites } from '@/features/watchlist/store'
 import { useHeaderTitle } from '@/widgets/layout/headerTitle'
+import { useHasHero, useRouteHandle } from '@/widgets/layout/routeHandle'
 import { toggleTheme, useTheme } from '@/features/theme/store'
 import { Button } from '@/shared/ui/Button'
 import {
@@ -35,14 +36,10 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
   const isHome = location.pathname === '/'
-  const isMoviePage = location.pathname.startsWith('/movie/')
-  // The home page opens with a video that is dark in both themes.
-  // The home and movie pages open with a picture that is dark in both
-  // themes, so over it the header uses the dark colours.
-  // The watchlist has one too, once something is saved.
-  const isWatchlistWithHero =
-    location.pathname === '/watchlist' && favoritesCount > 0
-  const onDarkImage = (isHome || isMoviePage || isWatchlistWithHero) && atTop
+  const { filmTitle } = useRouteHandle()
+  // Hero pictures are dark in both themes, so while the header rests on
+  // one it uses the dark colours.
+  const onDarkImage = useHasHero() && atTop
 
   // A page opened directly has no history entry to go back to.
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
@@ -77,7 +74,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             two never appear together. While the film is still loading that
             spot stays empty rather than flashing the site name.
           */}
-          {isMoviePage ? (
+          {filmTitle ? (
             title && (
               <button
                 type="button"

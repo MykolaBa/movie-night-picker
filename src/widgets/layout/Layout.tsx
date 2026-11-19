@@ -6,7 +6,7 @@ import { useSearchPanel } from '@/features/search/useSearchPanel'
 import { Container } from '@/shared/ui/Container'
 import { CreditsList } from '@/shared/ui/CreditsList'
 import { Logo } from '@/shared/ui/Logo'
-import { useFavorites } from '@/features/watchlist/store'
+import { useHasHero } from '@/widgets/layout/routeHandle'
 
 const CREDITS: [string, string][] = [
   ['Film data', 'TMDB'],
@@ -19,13 +19,8 @@ export function Layout() {
   const { pathname } = useLocation()
   const search = useSearchPanel()
   const navigationType = useNavigationType()
-  // These pages open with a full-width image that runs under the header;
-  // every other page starts below it.
-  const hasSavedFilms = useFavorites().length > 0
-  const hasHero =
-    pathname === '/' ||
-    pathname.startsWith('/movie/') ||
-    (pathname === '/watchlist' && hasSavedFilms)
+  // Pages with a hero image start under the header; the rest below it.
+  const hasHero = useHasHero()
 
   // A newly opened page starts at its top. Going back is left alone so the
   // browser can return to where the reader was.
