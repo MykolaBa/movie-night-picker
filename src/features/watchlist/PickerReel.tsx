@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARD_URL, POSTER_URL } from '@/entities/movie/api'
+import { getMovieImage } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { CloseIcon, ShuffleIcon, StarIcon } from '@/shared/ui/icons'
@@ -148,9 +148,7 @@ export function PickerReel({ movies, onClose }: Props) {
               onTransitionEnd={() => setStoppedSpin(spin.id)}
             >
               {strip.map((movie, index) => {
-                const image = movie.backdrop_path
-                  ? CARD_URL + movie.backdrop_path
-                  : movie.poster_path && POSTER_URL + movie.poster_path
+                const image = getMovieImage(movie)
 
                 return (
                   <div

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARD_URL, POSTER_URL } from '@/entities/movie/api'
+import { getMovieImage } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { MovieCardVideo } from '@/features/video/MovieCardVideo'
@@ -25,9 +25,7 @@ export function MovieCard({ movie, index }: Props) {
   const year = movie.release_date ? movie.release_date.slice(0, 4) : null
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : null
   // Films without a still fall back to the poster, cropped to the frame.
-  const image = movie.backdrop_path
-    ? CARD_URL + movie.backdrop_path
-    : movie.poster_path && POSTER_URL + movie.poster_path
+  const image = getMovieImage(movie)
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 

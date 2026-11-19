@@ -1,4 +1,4 @@
-import { MissingApiKeyError } from '@/entities/movie/api'
+import { MissingApiKeyError } from '@/shared/api/tmdb'
 import { Button } from '@/shared/ui/Button'
 
 interface Props {

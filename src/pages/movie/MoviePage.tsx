@@ -1,14 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  BACKDROP_URL,
-  getMovie,
-  NotFoundError,
-  POSTER_URL,
-  PROFILE_URL,
-  shouldRetry,
-} from '@/entities/movie/api'
+import { movieQueries } from '@/entities/movie/queries'
+import { IMAGE_URL, NotFoundError } from '@/shared/api/tmdb'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { TrailerPlayer } from '@/features/video/TrailerPlayer'
@@ -31,12 +25,7 @@ const HERO_CLASS =
 export function MoviePage() {
   const { movieId = '' } = useParams()
 
-  const { data: movie, error, isPending, refetch } = useQuery({
-    queryKey: ['movie', movieId],
-    queryFn: ({ signal }) => getMovie(movieId, signal),
-    staleTime: 5 * 60 * 1000,
-    retry: shouldRetry,
-  })
+  const { data: movie, error, isPending, refetch } = useQuery(movieQueries.detail(movieId))
 
   const title = movie?.title ?? null
 
@@ -115,7 +104,7 @@ export function MoviePage() {
       <section className={HERO_CLASS} style={{ height: HERO_HEIGHT }}>
         {movie.backdrop_path && (
           <img
-            src={BACKDROP_URL + movie.backdrop_path}
+            src={IMAGE_URL.backdrop + movie.backdrop_path}
             alt=""
             // One pixel past every edge: at fractional widths (Windows
             // display scaling) a scaled image can show a light seam along
@@ -141,7 +130,7 @@ export function MoviePage() {
           <div className="hidden w-48 shrink-0 md:block lg:w-56">
             {movie.poster_path ? (
               <img
-                src={POSTER_URL + movie.poster_path}
+                src={IMAGE_URL.poster + movie.poster_path}
                 alt={`${movie.title} poster`}
                 className="w-full rounded-xl shadow-2xl ring-1 ring-white/15"
               />
@@ -252,7 +241,7 @@ export function MoviePage() {
                   <div className="aspect-[2/3] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition group-hover/person:ring-accent">
                     {person.profile_path ? (
                       <img
-                        src={PROFILE_URL + person.profile_path}
+                        src={IMAGE_URL.profile + person.profile_path}
                         alt={person.name}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover/person:scale-105"

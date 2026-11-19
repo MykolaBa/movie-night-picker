@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BACKDROP_URL } from '@/entities/movie/api'
+import { IMAGE_URL } from '@/shared/api/tmdb'
 import { useMovieVideo } from '@/features/video/useMovieVideo'
 import type { MovieSummary } from '@/entities/movie/model'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
@@ -154,7 +154,7 @@ export function HeroVideo({ movies }: Props) {
       {movie.backdrop_path && (
         <img
           key={movie.id}
-          src={BACKDROP_URL + movie.backdrop_path}
+          src={IMAGE_URL.backdrop + movie.backdrop_path}
           alt=""
           className="absolute inset-0 h-full w-full animate-pop object-cover object-top"
         />

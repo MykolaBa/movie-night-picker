@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BACKDROP_URL, CARD_URL, POSTER_URL } from '@/entities/movie/api'
-import type { MovieDetails } from '@/entities/movie/api'
+import { getMovieImage } from '@/entities/movie/model'
+import type { MovieDetails } from '@/entities/movie/model'
+import { IMAGE_URL } from '@/shared/api/tmdb'
 import { MovieCardVideo } from '@/features/video/MovieCardVideo'
 import { PickerReel } from '@/features/watchlist/PickerReel'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
@@ -10,7 +11,7 @@ import { Dropdown } from '@/shared/ui/Dropdown'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { BookmarkIcon, ShuffleIcon, StarIcon } from '@/shared/ui/icons'
 import { useGlidingHighlight } from '@/shared/hooks/useGlidingHighlight'
-import { useMovieDetails } from '@/entities/movie/useMovieDetails'
+import { useMovieDetails } from '@/entities/movie/queries'
 import { toggleFavorite, useFavorites } from '@/features/watchlist/store'
 import type { MovieSummary } from '@/entities/movie/model'
 import { formatRuntime, pad } from '@/shared/lib/format'
@@ -39,9 +40,7 @@ interface RowProps {
 function ProgrammeRow({ movie, details, number, leaving, onRemove, onFocus }: RowProps) {
   const [showVideo, setShowVideo] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const image = movie.backdrop_path
-    ? CARD_URL + movie.backdrop_path
-    : movie.poster_path && POSTER_URL + movie.poster_path
+  const image = getMovieImage(movie)
   // Genres are left out on phones, where they would wrap the row.
   const facts = [
     { text: movie.release_date.slice(0, 4), wide: false },
@@ -221,7 +220,7 @@ export function WatchlistPage() {
       >
         {lead.backdrop_path && (
           <img
-            src={BACKDROP_URL + lead.backdrop_path}
+            src={IMAGE_URL.backdrop + lead.backdrop_path}
             alt=""
             className="absolute -inset-px size-[calc(100%+2px)] max-w-none animate-pop object-cover object-top"
           />

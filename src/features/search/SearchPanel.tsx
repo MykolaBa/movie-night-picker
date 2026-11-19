@@ -1,16 +1,10 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import {
-  discoverMovies,
-  getGenres,
-  getNextPage,
-  searchMovies,
-  shouldRetry,
-  SORT_OPTIONS,
-  THUMB_URL,
-} from '@/entities/movie/api'
-import type { DiscoverFilters, Movie, SortKey } from '@/entities/movie/api'
+import { SORT_OPTIONS } from '@/entities/movie/model'
+import type { DiscoverFilters, Movie, SortKey } from '@/entities/movie/model'
+import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
+import { IMAGE_URL } from '@/shared/api/tmdb'
 import { useDebounce } from '@/shared/hooks/useDebounce'
 import { useGlidingHighlight } from '@/shared/hooks/useGlidingHighlight'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
@@ -108,15 +102,10 @@ export function SearchPanel({ onClose }: Props) {
     }
   }, [onClose])
 
-  const { data: genres = [] } = useQuery({
-    queryKey: ['genres'],
-    queryFn: ({ signal }) => getGenres(signal),
-    staleTime: Infinity,
-    retry: shouldRetry,
-  })
+  const { data: genres = [] } = useQuery(movieQueries.genres())
 
   const {
-    data,
+    movies: loaded,
     error,
     isPending,
     isPlaceholderData,
@@ -124,32 +113,17 @@ export function SearchPanel({ onClose }: Props) {
     hasNextPage,
     fetchNextPage,
     refetch,
-  } = useInfiniteQuery({
-    queryKey: isSearching
-      ? ['movies', 'search', query, year]
-      : ['movies', 'discover', filters],
-    queryFn: ({ pageParam, signal }) =>
-      isSearching
-        ? searchMovies(query, year, pageParam, signal)
-        : discoverMovies(filters, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: getNextPage,
-    placeholderData: keepPreviousData,
-    staleTime: 5 * 60 * 1000,
-    retry: shouldRetry,
-  })
+  } = useMovieFeed(
+    isSearching
+      ? movieQueries.search(query, year)
+      : movieQueries.discover(filters),
+    true,
+  )
 
-  const movies = useMemo(() => {
-    const unique = new Map<number, Movie>()
-
-    data?.pages.forEach(page => {
-      page.results.forEach(movie => unique.set(movie.id, movie))
-    })
-
-    const loaded = [...unique.values()]
-
-    return isSearching ? refineSearchResults(loaded, filters) : loaded
-  }, [data, isSearching, filters])
+  const movies = useMemo(
+    () => (isSearching ? refineSearchResults(loaded, filters) : loaded),
+    [loaded, isSearching, filters],
+  )
 
   // Same gliding highlight as in the filter menus.
   useGlidingHighlight(listRef, highlightRef, hoveredIndex, movies)
@@ -339,7 +313,7 @@ export function SearchPanel({ onClose }: Props) {
                     >
                       {movie.poster_path ? (
                         <img
-                          src={THUMB_URL + movie.poster_path}
+                          src={IMAGE_URL.thumb + movie.poster_path}
                           alt=""
                           loading="lazy"
                           className="aspect-[2/3] w-12 shrink-0 rounded object-cover"

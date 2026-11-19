@@ -1,7 +1,6 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { discoverMovies, getNextPage, shouldRetry } from '@/entities/movie/api'
-import type { DiscoverFilters, Movie } from '@/entities/movie/api'
+import { DEFAULT_FILTERS } from '@/entities/movie/model'
+import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { HeroVideo } from '@/pages/home/HeroVideo'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
@@ -9,38 +8,19 @@ import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
 
-const POPULAR: DiscoverFilters = { genre: '', year: '', sort: 'popular' }
 const HERO_MOVIES = 6
 const PAGE_SIZE = 20
 
 export function HomePage() {
   const {
-    data,
+    movies,
     error,
     isPending,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
     refetch,
-  } = useInfiniteQuery({
-    queryKey: ['movies', 'discover', POPULAR],
-    queryFn: ({ pageParam, signal }) => discoverMovies(POPULAR, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: getNextPage,
-    staleTime: 5 * 60 * 1000,
-    retry: shouldRetry,
-  })
-
-  // TMDB sometimes repeats a movie on neighbouring pages.
-  const movies = useMemo(() => {
-    const unique = new Map<number, Movie>()
-
-    data?.pages.forEach(page => {
-      page.results.forEach(movie => unique.set(movie.id, movie))
-    })
-
-    return [...unique.values()]
-  }, [data])
+  } = useMovieFeed(movieQueries.discover(DEFAULT_FILTERS))
 
   const heroMovies = useMemo(
     () => movies.filter(movie => movie.backdrop_path).slice(0, HERO_MOVIES),
