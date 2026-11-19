@@ -1,32 +1,144 @@
-# React + TypeScript + Vite
+# Movie Night Picker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Find a film for tonight: browse what's popular, search and filter, watch the
+trailer, save films to a watchlist, and let a slot-machine reel pick one when
+you can't decide.
 
-Currently, two official plugins are available:
+Built with React 19 and TypeScript on the free [TMDB](https://www.themoviedb.org/)
+API, with trailers from YouTube. The design borrows from the cinema: letterboxed
+2.39:1 frames, timecode-style metadata and "reel" numbering.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Home page: a trailer plays in a letterboxed hero](docs/screenshots/home.jpg)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Hero reel.** The home page plays trailers of six popular films one after
+  another, with a progress reel. It pauses when scrolled out of view and shows
+  a still image for people who prefer reduced motion.
+- **Search and filters.** Search by title, filter by genre and year, sort by
+  popularity, rating or release date. Filters live in the URL, so the browser's
+  Back button returns to the same results and a link can be shared.
+- **Film pages** with tagline, synopsis, credits, cast and an embedded trailer.
+- **Watchlist** sorted by order added, rating, length or release date, with
+  total running time.
+- **"Pick for me".** A reel spins through the watchlist and stops on tonight's
+  film.
+- **Trailer previews.** Resting the mouse on a card plays a short clip.
+- **Dark and light themes**, picked from the system setting and remembered.
+- **Works on phones** from 375 px wide.
 
-## Expanding the Oxlint configuration
+| Film page | Search |
+| --- | --- |
+| ![Film page with poster, credits and trailer button](docs/screenshots/movie.jpg) | ![Search panel with filters and results](docs/screenshots/search.jpg) |
+| **Watchlist** | **Pick for me** |
+| ![Watchlist with running order and total time](docs/screenshots/watchlist.jpg) | ![The reel has picked a film](docs/screenshots/picker.jpg) |
+| **Popular films** | **Light theme** |
+| ![Grid of film cards](docs/screenshots/grid.jpg) | ![Film page in the light theme](docs/screenshots/movie-light.jpg) |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+<p align="center">
+  <img src="docs/screenshots/mobile.jpg" alt="Home page on a phone" width="300">
+</p>
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| UI | React 19, Tailwind CSS 4 |
+| Language | TypeScript 7, `strict` and `noUncheckedIndexedAccess` |
+| Build | Vite 8 (Rolldown) |
+| Routing | React Router 7, data router with lazy routes |
+| Server state | TanStack Query 5 |
+| Validation | Valibot |
+| Client state | Small stores on `useSyncExternalStore` |
+| Tests | Vitest |
+| Lint | Oxlint |
+| Data | TMDB API, YouTube IFrame API |
+
+## How it's built
+
+The code is split into layers, and each layer imports only from the layers
+below it:
+
+```
+src/
+├─ app/        router, entry point, global styles
+├─ pages/      home, movie, watchlist, not-found
+├─ widgets/    layout, header, movie grid
+├─ features/   search, watchlist, video, theme
+├─ entities/   movie: model, API schemas, requests, cards
+└─ shared/     UI kit, hooks, utilities; knows nothing about films
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+A few decisions worth a look:
+
+- **Validated API boundary.** Every TMDB response is parsed with a Valibot
+  schema and turned into the app's own camelCase model in one place
+  ([`entities/movie/dto.ts`](src/entities/movie/dto.ts)). Missing or null
+  fields get defaults; a response in an unexpected shape becomes a typed error
+  that is not retried.
+- **One query factory.** Query keys, cache times and retry rules are defined
+  once in [`entities/movie/queries.ts`](src/entities/movie/queries.ts).
+- **State in the URL.** The search panel, its query and filters are part of the
+  address, not component state.
+- **Routes describe their pages.** Each route says in its `handle` whether its
+  page opens with a hero image, and the layout reads that instead of matching
+  paths. Film and watchlist pages load on demand, and a failing page shows an
+  error inside the layout instead of a blank screen.
+- **Safe storage.** The saved watchlist is checked entry by entry when read, and
+  lists saved in an older format are migrated.
+- **Components with options, not overrides.** Buttons and layouts take
+  `variant`, `size`, `shape` and `layout` options instead of letting callers
+  override classes, so class order never matters.
+
+More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Numbers
+
+- **28 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
+  own cached file and 16 KB of app code. Film and watchlist pages add about
+  3 KB each when opened.
+- **Home page LCP 0.5 s** on a production build (measured locally, laptop).
+
+## Getting started
+
+You need Node.js 20.19+ or 22.12+ and a free TMDB API key.
+
+1. Get a key: create a free account on [themoviedb.org](https://www.themoviedb.org/signup),
+   then open **Settings → API** and request a developer key.
+2. Install and configure:
+
+   ```bash
+   npm install
+   cp .env.example .env
+   ```
+
+   Put your key in `.env`:
+
+   ```
+   VITE_TMDB_API_KEY=your_key_here
+   ```
+
+   Both the short API key and the long read access token work.
+3. Start the dev server:
+
+   ```bash
+   npm run dev
+   ```
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the tests once |
+| `npm run test:watch` | Run the tests on every change |
+| `npm run lint` | Lint the code |
+
+## Credits
+
+Film data and images from [TMDB](https://www.themoviedb.org/). This product uses
+the TMDB API but is not endorsed or certified by TMDB. Trailers are played from
+YouTube.
