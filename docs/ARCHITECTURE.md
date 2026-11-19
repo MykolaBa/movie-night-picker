@@ -1,203 +1,123 @@
 # Архітектура Movie Night Picker
 
-Стан на 19.11.2026 (коміт `f79bc33`). Документ описує, як проєкт влаштований
-зараз, які в ньому слабкі місця і до якої структури варто прийти.
+Стан на 19.11.2026 після рефакторингу (коміти `8059b98` → `a40a922`).
 
 ## 1. Технології
 
 | Шар | Що використано |
 |---|---|
-| Збірка | Vite 8, TypeScript 7 |
-| UI | React 19, Tailwind CSS 4 |
-| Маршрутизація | React Router 7 (`BrowserRouter`, без data router) |
-| Серверний стан | TanStack Query 5 |
-| Клієнтський стан | власні сховища на `useSyncExternalStore` |
+| Збірка | Vite 8, TypeScript 7 (`strict`, `noUncheckedIndexedAccess`) |
+| UI | React 19, Tailwind CSS 4, `tailwind-merge` |
+| Маршрутизація | React Router 7, data router (`createBrowserRouter`) |
+| Серверний стан | TanStack Query 5, фабрика `queryOptions` |
+| Клієнтський стан | `createStore()` на `useSyncExternalStore` |
 | Дані | TMDB API (фільми), YouTube IFrame API (трейлери) |
-| Якість | oxlint; тестів немає |
+| Якість | oxlint, Vitest (`npm test`) |
 
-## 2. Поточна структура
+## 2. Структура
+
+Залежності йдуть лише вниз: `app → pages → widgets → features → entities → shared`.
+Імпорти через аліас `@/` (`@/shared/ui/Button`).
 
 ```
 src/
-├─ main.tsx              точка входу, QueryClient, BrowserRouter
-├─ App.tsx               маршрути + сторінка 404
-├─ index.css             токени теми, анімації, утиліти Tailwind
-├─ api/tmdb.ts           HTTP-клієнт, типи, усі запити, помилки, політика повторів, вибір відео
-├─ lib/youtube.ts        типи й завантажувач YouTube IFrame API
-├─ store/                favorites, theme, headerTitle (кожне — свій pub/sub)
-├─ hooks/                useDebounce, useInfiniteScroll, useGlidingHighlight,
-│                        useHeaderScroll, useMovieDetails, useMovieVideo
-├─ components/           усе разом: макет, шапка, картки, пошук, плеєри, рулетка
-│  └─ ui/                Button, Dropdown, Container, EmptyState, Logo, SectionHeading, icons
-└─ pages/                HomePage, MoviePage, WatchlistPage
+├─ app/                      збирає застосунок докупи
+│  ├─ main.tsx               QueryClient (staleTime, retry) + RouterProvider
+│  ├─ router.tsx             усі маршрути, handle { hero, filmTitle }, lazy-сторінки
+│  ├─ RouteError.tsx         errorElement: збій сторінки всередині макета
+│  └─ styles/index.css       токени теми, --color-gold, анімації
+│
+├─ pages/                    сторінки: компонують блоки нижчих шарів
+│  ├─ home/                  HomePage, HeroVideo
+│  ├─ movie/                 MoviePage, MovieHero, CastStrip
+│  ├─ watchlist/             WatchlistPage, ProgrammeRow
+│  └─ not-found/             NotFoundPage
+│
+├─ widgets/                  великі блоки макета
+│  ├─ layout/                Layout, Header, headerTitle, routeHandle
+│  └─ movie-grid/            MovieGrid (картка + кнопка обраного + прев'ю)
+│
+├─ features/                 самостійні можливості
+│  ├─ search/                SearchPanel, SearchResultRow, useSearchPanel, filters
+│  ├─ watchlist/             store, FavoriteButton, PickerReel, sortWatchlist
+│  ├─ video/                 youtube, YouTubePlayer, TrailerPlayer, MovieCardVideo,
+│  │                         useMovieVideo, pickVideoKeys
+│  └─ theme/                 store
+│
+├─ entities/movie/           усе про фільм
+│  ├─ model.ts               типи, SORT_OPTIONS, DEFAULT_FILTERS, getMovieImage()
+│  ├─ api.ts                 запити до TMDB
+│  ├─ queries.ts             movieQueries.*, useMovieFeed, useMovieDetails
+│  └─ ui/                    MovieCard (слоти action / renderPreview), MovieMeta
+│
+├─ shared/                   нічого не знає про фільми
+│  ├─ api/tmdb.ts            request(), IMAGE_URL, помилки, shouldRetry
+│  ├─ ui/                    Button (+variants), Dropdown, LetterboxHero, GlidingList,
+│  │                         CreditsList, Container, EmptyState, ErrorMessage, Logo, icons
+│  ├─ hooks/                 useModal, useHoverIntent, useMediaQuery, useDebounce,
+│  │                         useInfiniteScroll, useGlidingHighlight, useHeaderScroll
+│  └─ lib/                   format, createStore, cn, nonEmpty
+│
+└─ test/fixtures.ts          фабрики movie() і video() для тестів
 ```
 
-Розмір: 37 файлів, близько 3 900 рядків. Найбільші файли: `SearchPanel` (397),
-`WatchlistPage` (339), `HeroVideo` (326), `MoviePage` (316), `YouTubePlayer` (260).
-Бандл: 354 KB JS (109 KB gzip), один чанк.
+Тести лежать поруч із кодом: `format.test.ts`, `createStore.test.ts`,
+`filters.test.ts`, `pickVideoKeys.test.ts`, `sortWatchlist.test.ts`.
 
 ## 3. Як ходять дані
 
 ```mermaid
 flowchart LR
-  TMDB[(TMDB API)] --> tmdb[api/tmdb.ts]
-  tmdb --> RQ[TanStack Query cache]
-  RQ --> Pages[pages/*]
-  RQ --> Search[SearchPanel]
-  YT[(YouTube)] --> ytlib[lib/youtube.ts] --> Player[YouTubePlayer]
-  Player --> HeroVideo & MovieCardVideo
-  LS[(localStorage)] <--> favorites[store/favorites]
-  favorites --> Header & Cards & WatchlistPage
-  URL[(адреса ?search=…)] <--> Layout --> Search
+  TMDB[(TMDB API)] --> http[shared/api/tmdb.ts] --> api[entities/movie/api.ts]
+  api --> Q[movieQueries.*] --> RQ[TanStack Query cache]
+  RQ --> Pages[pages/*] & Search[features/search]
+  YT[(YouTube)] --> Player[features/video] --> HeroVideo & MovieCardVideo
+  LS[(localStorage)] <--> WL[features/watchlist/store] --> Header & Cards & WatchlistPage
+  URL[(адреса ?search=…)] <--> useSearchPanel --> Search
+  Router[app/router handle] --> Layout & Header
 ```
 
-- **Серверні дані** йдуть тільки через TanStack Query; ключі: `['movies', …]`,
-  `['movie', id]`, `['videos', id]`, `['genres']`.
-- **Обране й тема** живуть у модульних змінних, зберігаються в `localStorage`,
-  компоненти підписуються через `useSyncExternalStore`.
-- **Стан пошуку** (відкрито, запит, фільтри) живе в адресі сторінки.
-- **Назва в шапці** передається зі сторінки фільму через глобальне сховище
-  `headerTitle`.
+- **Серверні дані** йдуть тільки через `movieQueries.*`. Ключі, `staleTime` і
+  `retry` задано в одному місці.
+- **Обране й тема** живуть у `createStore()`. Обране синхронізується між вкладками
+  через подію `storage`.
+- **Стан пошуку** живе в адресі: кнопка «Назад» повертає відкриту панель з тими
+  самими фільтрами.
+- **Сторінка про себе** повідомляє через `handle` маршруту: чи є в неї банер, чи
+  показувати назву фільму в шапці. `Layout` і `Header` більше не перевіряють шляхи.
 
-## 4. Рев'ю
+## 4. Що змінилося
 
-Позначки: 🔴 варто зробити першим, 🟡 помітно покращить, 🟢 дрібниця.
-
-### 4.1. Архітектура
-
-1. 🔴 **`api/tmdb.ts` робить п'ять різних справ**: HTTP-клієнт, типи TMDB, запити,
-   класи помилок разом із політикою повторів для React Query, і бізнес-логіку
-   вибору відео (`pickVideoKeys`). Розділити на `http.ts`, `types.ts`, `movies.api.ts`,
-   `movies.queries.ts`, а вибір відео перенести до відео-фічі.
-2. 🔴 **Немає єдиного місця для запитів.** `queryKey`, `staleTime` і
-   `retry: shouldRetry` повторено 7 разів у 5 файлах. Стандарт TanStack Query v5 —
-   фабрика `queryOptions()` (`movieQueries.detail(id)`, `movieQueries.discover(filters)`)
-   плюс `defaultOptions` у `QueryClient` для `staleTime` і `retry`.
-3. 🔴 **Сторінки «знають» одна про одну.** Те, на яких маршрутах є банер, прописано
-   в `Layout` (відступ) і в `Header` (темна шапка) окремо, з перевіркою кількості
-   обраних в обох місцях. У React Router це вирішує `handle` маршруту + `useMatches()`:
-   маршрут сам каже `{ hero: true }`, а макет лише читає.
-4. 🟡 **Доменний тип живе в сховищі.** `MovieSummary` оголошено в
-   `store/favorites.ts`, і його імпортують картки, сітки, пошук. Типи фільму мають
-   жити поруч з API фільмів.
-5. 🟡 **Протоколи UI розмазані по `Layout`.** Логіка «пошук живе в адресі»
-   (`openSearch`, `closeSearch`, `openedHere`) сидить у макеті, а читання фільтрів —
-   у `SearchPanel`. Це одна відповідальність: хук `useSearchPanel()`.
-6. 🟡 **Знімки TMDB без адаптера.** Компоненти працюють напряму з `snake_case`
-   полями TMDB (`poster_path`, `vote_average`). Практика — перетворювати відповідь
-   у власну модель на межі API (`toMovie()`), тоді зміна API торкається одного файлу.
-7. 🟡 **Немає меж помилок і розділення коду.** Збій рендеру будь-якого компонента дає
-   білий екран; увесь застосунок — один чанк. Data router (`createBrowserRouter`) дає
-   `errorElement`, `lazy` для маршрутів і `ScrollRestoration` з коробки.
-8. 🟢 **Побічні ефекти під час імпорту.** `favorites.ts` вішає слухача на `window`, а
-   `theme.ts` читає DOM уже при імпорті модуля — це заважатиме тестам.
-
-### 4.2. Повторюваний код
-
-| Що повторюється | Де | Що зробити |
+| | До | Після |
 |---|---|---|
-| Кадр із кіносмугами (фон, градієнти, дві смуги) | HeroVideo, MoviePage, WatchlistPage | компонент `LetterboxHero` |
-| Рядок «тайм-коду» (рік — тривалість — ★ рейтинг) | 6 файлів | компонент `MovieMeta` |
-| `pad()`, `formatRuntime()`, рік, рейтинг | 2–6 файлів | `shared/lib/format.ts` |
-| Вибір картинки «кадр або постер» | MovieCard, PickerReel, WatchlistPage | `getMovieImage(movie, size)` |
-| Сховище з `listeners` + `useSyncExternalStore` | favorites, theme, headerTitle | `createStore()` на 15 рядків |
-| Блокування прокрутки + закриття на Esc | SearchPanel, PickerReel | хук `useModal()` |
-| Затримка наведення + перевірка миші | MovieCard, WatchlistPage | хук `useHoverIntent()` |
-| `matchMedia` (зменшений рух, наведення) | 4 файли | хук `useMediaQuery()` |
-| Нескінченний список: запит, прибирання дублів, датчик, «Load more», помилка | HomePage, SearchPanel | хук `useMovieFeed()` |
-| Список із ковзною підсвіткою (ref, `li` підсвітки, обробники) | SearchPanel, WatchlistPage | компонент `GlidingList` |
-| Класи «скляної» і «золотої» кнопки | 10+ місць | варіанти `Button` (`glass`, `cta`) |
-| Перекриття класів через `h-12!`, `px-6!` | 4 файли | `tailwind-merge` у `buttonStyles` |
+| Файлів коду | 36 | 60 (+5 тестів) |
+| Рядків коду (без тестів) | 3 880 | 4 230 |
+| з них коментарів / імпортів | 230 / 146 | 310 / 244 |
+| Найбільший файл | SearchPanel, 397 | HeroVideo, 281 |
+| Сторінки | 316–339 рядків | 121–156 рядків |
+| Тести | 0 | 19 |
+| JS-бандл | 354 KB (109 gzip), 1 чанк | 418 KB (132 gzip) + 2 ліниві чанки |
 
-За моєю оцінкою, це прибирає 350–500 рядків (10–13% коду) і робить кожен із
-найбільших файлів удвічі коротшим.
+Загальний обсяг **не зменшився**. Дубльовану логіку прибрано (кадр зі смугами,
+рядок тайм-коду, модалки, наведення, списки з підсвіткою, сховища, форматування).
+Але звільнене місце пішло на нове:
+- межі помилок, лінива загрузка, тести;
+- більше файлів, а отже більше рядків імпорту;
+- коментарі до нових модулів.
 
-### 4.3. Функції й хуки
+Бандл виріс приблизно на 23 KB gzip. Причини: data router React Router і
+`tailwind-merge`. Ціна — `errorElement`, `handle` і ліниві сторінки.
 
-- 🟡 `useMovieDetails` тягне для кожного збереженого фільму повну відповідь з акторами
-  й відео, хоча обраному потрібні лише тривалість і жанри. Кеш спільний зі сторінкою
-  фільму, тож це свідомий компроміс — але варто знати.
-- 🟡 `WatchlistPage.remove` запускає `setTimeout` без очищення при розмонтуванні.
-- 🟢 У `Header` три коментарі поспіль описують одне й те саме (два застарілі).
-- 🟢 Заглушка банера на головній (`h-[85svh] min-h-[32rem]`) дублює `HERO_HEIGHT`.
-- 🟢 Золотий колір на зображеннях задано трьома способами: токен `accent`,
-  клас `amber-400` і `#f5b83d` у SVG. Потрібен окремий токен `--color-gold`, що не
-  залежить від теми.
+## 5. Що ще варто зробити
 
-### 4.4. Надійність і якість
-
-- 🔴 **Тестів немає.** Мінімум: Vitest + Testing Library для `format.ts`,
-  `readFilters`, `pickVideoKeys`, сховища обраного; MSW для запитів TMDB.
-- 🟡 **`strict` у `tsconfig` не вказано явно.** Додати `"strict": true` і
-  `"noUncheckedIndexedAccess": true` — друге одразу знайде місця на кшталт
-  `movies[index]`, де значення може не бути.
-- 🟡 **Дані з `localStorage` і адреси не перевіряються схемою.** `read()` у обраному
-  довіряє будь-якому масиву. `zod` (або `valibot`) дає одну перевірку для
-  `localStorage`, параметрів адреси й змінних середовища.
-- 🟢 Немає Prettier, pre-commit перевірок і CI.
-
-## 5. Цільова структура
-
-Мета — щоб за назвою папки було зрозуміло, що в ній лежить, і щоб залежності йшли
-лише в один бік: `app → pages → features → entities → shared`.
-
-```
-src/
-├─ app/                      усе, що збирає застосунок докупи
-│  ├─ main.tsx
-│  ├─ router.tsx             createBrowserRouter, lazy-сторінки, handle { hero }
-│  ├─ providers.tsx          QueryClient з defaultOptions
-│  └─ styles/index.css
-│
-├─ pages/                    тонкі сторінки: лише компонують блоки
-│  ├─ home/                  HomePage.tsx, HeroVideo.tsx
-│  ├─ movie/                 MoviePage.tsx, MovieCredits.tsx, CastStrip.tsx
-│  ├─ watchlist/             WatchlistPage.tsx, ProgrammeRow.tsx
-│  └─ not-found/NotFoundPage.tsx
-│
-├─ features/                 самостійні можливості
-│  ├─ search/                SearchPanel, useSearchPanel, filters.ts
-│  ├─ watchlist/             store.ts, FavoriteButton, PickerReel
-│  ├─ video/                 youtube.ts, YouTubePlayer, MovieCardVideo,
-│  │                         TrailerPlayer, useMovieVideo, pickVideoKeys.ts
-│  └─ theme/                 store.ts, ThemeToggle
-│
-├─ entities/
-│  └─ movie/                 усе про фільм
-│     ├─ api.ts              запити до TMDB
-│     ├─ queries.ts          queryOptions-фабрика, useMovieFeed
-│     ├─ model.ts            типи + toMovie(), getMovieImage()
-│     └─ ui/                 MovieCard, MovieGrid, MovieMeta
-│
-├─ widgets/                  великі блоки макета
-│  └─ layout/                Layout, Header, Footer
-│
-└─ shared/                   нічого не знає про фільми
-   ├─ api/http.ts            request(), помилки, політика повторів
-   ├─ ui/                    Button (+glass, cta), Dropdown, LetterboxHero,
-   │                         GlidingList, Container, EmptyState, Logo, icons
-   ├─ hooks/                 useDebounce, useInfiniteScroll, useGlidingHighlight,
-   │                         useHeaderScroll, useHoverIntent, useMediaQuery, useModal
-   └─ lib/                   format.ts, createStore.ts, cn.ts
-```
-
-Додатково:
-- **Аліаси імпортів** (`@/shared/ui/Button` замість `../../components/ui/Button`).
-- **Публічні входи фіч** (`features/search/index.ts`), щоб сторінки не лізли у
-  внутрішні файли.
-- **Перевірка меж** лінтером (наприклад, `eslint-plugin-boundaries`), щоб правило
-  «тільки вниз» не трималося на дисципліні.
-
-## 6. Порядок робіт
-
-1. `shared/lib`: `format.ts`, `createStore.ts`, `cn.ts` + `tailwind-merge`; перевести
-   на них сховища й форматування. Без змін поведінки.
-2. `entities/movie`: розділити `tmdb.ts`, `queryOptions`-фабрика, `defaultOptions`,
-   `useMovieFeed`, `MovieMeta`, `getMovieImage`.
-3. Спільні UI: `LetterboxHero`, `GlidingList`, варіанти `Button`; хуки `useModal`,
-   `useHoverIntent`, `useMediaQuery`.
-4. Перенести файли в цільову структуру, додати аліаси.
-5. Data router: `handle { hero }`, `lazy`, `errorElement`, `ScrollRestoration`.
-6. `strict` + `noUncheckedIndexedAccess`, Vitest для чистих функцій і сховищ.
-
-Кожен крок — окремий коміт, після кожного застосунок працює як раніше.
+- 🟡 **Адаптер TMDB.** Компоненти досі читають `snake_case`-поля (`poster_path`).
+  Функція `toMovie()` в `entities/movie/api.ts` замкнула б формат API в одному файлі.
+- 🟡 **Перевірка схемою.** Дані з `localStorage` і адреси перевіряються вручну.
+  `valibot` або `zod` дали б одну перевірку.
+- 🟡 **Тести компонентів.** Testing Library + MSW для `SearchPanel`, `WatchlistPage`.
+- 🟡 **Межі шарів лінтером.** Зараз правило «тільки вниз» тримається на дисципліні.
+- 🟢 **Розмір бандла.** `YouTubePlayer` і `PickerReel` можна вантажити ліниво.
+- 🟢 **Прокрутка.** Лишився власний ефект у `Layout`, а не `ScrollRestoration`:
+  той з ключем за замовчуванням скидав би прокрутку при відкритті пошуку
+  (пошук теж додає запис в історію).
+- 🟢 Prettier, pre-commit перевірки, CI.
