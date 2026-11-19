@@ -1,17 +1,14 @@
 import type { ComponentProps } from 'react'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
-import type { ButtonSize, ButtonVariant } from '@/shared/ui/buttonStyles'
+import type { ButtonStyleOptions } from '@/shared/ui/buttonStyles'
 
-interface Props extends ComponentProps<'button'> {
-  variant?: ButtonVariant
-  size?: ButtonSize
-}
+type Props = ComponentProps<'button'> & Omit<ButtonStyleOptions, 'className'>
 
-export function Button({ variant, size, className, ...props }: Props) {
+export function Button({ variant, size, shape, icon, className, ...props }: Props) {
   return (
     <button
       type="button"
-      className={buttonStyles(variant, size, className)}
+      className={buttonStyles({ variant, size, shape, icon, className })}
       {...props}
     />
   )

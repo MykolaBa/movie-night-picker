@@ -58,7 +58,8 @@ export function MovieCard({ movie, index, action, renderPreview }: Props) {
           </h3>
 
           <MovieMeta
-            className="shrink-0 flex-nowrap"
+            className="shrink-0"
+            wrap={false}
             facts={[formatYear(movie.releaseDate)]}
             rating={movie.rating}
           />

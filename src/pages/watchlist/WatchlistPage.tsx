@@ -72,7 +72,7 @@ export function WatchlistPage() {
         title="Your programme is empty"
         text="Save films with the bookmark and they will line up here for movie night."
       >
-        <Link to="/" className={buttonStyles('primary')}>
+        <Link to="/" className={buttonStyles()}>
           Browse movies
         </Link>
       </EmptyState>
@@ -112,7 +112,7 @@ export function WatchlistPage() {
           <button
             type="button"
             onClick={() => setIsPicking(true)}
-            className={buttonStyles('cta', 'lg', 'group/cta gap-3 pl-5')}
+            className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
           >
             <ShuffleIcon className="transition-transform duration-500 group-hover/cta:rotate-180" />
             Pick for me
@@ -120,7 +120,7 @@ export function WatchlistPage() {
         </div>
       </LetterboxHero>
 
-      <Container className="max-w-5xl py-12">
+      <Container width="narrow" className="py-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
             Running order

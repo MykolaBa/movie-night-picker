@@ -67,8 +67,9 @@ export function LetterboxHero({
 
       <Container
         className={cn(
-          'relative flex min-h-0 flex-1 flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-24',
-          className,
+          'relative flex min-h-0 flex-1 pb-[calc(var(--bar)+2.5rem)] pt-24',
+          // className replaces the default layout rather than fighting it.
+          className ?? 'flex-col justify-end',
         )}
       >
         {children}

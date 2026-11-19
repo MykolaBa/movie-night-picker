@@ -71,7 +71,7 @@ export function MovieHero({ movie, trailerId }: Props) {
                   .getElementById(trailerId)
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }}
-              className={buttonStyles('cta', 'lg', 'group/cta gap-3 pl-5')}
+              className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
             >
               <PlayIcon className="transition-transform duration-300 group-hover/cta:scale-110" />
               Watch trailer

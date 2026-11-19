@@ -112,7 +112,7 @@ export function SearchPanel({ onClose }: Props) {
               size="icon-lg"
               onClick={onClose}
               aria-label="Close search"
-              className="rounded-xl"
+              shape="rounded"
             >
               <CloseIcon />
             </Button>
@@ -181,7 +181,7 @@ export function SearchPanel({ onClose }: Props) {
               <Button
                 variant="secondary"
                 size="sm"
-                className="rounded-xl"
+                shape="rounded"
                 disabled={feed.isFetchingNextPage}
                 onClick={() => feed.fetchNextPage()}
               >

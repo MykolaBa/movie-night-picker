@@ -15,6 +15,8 @@ interface Props {
   variant?: 'eyebrow' | 'inline'
   // Over a picture, colours are fixed instead of following the theme.
   onImage?: boolean
+  // Off where the line must stay on one row (next to a card title).
+  wrap?: boolean
   className?: string
 }
 
@@ -30,6 +32,7 @@ export function MovieMeta({
   rating,
   variant = 'inline',
   onImage = false,
+  wrap = true,
   className,
 }: Props) {
   const tone = TONES[onImage ? 'image' : 'page']
@@ -63,7 +66,8 @@ export function MovieMeta({
   return (
     <p
       className={cn(
-        'flex flex-wrap items-center font-mono text-xs uppercase',
+        'flex items-center font-mono text-xs uppercase',
+        wrap && 'flex-wrap',
         variant === 'eyebrow'
           ? 'gap-x-3 gap-y-1 tracking-[0.18em]'
           : 'gap-x-2 tracking-[0.12em]',

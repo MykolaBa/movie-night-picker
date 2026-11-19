@@ -20,9 +20,9 @@ export function CreditsList({ items, centered = false, className }: Props) {
   return (
     <dl
       className={cn(
-        'grid gap-y-2 font-mono text-xs',
+        'grid font-mono text-xs',
         centered
-          ? 'grid-cols-[1fr_auto_1fr] gap-x-4'
+          ? 'grid-cols-[1fr_auto_1fr] gap-x-4 gap-y-2'
           : 'grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3',
         className,
       )}

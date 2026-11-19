@@ -49,7 +49,7 @@ export function MoviePage() {
         title="Movie not found"
         text="It may have been removed, or the link is wrong."
       >
-        <Link to="/" className={buttonStyles('primary')}>
+        <Link to="/" className={buttonStyles()}>
           Browse movies
         </Link>
       </EmptyState>

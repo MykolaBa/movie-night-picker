@@ -110,7 +110,7 @@ export function PickerReel({ movies, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className={buttonStyles('ghost', 'icon', 'text-white/60 hover:text-white')}
+            className={buttonStyles({ variant: 'ghost-on-image', size: 'icon' })}
           >
             <CloseIcon />
           </button>
@@ -185,7 +185,7 @@ export function PickerReel({ movies, onClose }: Props) {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to={`/movie/${chosen.id}`}
-                  className={buttonStyles('cta', 'lg')}
+                  className={buttonStyles({ variant: 'cta', size: 'lg' })}
                 >
                   Watch this tonight
                 </Link>
@@ -193,7 +193,7 @@ export function PickerReel({ movies, onClose }: Props) {
                   <button
                     type="button"
                     onClick={spinAgain}
-                    className={buttonStyles('glass', 'lg')}
+                    className={buttonStyles({ variant: 'glass', size: 'lg' })}
                   >
                     <ShuffleIcon />
                     Spin again

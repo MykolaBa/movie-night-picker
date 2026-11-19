@@ -205,7 +205,7 @@ export function HeroVideo({ movies }: Props) {
             {/* Solid gold, with an arrow that steps forward on hover. */}
             <Link
               to={`/movie/${movie.id}`}
-              className={buttonStyles('cta', 'lg', 'group/cta gap-3 pr-5')}
+              className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'end', className: 'group/cta' })}
             >
               View details
               <ArrowRightIcon className="transition-transform duration-300 group-hover/cta:translate-x-1" />
@@ -219,7 +219,7 @@ export function HeroVideo({ movies }: Props) {
                 type="button"
                 onClick={() => setMuted(current => !current)}
                 aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-                className={buttonStyles('glass', 'icon-lg')}
+                className={buttonStyles({ variant: 'glass', size: 'icon-lg' })}
               >
                 <VolumeIcon muted={muted} />
               </button>

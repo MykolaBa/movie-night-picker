@@ -89,11 +89,7 @@ export function ProgrammeRow({
             onFocus={onFocus}
             aria-label={`Remove ${movie.title} from watchlist`}
             title="Remove from watchlist"
-            className={buttonStyles(
-              'secondary',
-              'icon',
-              'bg-raised/60 text-accent backdrop-blur-md hover:text-ink',
-            )}
+            className={buttonStyles({ variant: 'frosted', size: 'icon' })}
           >
             <BookmarkIcon filled />
           </button>

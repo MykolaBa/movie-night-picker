@@ -1,6 +1,5 @@
 import type { MovieSummary } from '@/entities/movie/model'
 import { toggleFavorite, useIsFavorite } from '@/features/watchlist/store'
-import { cn } from '@/shared/lib/cn'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import type { ButtonSize, ButtonVariant } from '@/shared/ui/buttonStyles'
 import { BookmarkIcon } from '@/shared/ui/icons'
@@ -34,15 +33,17 @@ export function FavoriteButton({
       aria-pressed={isFavorite}
       aria-label={withLabel ? undefined : label}
       title={withLabel ? undefined : label}
-      className={buttonStyles(
-        look,
-        size ?? (withLabel ? 'md' : 'icon-sm'),
-        cn(!withLabel && isFavorite && savedColour, className),
-      )}
+      className={buttonStyles({
+        variant: look,
+        size: size ?? (withLabel ? 'md' : 'icon-sm'),
+        className,
+      })}
     >
       <BookmarkIcon
         filled={isFavorite}
-        className={withLabel && isFavorite ? savedColour : undefined}
+        // On the icon, not the button, so it never clashes with the
+        // variant's text colour.
+        className={isFavorite ? savedColour : undefined}
       />
       {withLabel && label}
     </button>

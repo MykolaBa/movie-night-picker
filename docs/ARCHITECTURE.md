@@ -7,7 +7,7 @@
 | Шар | Що використано |
 |---|---|
 | Збірка | Vite 8, TypeScript 7 (`strict`, `noUncheckedIndexedAccess`) |
-| UI | React 19, Tailwind CSS 4, `tailwind-merge` |
+| UI | React 19, Tailwind CSS 4 |
 | Маршрутизація | React Router 7, data router (`createBrowserRouter`) |
 | Серверний стан | TanStack Query 5, фабрика `queryOptions` |
 | Клієнтський стан | `createStore()` на `useSyncExternalStore` |
@@ -104,7 +104,7 @@ flowchart LR
 | Найбільший файл | SearchPanel, 397 | HeroVideo, 281 |
 | Сторінки | 316–339 рядків | 121–156 рядків |
 | Тести | 0 | 28 |
-| JS-бандл | 354 KB (109 gzip), 1 чанк | 418 KB (132 gzip) + 2 ліниві чанки |
+| JS-бандл | 354 KB (109 gzip), 1 чанк | 399 KB (127 gzip): vendor 111 + застосунок 16, плюс 2 ліниві сторінки по 3 |
 
 Загальний обсяг **не зменшився**. Дубльовану логіку прибрано (кадр зі смугами,
 рядок тайм-коду, модалки, наведення, списки з підсвіткою, сховища, форматування).
@@ -113,8 +113,14 @@ flowchart LR
 - більше файлів, а отже більше рядків імпорту;
 - коментарі до нових модулів.
 
-Бандл виріс приблизно на 23 KB gzip. Причини: data router React Router і
-`tailwind-merge`. Ціна — `errorElement`, `handle` і ліниві сторінки.
+Бандл виріс на 18 KB gzip, переважно через data router React Router. Він дає
+`errorElement`, `handle` і ліниві сторінки. `tailwind-merge` (9 KB gzip) потім прибрано:
+кнопки й контейнер мають явні опції (`variant`, `size`, `shape`, `icon`, `width`),
+а `cn()` лише склеює класи. Бібліотеки винесено в окремий чанк `vendor`, тож після
+деплою браузер перезавантажує лише 16 KB коду застосунку.
+
+Частку кожного пакета в головному чанку (мініфіковано): react-dom 202 KB,
+react-router 90 KB, TanStack Query 37 KB, valibot 5 KB, власний код близько 45 KB.
 
 ## 5. Що ще варто зробити
 
@@ -122,7 +128,10 @@ flowchart LR
   `features/watchlist/storage.ts` (valibot). Фільтри з адреси перевіряє `readFilters`.
 - 🟡 **Тести компонентів.** Testing Library + MSW для `SearchPanel`, `WatchlistPage`.
 - 🟡 **Межі шарів лінтером.** Зараз правило «тільки вниз» тримається на дисципліні.
-- 🟢 **Розмір бандла.** `YouTubePlayer` і `PickerReel` можна вантажити ліниво.
+- 🟢 **Розмір бандла.** Лінивий `YouTubePlayer` не дасть виграшу: головна грає
+  трейлер одразу. `PickerReel` уже в лінивому чанку вішліста. Помітно менше могли б
+  дати лише заміна React на Preact або відмова від data router. Обидва варіанти зараз
+  не варті ризику.
 - 🟢 **Прокрутка.** Лишився власний ефект у `Layout`, а не `ScrollRestoration`:
   той з ключем за замовчуванням скидав би прокрутку при відкритті пошуку
   (пошук теж додає запис в історію).

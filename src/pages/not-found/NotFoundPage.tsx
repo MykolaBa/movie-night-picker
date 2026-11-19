@@ -5,7 +5,7 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 export function NotFoundPage() {
   return (
     <EmptyState title="Page not found" text="This page does not exist.">
-      <Link to="/" className={buttonStyles('primary')}>
+      <Link to="/" className={buttonStyles()}>
         Browse movies
       </Link>
     </EmptyState>
