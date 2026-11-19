@@ -2,8 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMovieImage } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
+import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
+import { usePrefersReducedMotion } from '@/shared/hooks/useMediaQuery'
+import { useModal } from '@/shared/hooks/useModal'
+import { formatYear } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
-import { CloseIcon, ShuffleIcon, StarIcon } from '@/shared/ui/icons'
+import { CloseIcon, ShuffleIcon } from '@/shared/ui/icons'
 
 // How many times the list runs past before the reel can stop.
 const LAPS = 4
@@ -32,9 +36,7 @@ function pickIndex(count: number, avoid?: number) {
 // "Pick for me": the saved films run through a cinemascope frame like a
 // reel of film, slow down and stop on one of them.
 export function PickerReel({ movies, onClose }: Props) {
-  const [reducedMotion] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const reducedMotion = usePrefersReducedMotion()
   const [spin, setSpin] = useState(() => ({
     id: 0,
     pick: pickIndex(movies.length),
@@ -76,23 +78,7 @@ export function PickerReel({ movies, onClose }: Props) {
     }
   }, [spin.id, reducedMotion])
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    const { overflow } = document.body.style
-
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = overflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [onClose])
+  useModal(onClose)
 
   const spinAgain = () => {
     setSpin(current => ({
@@ -124,7 +110,7 @@ export function PickerReel({ movies, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-lg text-white/60 transition hover:text-white"
+            className={buttonStyles('ghost', 'icon', 'text-white/60 hover:text-white')}
           >
             <CloseIcon />
           </button>
@@ -189,23 +175,17 @@ export function PickerReel({ movies, onClose }: Props) {
               <h2 className="font-display text-5xl leading-none tracking-[0.03em] sm:text-6xl">
                 {chosen.title}
               </h2>
-              <p className="mt-2 flex items-center gap-2 font-mono text-xs text-white/60">
-                {chosen.release_date.slice(0, 4)}
-                {chosen.vote_average > 0 && (
-                  <>
-                    <span aria-hidden="true">—</span>
-                    <span className="flex items-center gap-1 text-white">
-                      <StarIcon className="text-gold" />
-                      {chosen.vote_average.toFixed(1)}
-                    </span>
-                  </>
-                )}
-              </p>
+              <MovieMeta
+                className="mt-2"
+                onImage
+                facts={[formatYear(chosen.release_date)]}
+                rating={chosen.vote_average}
+              />
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   to={`/movie/${chosen.id}`}
-                  className={buttonStyles('primary', 'md', 'h-12! px-6!')}
+                  className={buttonStyles('cta', 'lg')}
                 >
                   Watch this tonight
                 </Link>
@@ -213,7 +193,7 @@ export function PickerReel({ movies, onClose }: Props) {
                   <button
                     type="button"
                     onClick={spinAgain}
-                    className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-white/10 px-6 font-semibold ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
+                    className={buttonStyles('glass', 'lg')}
                   >
                     <ShuffleIcon />
                     Spin again

@@ -1,61 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { SORT_OPTIONS } from '@/entities/movie/model'
-import type { DiscoverFilters, Movie, SortKey } from '@/entities/movie/model'
+import type { DiscoverFilters, SortKey } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
-import { IMAGE_URL } from '@/shared/api/tmdb'
 import { useDebounce } from '@/shared/hooks/useDebounce'
-import { useGlidingHighlight } from '@/shared/hooks/useGlidingHighlight'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
-import { ErrorMessage } from '@/shared/ui/ErrorMessage'
+import { useModal } from '@/shared/hooks/useModal'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/Button'
-import { CloseIcon, SearchIcon, StarIcon } from '@/shared/ui/icons'
 import { Dropdown } from '@/shared/ui/Dropdown'
-
-const CURRENT_YEAR = new Date().getFullYear()
-const YEAR_OPTIONS = [
-  { value: '', label: 'Any year' },
-  ...Array.from({ length: CURRENT_YEAR - 1949 }, (_, index) => {
-    const year = String(CURRENT_YEAR - index)
-
-    return { value: year, label: year }
-  }),
-]
-function isSortKey(value: string): value is SortKey {
-  return value in SORT_OPTIONS
-}
-
-// The address is user input: keep only values the API understands.
-function readFilters(params: URLSearchParams): DiscoverFilters {
-  const genre = params.get('genre') ?? ''
-  const year = params.get('year') ?? ''
-  const sort = params.get('sort') ?? ''
-
-  return {
-    genre: /^\d+$/.test(genre) ? genre : '',
-    year: /^\d{4}$/.test(year) ? year : '',
-    sort: isSortKey(sort) ? sort : 'popular',
-  }
-}
-
-// TMDB's text search cannot sort or filter by genre, so for search results
-// that part is done here, over the pages loaded so far.
-function refineSearchResults(movies: Movie[], { genre, sort }: DiscoverFilters) {
-  const result = genre
-    ? movies.filter(movie => movie.genre_ids.includes(Number(genre)))
-    : [...movies]
-
-  if (sort === 'top_rated') {
-    result.sort((a, b) => b.vote_average - a.vote_average)
-  }
-
-  if (sort === 'newest') {
-    result.sort((a, b) => b.release_date.localeCompare(a.release_date))
-  }
-
-  return result
-}
+import { ErrorMessage } from '@/shared/ui/ErrorMessage'
+import { GlidingList } from '@/shared/ui/GlidingList'
+import { CloseIcon, SearchIcon } from '@/shared/ui/icons'
+import { readFilters, refineSearchResults, withParams, YEAR_OPTIONS } from './filters'
+import { SearchResultRow } from './SearchResultRow'
 
 interface Props {
   onClose: () => void
@@ -65,97 +24,48 @@ export function SearchPanel({ onClose }: Props) {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   // Query and filters live in the address next to ?search=open, so going
-  // back from a film restores them. The text box is a draft that is written
-  // there once typing pauses.
+  // back from a film restores them. The text box is a draft written there
+  // once typing pauses.
   const paramsKey = searchParams.toString()
-  const filters = useMemo(
-    () => readFilters(new URLSearchParams(paramsKey)),
-    [paramsKey],
-  )
+  const filters = useMemo(() => readFilters(new URLSearchParams(paramsKey)), [paramsKey])
   const urlQuery = searchParams.get('q') ?? ''
   const [input, setInput] = useState(urlQuery)
   const query = useDebounce(input.trim())
   const isSearching = query !== ''
   const { genre, year, sort } = filters
-  const listRef = useRef<HTMLUListElement>(null)
-  const highlightRef = useRef<HTMLLIElement>(null)
-  // The row under the pointer or keyboard focus; null when neither is on
-  // the list.
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    // The page behind the panel must not scroll while it is open.
-    const { overflow } = document.body.style
-
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = overflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [onClose])
+  useModal(onClose)
 
   const { data: genres = [] } = useQuery(movieQueries.genres())
-
-  const {
-    movies: loaded,
-    error,
-    isPending,
-    isPlaceholderData,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
-    refetch,
-  } = useMovieFeed(
-    isSearching
-      ? movieQueries.search(query, year)
-      : movieQueries.discover(filters),
-    true,
-  )
-
-  const movies = useMemo(
-    () => (isSearching ? refineSearchResults(loaded, filters) : loaded),
-    [loaded, isSearching, filters],
-  )
-
-  // Same gliding highlight as in the filter menus.
-  useGlidingHighlight(listRef, highlightRef, hoveredIndex, movies)
-
-  const sentinelRef = useInfiniteScroll(
-    fetchNextPage,
-    hasNextPage && !isFetchingNextPage && !error,
-  )
-
   const genreNames = useMemo(
     () => new Map(genres.map(item => [item.id, item.name])),
     [genres],
   )
 
+  const feed = useMovieFeed(
+    isSearching ? movieQueries.search(query, year) : movieQueries.discover(filters),
+    true,
+  )
+  const movies = useMemo(
+    () => (isSearching ? refineSearchResults(feed.movies, filters) : feed.movies),
+    [feed.movies, isSearching, filters],
+  )
+
+  const sentinelRef = useInfiniteScroll(
+    feed.fetchNextPage,
+    feed.hasNextPage && !feed.isFetchingNextPage && !feed.error,
+  )
+
   const updateParams = useCallback(
-    (patch: Record<string, string>) => {
+    (patch: Partial<Record<keyof DiscoverFilters | 'q', string>>) => {
       // Read the live address: the delayed query update may land after a
-      // filter has already changed it.
-      const next = new URLSearchParams(window.location.search)
-
-      Object.entries(patch).forEach(([key, value]) => {
-        // Defaults stay out of the address to keep links short.
-        if (value && value !== 'popular') {
-          next.set(key, value)
-        } else {
-          next.delete(key)
-        }
-      })
-
-      // Replace, not push: refining a search should not fill the history.
-      // The state keeps the note that this tab opened the panel.
-      setSearchParams(next, { replace: true, state: location.state })
+      // filter has already changed it. Replace, not push, so refining a
+      // search does not fill the history; the state keeps the note that
+      // this tab opened the panel.
+      setSearchParams(
+        withParams(new URLSearchParams(window.location.search), patch),
+        { replace: true, state: location.state },
+      )
     },
     [setSearchParams, location.state],
   )
@@ -166,10 +76,6 @@ export function SearchPanel({ onClose }: Props) {
     }
   }, [query, urlQuery, updateParams])
 
-  const updateFilters = (patch: Partial<DiscoverFilters>) => {
-    updateParams(patch)
-  }
-
   return (
     <div
       className="fixed inset-0 z-50 p-3 sm:p-6"
@@ -177,10 +83,7 @@ export function SearchPanel({ onClose }: Props) {
       aria-modal="true"
       aria-label="Search movies"
     >
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative mx-auto flex max-h-full w-full max-w-2xl animate-pop flex-col overflow-hidden rounded-3xl bg-bg shadow-2xl ring-1 ring-line">
         {/*
@@ -206,10 +109,10 @@ export function SearchPanel({ onClose }: Props) {
 
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-lg"
               onClick={onClose}
               aria-label="Close search"
-              className="h-12! w-12! rounded-xl!"
+              className="rounded-xl"
             >
               <CloseIcon />
             </Button>
@@ -219,27 +122,24 @@ export function SearchPanel({ onClose }: Props) {
             <Dropdown
               label="Genre"
               value={genre}
-              onChange={value => updateFilters({ genre: value })}
+              onChange={value => updateParams({ genre: value })}
               options={[
                 { value: '', label: 'All genres' },
-                ...genres.map(item => ({
-                  value: String(item.id),
-                  label: item.name,
-                })),
+                ...genres.map(item => ({ value: String(item.id), label: item.name })),
               ]}
             />
 
             <Dropdown
               label="Release year"
               value={year}
-              onChange={value => updateFilters({ year: value })}
+              onChange={value => updateParams({ year: value })}
               options={YEAR_OPTIONS}
             />
 
             <Dropdown
               label="Sort by"
               value={sort}
-              onChange={value => updateFilters({ sort: value as SortKey })}
+              onChange={value => updateParams({ sort: value as SortKey })}
               options={Object.entries(SORT_OPTIONS).map(([value, label]) => ({
                 value,
                 // Search results arrive ordered by relevance.
@@ -250,122 +150,63 @@ export function SearchPanel({ onClose }: Props) {
         </div>
 
         <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto p-3">
-          {isPending && (
-            <ul aria-busy="true">
-              {Array.from({ length: 8 }, (_, index) => (
-                <li key={index} className="flex animate-pulse items-center gap-4 p-2">
-                  <div className="aspect-[2/3] w-12 rounded bg-raised" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-1/2 rounded bg-raised" />
-                    <div className="h-3 w-1/3 rounded bg-raised" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          {feed.isPending && <ResultsSkeleton />}
 
-          {!isPending && !error && movies.length === 0 && (
+          {!feed.isPending && !feed.error && movies.length === 0 && (
             <p className="px-4 py-12 text-center text-muted">
               No movies found. Try a different title or fewer filters.
             </p>
           )}
 
           {movies.length > 0 && (
-            <ul
-              ref={listRef}
-              onPointerLeave={() => setHoveredIndex(null)}
-              onBlur={event => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                  setHoveredIndex(null)
-                }
-              }}
-              className={`relative transition-opacity ${isPlaceholderData ? 'opacity-50' : ''}`}
-            >
-              <li
-                ref={highlightRef}
-                role="none"
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-raised transition-[transform,height,opacity] duration-200 ease-out ${
-                  hoveredIndex === null ? 'opacity-0' : 'opacity-100'
-                }`}
-              />
-
-              {movies.map((movie, index) => {
-                const details = [
-                  movie.release_date.slice(0, 4),
-                  ...movie.genre_ids
-                    .slice(0, 2)
-                    .map(id => genreNames.get(id)),
-                ].filter(Boolean)
-
-                return (
-                  <li
-                    key={movie.id}
-                    data-index={index}
-                    // Move, not enter: a list scrolling under a resting
-                    // mouse must not drag the highlight along.
-                    onPointerMove={() => setHoveredIndex(index)}
-                  >
-                    <Link
-                      to={`/movie/${movie.id}`}
-                      onFocus={() => setHoveredIndex(index)}
-                      className="relative flex items-center gap-4 rounded-xl p-2"
-                    >
-                      {movie.poster_path ? (
-                        <img
-                          src={IMAGE_URL.thumb + movie.poster_path}
-                          alt=""
-                          loading="lazy"
-                          className="aspect-[2/3] w-12 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <div className="aspect-[2/3] w-12 shrink-0 rounded bg-raised" />
-                      )}
-
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{movie.title}</p>
-                        <p className="truncate text-sm text-muted">
-                          {details.join(' · ')}
-                        </p>
-                      </div>
-
-                      {movie.vote_average > 0 && (
-                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
-                          <StarIcon className="text-accent" />
-                          {movie.vote_average.toFixed(1)}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            <GlidingList
+              items={movies}
+              getKey={movie => movie.id}
+              className={cn('transition-opacity', feed.isPlaceholderData && 'opacity-50')}
+              renderItem={(movie, _index, onFocus) => (
+                <SearchResultRow movie={movie} genreNames={genreNames} onFocus={onFocus} />
+              )}
+            />
           )}
 
-          {error && (
-            <div>
-              <ErrorMessage
-                error={error}
-                onRetry={() => (movies.length > 0 ? fetchNextPage() : refetch())}
-              />
-            </div>
+          {feed.error && (
+            <ErrorMessage
+              error={feed.error}
+              onRetry={() => (movies.length > 0 ? feed.fetchNextPage() : feed.refetch())}
+            />
           )}
 
           <div ref={sentinelRef} className="flex justify-center pt-2">
-            {hasNextPage && !error && (
+            {feed.hasNextPage && !feed.error && (
               <Button
                 variant="secondary"
                 size="sm"
-                className="rounded-xl!"
-                disabled={isFetchingNextPage}
-                onClick={() => fetchNextPage()}
+                className="rounded-xl"
+                disabled={feed.isFetchingNextPage}
+                onClick={() => feed.fetchNextPage()}
               >
-                {isFetchingNextPage ? 'Loading…' : 'Load more'}
+                {feed.isFetchingNextPage ? 'Loading…' : 'Load more'}
               </Button>
             )}
           </div>
         </div>
       </div>
     </div>
+  )
+}
+
+function ResultsSkeleton() {
+  return (
+    <ul aria-busy="true">
+      {Array.from({ length: 8 }, (_, index) => (
+        <li key={index} className="flex animate-pulse items-center gap-4 p-2">
+          <div className="aspect-[2/3] w-12 rounded bg-raised" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-1/2 rounded bg-raised" />
+            <div className="h-3 w-1/3 rounded bg-raised" />
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

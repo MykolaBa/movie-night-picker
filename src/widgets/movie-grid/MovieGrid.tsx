@@ -1,5 +1,7 @@
 import type { MovieSummary } from '@/entities/movie/model'
 import { MovieCard, MovieCardSkeleton } from '@/entities/movie/ui/MovieCard'
+import { MovieCardVideo } from '@/features/video/MovieCardVideo'
+import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 
 interface Props {
   movies: MovieSummary[]
@@ -10,6 +12,8 @@ interface Props {
   numbered?: boolean
 }
 
+// The grid of movie cards, wired up with the watchlist button and the
+// clip that plays on hover.
 export function MovieGrid({
   movies,
   skeletons = 0,
@@ -28,6 +32,8 @@ export function MovieGrid({
           key={movie.id}
           movie={movie}
           index={numbered ? index : undefined}
+          action={<FavoriteButton movie={movie} />}
+          renderPreview={() => <MovieCardVideo movieId={movie.id} />}
         />
       ))}
 

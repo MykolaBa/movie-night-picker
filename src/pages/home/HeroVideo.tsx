@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IMAGE_URL } from '@/shared/api/tmdb'
-import { useMovieVideo } from '@/features/video/useMovieVideo'
 import type { MovieSummary } from '@/entities/movie/model'
-import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
-import { Container } from '@/shared/ui/Container'
-import { ArrowRightIcon, StarIcon, VolumeIcon } from '@/shared/ui/icons'
+import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
+import { useMovieVideo } from '@/features/video/useMovieVideo'
 import { YouTubePlayer } from '@/features/video/YouTubePlayer'
-import { pad } from '@/shared/lib/format'
+import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
+import { IMAGE_URL } from '@/shared/api/tmdb'
+import { usePrefersReducedMotion } from '@/shared/hooks/useMediaQuery'
+import { formatYear, pad } from '@/shared/lib/format'
+import { buttonStyles } from '@/shared/ui/buttonStyles'
+import { ArrowRightIcon, VolumeIcon } from '@/shared/ui/icons'
+import { LetterboxHero } from '@/shared/ui/LetterboxHero'
 
 // Seconds skipped at the start of every trailer (studio logos).
 const VIDEO_START = 10
@@ -18,7 +21,7 @@ const IMAGE_SLIDE_MS = 10_000
 // How long to wait for a trailer that does not start before moving on.
 const VIDEO_TIMEOUT_MS = 15_000
 
-const HERO_HEIGHT = 'max(85svh, 32rem)'
+export const HERO_HEIGHT = 'max(85svh, 32rem)'
 
 // A 16:9 box that always covers the hero, whatever the hero's own shape.
 // --hero-h is the hero's measured height.
@@ -38,9 +41,7 @@ export function HeroVideo({ movies }: Props) {
   const [inView, setInView] = useState(true)
   const [muted, setMuted] = useState(true)
   const [playingKey, setPlayingKey] = useState<string>()
-  const [reducedMotion] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const reducedMotion = usePrefersReducedMotion()
 
   const movie = movies[index % movies.length]
   const movieCount = movies.length
@@ -143,93 +144,50 @@ export function HeroVideo({ movies }: Props) {
   }
 
   return (
-    <section
+    <LetterboxHero
       ref={sectionRef}
-      // --bar is the height of the black letterbox bars: exactly the
-      // header's height, so the header sits in the top bar and the bottom
-      // bar mirrors it. Phones have no bars.
-      className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:4rem]"
-      style={{ height: HERO_HEIGHT }}
+      height={HERO_HEIGHT}
+      image={movie.backdrop_path && IMAGE_URL.backdrop + movie.backdrop_path}
+      imageKey={movie.id}
+      media={
+        activeKey && (
+          <div
+            // Many trailers are wider than 16:9 and carry black bars at the
+            // top and bottom; the extra zoom crops those away.
+            className={`absolute left-1/2 top-1/2 aspect-video -translate-x-1/2 -translate-y-1/2 scale-[1.35] transition-opacity ${
+              isPlaying ? 'opacity-100 duration-1000' : 'opacity-0 duration-75'
+            }`}
+            style={{ width: COVER_WIDTH }}
+          >
+            <YouTubePlayer
+              key={activeKey}
+              videoId={activeKey}
+              muted={muted}
+              paused={!inView}
+              start={VIDEO_START}
+              onPlaying={() => setPlayingKey(activeKey)}
+              onPaused={() => setPlayingKey(undefined)}
+              onEnded={next}
+              onError={skipVideo}
+              onTime={handleTime}
+              className="h-full w-full"
+            />
+          </div>
+        )
+      }
+      // Two fixed anchors: the title block hangs from the top of the
+      // picture and the controls stand on its bottom edge. A title on two
+      // lines grows into the space between, so nothing else ever moves.
+      className="justify-between pb-[calc(var(--bar)+2rem)] sm:pt-[calc(var(--bar)+3rem)]"
     >
-      {movie.backdrop_path && (
-        <img
-          key={movie.id}
-          src={IMAGE_URL.backdrop + movie.backdrop_path}
-          alt=""
-          className="absolute inset-0 h-full w-full animate-pop object-cover object-top"
-        />
-      )}
-
-      {activeKey && (
-        <div
-          // Many trailers are wider than 16:9 and carry black bars at the
-          // top and bottom; the extra zoom crops those away.
-          className={`absolute left-1/2 top-1/2 aspect-video -translate-x-1/2 -translate-y-1/2 scale-[1.35] transition-opacity ${
-            isPlaying ? 'opacity-100 duration-1000' : 'opacity-0 duration-75'
-          }`}
-          style={{ width: COVER_WIDTH }}
-        >
-          <YouTubePlayer
-            key={activeKey}
-            videoId={activeKey}
-            muted={muted}
-            paused={!inView}
-            start={VIDEO_START}
-            onPlaying={() => setPlayingKey(activeKey)}
-            onPaused={() => setPlayingKey(undefined)}
-            onEnded={next}
-            onError={skipVideo}
-            onTime={handleTime}
-            className="h-full w-full"
-          />
-        </div>
-      )}
-
-      {/* The hero stays dark in both themes so the text is always readable. */}
-      <div className="absolute inset-0 bg-linear-to-r from-black/85 via-black/40 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-black/70 to-transparent" />
-      {/* Phones have no top bar, so the see-through header needs a shade. */}
-      <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 to-transparent sm:hidden" />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-(--bar) origin-top animate-letterbox bg-black"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-(--bar) origin-bottom animate-letterbox bg-black"
-      />
-
-      {/*
-        Two fixed anchors: the title block hangs from the top of the picture
-        and the controls stand on its bottom edge. A title on two lines grows
-        into the space between them, so nothing else ever moves.
-      */}
-      <Container className="relative flex min-h-0 flex-1 flex-col justify-between pb-[calc(var(--bar)+2rem)] pt-24 sm:pt-[calc(var(--bar)+3rem)]">
         <div>
-          {/* Film metadata reads like a timecode: counter, year, rating. */}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.18em] text-gold">
-            <span>Now showing</span>
-            <span className="text-white/40">—</span>
-            <span>
-              {pad(index + 1)} / {pad(movieCount)}
-            </span>
-            {movie.release_date && (
-              <>
-                <span className="text-white/40">—</span>
-                <span className="text-white/70">{movie.release_date.slice(0, 4)}</span>
-              </>
-            )}
-            {movie.vote_average > 0 && (
-              <>
-                <span className="text-white/40">—</span>
-                <span className="flex items-center gap-1 text-white/70">
-                  <StarIcon className="text-gold" />
-                  {movie.vote_average.toFixed(1)}
-                </span>
-              </>
-            )}
-          </p>
+          <MovieMeta
+            variant="eyebrow"
+            onImage
+            label="Now showing"
+            facts={[`${pad(index + 1)} / ${pad(movieCount)}`, formatYear(movie.release_date)]}
+            rating={movie.vote_average}
+          />
 
           {/* Sized by width and height so two lines always fit. */}
           <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(7.5vw,10svh),6rem)] leading-[0.95] tracking-[0.03em]">
@@ -242,25 +200,21 @@ export function HeroVideo({ movies }: Props) {
             {/* Solid gold, with an arrow that steps forward on hover. */}
             <Link
               to={`/movie/${movie.id}`}
-              className="group/cta inline-flex h-12 items-center gap-3 rounded-full bg-gold pl-6 pr-5 font-semibold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 transition hover:bg-gold-light"
+              className={buttonStyles('cta', 'lg', 'group/cta gap-3 pr-5')}
             >
               View details
               <ArrowRightIcon className="transition-transform duration-300 group-hover/cta:translate-x-1" />
             </Link>
 
             {/* Frosted glass over the picture. */}
-            <FavoriteButton
-              movie={movie}
-              withLabel
-              className="h-12! bg-white/10! px-6! text-white! ring-white/20! backdrop-blur-md hover:bg-white/20!"
-            />
+            <FavoriteButton movie={movie} withLabel variant="glass" size="lg" />
 
             {isPlaying && (
               <button
                 type="button"
                 onClick={() => setMuted(current => !current)}
                 aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-xl ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
+                className={buttonStyles('glass', 'icon-lg')}
               >
                 <VolumeIcon muted={muted} />
               </button>
@@ -317,7 +271,6 @@ export function HeroVideo({ movies }: Props) {
             </div>
           )}
         </div>
-      </Container>
-    </section>
+    </LetterboxHero>
   )
 }

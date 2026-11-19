@@ -1,52 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { getMovieImage } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
-import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
-import { MovieCardVideo } from '@/features/video/MovieCardVideo'
-import { StarIcon } from '@/shared/ui/icons'
-import { pad } from '@/shared/lib/format'
-
-// Long enough that moving the mouse across the grid does not start previews.
-const HOVER_DELAY = 150
+import { useHoverIntent } from '@/shared/hooks/useHoverIntent'
+import { formatYear, pad } from '@/shared/lib/format'
+import { MovieMeta } from './MovieMeta'
 
 interface Props {
   movie: MovieSummary
   // Position in the list, shown on the frame like a reel number.
   index?: number
+  // A button for the top-right corner, such as "save to watchlist".
+  action?: ReactNode
+  // Drawn over the still while the mouse rests on the card (a clip).
+  renderPreview?: () => ReactNode
 }
 
 // A cinemascope frame (2.39:1) with the credits underneath: title in the
-// display face, year and rating as a timecode. On hover the frame turns
-// into a clip from the film.
-export function MovieCard({ movie, index }: Props) {
-  const [isHovered, setIsHovered] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const year = movie.release_date ? movie.release_date.slice(0, 4) : null
-  const rating = movie.vote_average ? movie.vote_average.toFixed(1) : null
-  // Films without a still fall back to the poster, cropped to the frame.
+// display face, year and rating as a timecode.
+//
+// The card knows only about the film. What it can do (saving, previews)
+// comes in through `action` and `renderPreview`, so the movie entity does
+// not depend on the features built on top of it.
+export function MovieCard({ movie, index, action, renderPreview }: Props) {
+  const preview = useHoverIntent()
   const image = getMovieImage(movie)
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
-
-  const handleMouseEnter = () => {
-    // Touch screens fire mouse events on tap; previews are for real hover.
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      timerRef.current = setTimeout(() => setIsHovered(true), HOVER_DELAY)
-    }
-  }
-
-  const handleMouseLeave = () => {
-    clearTimeout(timerRef.current)
-    setIsHovered(false)
-  }
-
   return (
-    <article
-      className="group relative"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <article className="group relative" {...preview.handlers}>
       <Link to={`/movie/${movie.id}`} className="block rounded-xl">
         <div className="relative aspect-[2.39/1] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition duration-300 group-hover:ring-accent">
           {image && (
@@ -58,7 +39,7 @@ export function MovieCard({ movie, index }: Props) {
             />
           )}
 
-          {isHovered && <MovieCardVideo movieId={movie.id} />}
+          {preview.isActive && renderPreview?.()}
 
           {index !== undefined && (
             // On the image, so its colours do not follow the theme.
@@ -76,22 +57,15 @@ export function MovieCard({ movie, index }: Props) {
             {movie.title}
           </h3>
 
-          <p className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted">
-            {year}
-            {rating && (
-              <>
-                <span aria-hidden="true">—</span>
-                <span className="flex items-center gap-1 text-ink">
-                  <StarIcon className="text-accent" />
-                  {rating}
-                </span>
-              </>
-            )}
-          </p>
+          <MovieMeta
+            className="shrink-0 flex-nowrap"
+            facts={[formatYear(movie.release_date)]}
+            rating={movie.vote_average}
+          />
         </div>
       </Link>
 
-      <FavoriteButton movie={movie} className="absolute right-2 top-2" />
+      {action && <div className="absolute right-2 top-2">{action}</div>}
     </article>
   )
 }

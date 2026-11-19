@@ -1,18 +1,14 @@
-import { Fragment, useCallback, useEffect, useRef } from 'react'
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useNavigationType,
-  useSearchParams,
-} from 'react-router-dom'
+import { useCallback, useEffect, useRef } from 'react'
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Header } from '@/widgets/layout/Header'
 import { SearchPanel } from '@/features/search/SearchPanel'
+import { useSearchPanel } from '@/features/search/useSearchPanel'
 import { Container } from '@/shared/ui/Container'
+import { CreditsList } from '@/shared/ui/CreditsList'
 import { Logo } from '@/shared/ui/Logo'
 import { useFavorites } from '@/features/watchlist/store'
 
-const CREDITS = [
+const CREDITS: [string, string][] = [
   ['Film data', 'TMDB'],
   ['Trailers', 'YouTube'],
   ['Built with', 'React · TypeScript · Tailwind'],
@@ -20,16 +16,8 @@ const CREDITS = [
 
 export function Layout() {
   const searchButtonRef = useRef<HTMLButtonElement>(null)
-  const location = useLocation()
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const { pathname } = location
-  // The search panel lives in the address (?search=open plus its query and
-  // filters). Opening a film leaves that address behind, and the browser's
-  // Back button returns to it: panel open, filters and results as they were.
-  const isSearchOpen = searchParams.has('search')
-  const openedHere = (location.state as { searchOpenedHere?: boolean } | null)
-    ?.searchOpenedHere
+  const { pathname } = useLocation()
+  const search = useSearchPanel()
   const navigationType = useNavigationType()
   // These pages open with a full-width image that runs under the header;
   // every other page starts below it.
@@ -47,33 +35,19 @@ export function Layout() {
     }
   }, [pathname, navigationType])
 
-  const openSearch = () => {
-    navigate(
-      { pathname, search: '?search=open' },
-      { state: { searchOpenedHere: true } },
-    )
-  }
-
+  const { close } = search
   const closeSearch = useCallback(() => {
-    if (openedHere) {
-      // Step back over the history entry that opening the panel added, so
-      // Back afterwards does not reopen it.
-      navigate(-1)
-    } else {
-      // Arrived with the panel already open (a shared link, a reload).
-      setSearchParams({}, { replace: true })
-    }
-
+    close()
     // Put keyboard users back where they were.
     searchButtonRef.current?.focus()
-  }, [openedHere, navigate, setSearchParams])
+  }, [close])
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header
-        onOpenSearch={openSearch}
+        onOpenSearch={search.open}
         searchButtonRef={searchButtonRef}
-        pinned={isSearchOpen}
+        pinned={search.isOpen}
       />
 
       <main className={`flex-1 ${hasHero ? '' : 'pt-20'}`}>
@@ -85,19 +59,7 @@ export function Layout() {
         <Container className="flex flex-col items-center">
           <Logo className="text-2xl" />
 
-          <dl className="mt-8 grid grid-cols-[1fr_auto_1fr] gap-x-4 gap-y-2 font-mono text-xs">
-            {CREDITS.map(([role, name]) => (
-              <Fragment key={role}>
-                <dt className="text-right uppercase tracking-[0.18em] text-muted">
-                  {role}
-                </dt>
-                <span aria-hidden="true" className="text-line">
-                  —
-                </span>
-                <dd className="text-left text-ink">{name}</dd>
-              </Fragment>
-            ))}
-          </dl>
+          <CreditsList centered items={CREDITS} className="mt-8" />
 
           <p className="mt-8 max-w-md text-xs text-muted">
             This product uses the TMDB API but is not endorsed or certified by
@@ -109,7 +71,7 @@ export function Layout() {
         </Container>
       </footer>
 
-      {isSearchOpen && <SearchPanel onClose={closeSearch} />}
+      {search.isOpen && <SearchPanel onClose={closeSearch} />}
     </div>
   )
 }

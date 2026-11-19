@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { DEFAULT_FILTERS } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
-import { HeroVideo } from '@/pages/home/HeroVideo'
+import { HERO_HEIGHT, HeroVideo } from '@/pages/home/HeroVideo'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
@@ -35,7 +35,7 @@ export function HomePage() {
   return (
     <>
       {isPending && (
-        <div className="h-[85svh] min-h-[32rem] animate-pulse bg-neutral-900" />
+        <div className="animate-pulse bg-neutral-900" style={{ height: HERO_HEIGHT }} />
       )}
 
       {heroMovies.length > 0 && <HeroVideo movies={heroMovies} />}

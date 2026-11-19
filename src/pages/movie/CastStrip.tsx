@@ -1,0 +1,41 @@
+import type { CastMember } from '@/entities/movie/model'
+import { IMAGE_URL } from '@/shared/api/tmdb'
+
+interface Props {
+  cast: CastMember[]
+}
+
+// A sideways-scrolling strip of portraits.
+export function CastStrip({ cast }: Props) {
+  return (
+    <ul className="scrollbar-none -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
+      {cast.map(person => (
+        <li key={person.id} className="group/person w-32 shrink-0 sm:w-36">
+          <div className="aspect-[2/3] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition group-hover/person:ring-accent">
+            {person.profile_path ? (
+              <img
+                src={IMAGE_URL.profile + person.profile_path}
+                alt={person.name}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-500 group-hover/person:scale-105"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center font-mono text-xs text-muted">
+                No photo
+              </div>
+            )}
+          </div>
+          <p className="mt-3 truncate font-semibold" title={person.name}>
+            {person.name}
+          </p>
+          <p
+            className="mt-0.5 truncate font-mono text-xs text-muted"
+            title={person.character}
+          >
+            {person.character || '—'}
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
