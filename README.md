@@ -4,6 +4,8 @@ Find a film for tonight: browse what's popular, search and filter, watch the
 trailer, save films to a watchlist, and let a slot-machine reel pick one when
 you can't decide.
 
+**Live demo: [mykolaba.github.io/movie-night-picker](https://mykolaba.github.io/movie-night-picker/)**
+
 Built with React 19 and TypeScript on the free [TMDB](https://www.themoviedb.org/)
 API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 2.39:1 frames, timecode-style metadata and "reel" numbering.
@@ -136,6 +138,14 @@ You need Node.js 20.19+ or 22.12+ and a free TMDB API key.
 | `npm test` | Run the tests once |
 | `npm run test:watch` | Run the tests on every change |
 | `npm run lint` | Lint the code |
+
+### Deployment
+
+Every push to `main` runs [a GitHub Actions workflow](.github/workflows/deploy.yml)
+that lints, tests and builds the app, then publishes it to GitHub Pages. The
+TMDB key comes from the repository secret `VITE_TMDB_API_KEY`. Pages has no
+URL rewrites, so the workflow also copies `index.html` to `404.html`; that lets
+direct links such as `/movie/603` open the app.
 
 ## Credits
 

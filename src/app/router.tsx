@@ -41,4 +41,8 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+], {
+  // The site's path prefix from vite.config.ts ("/" in dev,
+  // "/movie-night-picker/" on GitHub Pages), without the trailing slash.
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})
