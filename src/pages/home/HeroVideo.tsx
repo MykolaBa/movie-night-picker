@@ -183,7 +183,7 @@ export function HeroVideo({ movies }: Props) {
       // Two fixed anchors: the title block hangs from the top of the
       // picture and the controls stand on its bottom edge. A title on two
       // lines grows into the space between, so nothing else ever moves.
-      className="justify-between pb-[calc(var(--bar)+2rem)] sm:pt-[calc(var(--bar)+3rem)]"
+      layout="spread"
     >
         <div>
           <MovieMeta

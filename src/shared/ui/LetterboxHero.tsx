@@ -2,6 +2,18 @@ import type { Key, ReactNode, Ref } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { Container } from './Container'
 
+// How the content sits in the frame. Padding keeps it clear of the bars and
+// the header. Each layout is complete on its own, so no classes compete.
+const LAYOUTS = {
+  // Everything stands on the bottom edge.
+  bottom: 'flex-col justify-end pb-[calc(var(--bar)+2.5rem)] pt-24',
+  // Title block hangs from the top, controls stand on the bottom.
+  spread:
+    'flex-col justify-between pb-[calc(var(--bar)+2rem)] pt-24 sm:pt-[calc(var(--bar)+3rem)]',
+  // A poster beside the text, both on the bottom edge.
+  row: 'flex-row items-end justify-end gap-8 pb-[calc(var(--bar)+2.5rem)] pt-24 lg:gap-12',
+}
+
 interface Props {
   ref?: Ref<HTMLElement>
   // CSS height of the whole frame, bars included.
@@ -11,9 +23,7 @@ interface Props {
   imageKey?: Key
   // A layer drawn over the image, such as a playing trailer.
   media?: ReactNode
-  // Classes for the content box. It is a column by default; padding keeps
-  // the content clear of the bars and the header.
-  className?: string
+  layout?: keyof typeof LAYOUTS
   children: ReactNode
 }
 
@@ -29,7 +39,7 @@ export function LetterboxHero({
   image,
   imageKey,
   media,
-  className,
+  layout = 'bottom',
   children,
 }: Props) {
   return (
@@ -66,11 +76,7 @@ export function LetterboxHero({
       />
 
       <Container
-        className={cn(
-          'relative flex min-h-0 flex-1 pb-[calc(var(--bar)+2.5rem)] pt-24',
-          // className replaces the default layout rather than fighting it.
-          className ?? 'flex-col justify-end',
-        )}
+        className={cn('relative flex min-h-0 flex-1', LAYOUTS[layout])}
       >
         {children}
       </Container>

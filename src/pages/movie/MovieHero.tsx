@@ -20,7 +20,7 @@ export function MovieHero({ movie, trailerId }: Props) {
     <LetterboxHero
       height={MOVIE_HERO_HEIGHT}
       image={movie.backdropPath && IMAGE_URL.backdrop + movie.backdropPath}
-      className="flex-row items-end gap-8 lg:gap-12"
+      layout="row"
     >
       <div className="hidden w-48 shrink-0 md:block lg:w-56">
         {movie.posterPath ? (
