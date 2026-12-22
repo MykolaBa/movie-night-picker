@@ -101,7 +101,7 @@ export function WatchlistPage() {
             isComplete && formatRuntime(totalMinutes),
           ]}
         />
-        <h1 className="mt-3 font-display text-[clamp(3rem,min(8vw,12svh),6.5rem)] leading-[0.95] tracking-[0.03em]">
+        <h1 className="type-hero mt-1">
           Watchlist
         </h1>
         <p className="mt-3 max-w-xl text-white/70">
@@ -122,7 +122,7 @@ export function WatchlistPage() {
 
       <Container width="narrow" className="py-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+          <p className="type-label text-muted">
             Running order
           </p>
           <Dropdown

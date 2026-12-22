@@ -49,9 +49,9 @@ export function MovieCard({ movie, index, action, renderPreview }: Props) {
           )}
         </div>
 
-        <div className="flex items-baseline justify-between gap-3 px-1 pt-3">
+        <div className="flex items-baseline justify-between gap-3 px-1 pt-2.5">
           <h3
-            className="min-w-0 truncate font-display text-2xl leading-none tracking-[0.03em] transition-colors group-hover:text-accent"
+            className="min-w-0 truncate type-film transition-colors group-hover:text-accent"
             title={movie.title}
           >
             {movie.title}

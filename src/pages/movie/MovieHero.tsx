@@ -30,7 +30,7 @@ export function MovieHero({ movie, trailerId }: Props) {
             className="w-full rounded-xl shadow-2xl ring-1 ring-white/15"
           />
         ) : (
-          <div className="flex aspect-[2/3] items-center justify-center rounded-xl bg-white/5 font-mono text-xs text-white/50 ring-1 ring-white/15">
+          <div className="flex aspect-[2/3] items-center justify-center rounded-xl bg-white/5 font-mono text-xs text-white/70 ring-1 ring-white/15">
             No poster
           </div>
         )}
@@ -45,18 +45,18 @@ export function MovieHero({ movie, trailerId }: Props) {
           rating={movie.rating}
         />
 
-        <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(7vw,10svh),6rem)] leading-[0.95] tracking-[0.03em]">
+        <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
           {movie.title}
         </h1>
 
         {movie.tagline && (
-          <p className="mt-3 max-w-2xl text-lg italic text-white/75">
+          <p className="type-tagline mt-3 max-w-2xl text-white/80">
             {movie.tagline}
           </p>
         )}
 
         {movie.genres.length > 0 && (
-          <p className="mt-3 font-mono text-xs uppercase tracking-[0.18em] text-white/55">
+          <p className="type-label mt-3 text-white/75">
             {movie.genres.map(genre => genre.name).join(' / ')}
           </p>
         )}

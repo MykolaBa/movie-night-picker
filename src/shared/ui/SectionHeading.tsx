@@ -8,13 +8,10 @@ interface Props {
 export function SectionHeading({ eyebrow, title, id }: Props) {
   return (
     <div className="mb-6">
-      <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
+      <p className="type-label text-accent">
         {eyebrow}
       </p>
-      <h2
-        id={id}
-        className="mt-2 font-display text-4xl tracking-[0.03em] sm:text-5xl"
-      >
+      <h2 id={id} className="type-section mt-2">
         {title}
       </h2>
     </div>

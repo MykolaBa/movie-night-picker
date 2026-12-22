@@ -16,7 +16,7 @@ import {
 import { Logo } from '@/shared/ui/Logo'
 import { pad } from '@/shared/lib/format'
 
-const BRAND = 'min-w-0 truncate font-display text-xl tracking-[0.06em] sm:text-[1.75rem]'
+const BRAND = 'type-brand min-w-0 truncate text-xl/[1.2] sm:text-[1.75rem]/[1.2]'
 
 interface Props {
   onOpenSearch: () => void

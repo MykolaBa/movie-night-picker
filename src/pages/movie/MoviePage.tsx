@@ -80,7 +80,7 @@ export function MoviePage() {
         <section className="grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
             <SectionHeading eyebrow="Reel 01 — Synopsis" title="The story" />
-            <p className="max-w-3xl text-lg leading-relaxed text-ink/85">
+            <p className="type-prose text-ink/85">
               {movie.overview || 'No overview available.'}
             </p>
           </div>

@@ -40,7 +40,7 @@ export function SearchResultRow({ movie, genreNames, onFocus }: Props) {
       </div>
 
       {rating && (
-        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold tabular-nums">
           <StarIcon className="text-accent" />
           {rating}
         </span>

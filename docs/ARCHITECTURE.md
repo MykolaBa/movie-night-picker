@@ -25,7 +25,9 @@ src/
 │  ├─ main.tsx               QueryClient (staleTime, retry) + RouterProvider
 │  ├─ router.tsx             усі маршрути, handle { hero, filmTitle }, lazy-сторінки
 │  ├─ RouteError.tsx         errorElement: збій сторінки всередині макета
-│  └─ styles/index.css       токени теми, --color-gold, анімації
+│  └─ styles/                index.css: токени теми, анімації
+│                            fonts.css: власні шрифти, кирилиця для заголовків
+│                            typography.css: ролі тексту (type-hero, type-film…)
 │
 ├─ pages/                    сторінки: компонують блоки нижчих шарів
 │  ├─ home/                  HomePage, HeroVideo

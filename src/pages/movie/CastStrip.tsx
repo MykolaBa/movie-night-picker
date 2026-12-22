@@ -25,7 +25,7 @@ export function CastStrip({ cast }: Props) {
               </div>
             )}
           </div>
-          <p className="mt-3 truncate font-semibold" title={person.name}>
+          <p className="mt-3 line-clamp-2 font-semibold leading-snug" title={person.name}>
             {person.name}
           </p>
           <p

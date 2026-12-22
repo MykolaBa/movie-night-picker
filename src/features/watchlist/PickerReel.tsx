@@ -103,7 +103,7 @@ export function PickerReel({ movies, onClose }: Props) {
 
       <div className="relative w-full max-w-3xl animate-pop">
         <div className="mb-5 flex items-center justify-between">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-gold">
+          <p className="type-label text-gold">
             {isStopped ? "Tonight's pick" : 'Rolling the reel…'}
           </p>
           <button
@@ -172,7 +172,7 @@ export function PickerReel({ movies, onClose }: Props) {
         >
           {isStopped && chosen && (
             <>
-              <h2 className="font-display text-5xl leading-none tracking-[0.03em] sm:text-6xl">
+              <h2 className="type-display text-5xl/[1.05] sm:text-6xl/[1.05]">
                 {chosen.title}
               </h2>
               <MovieMeta

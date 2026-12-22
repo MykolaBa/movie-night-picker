@@ -14,6 +14,9 @@ export default defineConfig(({ command }) => ({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
+    // Fonts stay separate files: inlined, every visitor would download the
+    // alphabets they never see.
+    assetsInlineLimit: file => (/\.woff2?$/.test(file) ? false : undefined),
     rolldownOptions: {
       output: {
         // Libraries change far less often than the app. In their own chunk

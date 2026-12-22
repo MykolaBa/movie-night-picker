@@ -194,8 +194,7 @@ export function HeroVideo({ movies }: Props) {
             rating={movie.rating}
           />
 
-          {/* Sized by width and height so two lines always fit. */}
-          <h1 className="mt-3 line-clamp-2 max-w-4xl font-display text-[clamp(2.75rem,min(7.5vw,10svh),6rem)] leading-[0.95] tracking-[0.03em]">
+          <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
             {movie.title}
           </h1>
         </div>
@@ -272,7 +271,7 @@ export function HeroVideo({ movies }: Props) {
                 })}
               </div>
 
-              <span className="text-white/40">{pad(movieCount)}</span>
+              <span className="text-white/60">{pad(movieCount)}</span>
             </div>
           )}
         </div>

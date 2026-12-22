@@ -67,11 +67,12 @@ export function ProgrammeRow({
             </div>
 
             <div className="min-w-0">
-              <p className="truncate font-display text-2xl leading-none tracking-[0.03em] transition-colors group-hover/row:text-accent sm:text-4xl">
+              {/* Two lines on phones, where one would cut most names short. */}
+              <p className="type-film line-clamp-2 transition-colors sm:line-clamp-1 group-hover/row:text-accent sm:text-4xl/[1.2]">
                 {movie.title}
               </p>
               <MovieMeta
-                className="mt-2"
+                className="mt-1"
                 facts={[
                   formatYear(movie.releaseDate),
                   formatRuntime(details?.runtime),

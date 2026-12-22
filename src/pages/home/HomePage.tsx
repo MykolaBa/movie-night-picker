@@ -6,6 +6,7 @@ import { HERO_HEIGHT, HeroVideo } from '@/pages/home/HeroVideo'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
+import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
 import { isNonEmpty } from '@/shared/lib/nonEmpty'
 
@@ -42,12 +43,7 @@ export function HomePage() {
       {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} />}
 
       <Container className="py-10">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-          Reel 01 — Tonight's programme
-        </p>
-        <h2 className="mb-8 mt-2 font-display text-4xl tracking-[0.03em] sm:text-5xl">
-          Popular right now
-        </h2>
+        <SectionHeading eyebrow="Reel 01 — Tonight's programme" title="Popular right now" />
 
         {isPending && <MovieGrid movies={[]} skeletons={PAGE_SIZE} />}
 
