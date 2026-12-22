@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { DEFAULT_FILTERS } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
+import { MoodLinks } from '@/features/mood/MoodLinks'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { HERO_HEIGHT, HeroVideo } from '@/pages/home/HeroVideo'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
@@ -53,6 +54,11 @@ export function HomePage() {
       {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} onReady={showBanner} />}
 
       <Container className="py-10">
+        <section className="mb-14">
+          <SectionHeading eyebrow={text.mood.eyebrow} title={text.mood.question} />
+          <MoodLinks />
+        </section>
+
         <SectionHeading eyebrow={text.home.popularEyebrow} title={text.home.popular} />
 
         {isPending && <MovieGrid movies={[]} skeletons={PAGE_SIZE} />}

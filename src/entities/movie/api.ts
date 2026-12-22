@@ -9,10 +9,15 @@ import {
   watchOptionsSchema,
   watchRegionsSchema,
 } from './dto'
-import type { DiscoverFilters, MoviesPage } from './model'
+import type { DiscoverFilters, MoviesPage, SuggestionCriteria } from './model'
 
 // TMDB never serves pages beyond 500, whatever totalPages says.
 const MAX_PAGE = 500
+
+// Suggestions come from this many pages of the most popular matches.
+const SUGGESTION_PAGES = 3
+// Newer films are mostly still in cinemas only, no use for a night at home.
+const HOME_RELEASE_DAYS = 90
 
 export function getNextPage(lastPage: MoviesPage) {
   const lastAvailable = Math.min(lastPage.totalPages, MAX_PAGE)
@@ -94,6 +99,50 @@ export function discoverMovies(
   }
 
   return getMoviesPage('/discover/movie', params, signal)
+}
+
+// Numbers of well-rated films that fit the criteria and are old enough to be
+// watched at home. TMDB's length filter is loose: check each film's runtime.
+export async function getSuggestions(
+  { genres, without, keywords, maxRuntime }: SuggestionCriteria,
+  signal?: AbortSignal,
+) {
+  const newest = new Date(Date.now() - HOME_RELEASE_DAYS * 24 * 60 * 60 * 1000)
+  const params: Record<string, string> = {
+    include_adult: 'false',
+    sort_by: 'popularity.desc',
+    // In TMDB's lists "|" means "or", a comma "and".
+    with_genres: genres.join('|'),
+    without_genres: without.join(),
+    'vote_average.gte': '6.5',
+    'vote_count.gte': '500',
+    'primary_release_date.lte': newest.toISOString().slice(0, 10),
+    // Leaves out short films.
+    'with_runtime.gte': '60',
+  }
+
+  if (keywords) {
+    params.with_keywords = keywords.join('|')
+  }
+
+  if (maxRuntime) {
+    params['with_runtime.lte'] = String(maxRuntime)
+  }
+
+  const getPage = (page: number) =>
+    request('/discover/movie', moviesPageSchema, { ...params, page: String(page) }, signal)
+
+  const first = await getPage(1)
+  const rest = await Promise.all(
+    Array.from(
+      { length: Math.max(0, Math.min(first.totalPages, SUGGESTION_PAGES) - 1) },
+      (_, index) => getPage(index + 2),
+    ),
+  )
+
+  return [
+    ...new Set([first, ...rest].flatMap(page => page.results.map(movie => movie.id))),
+  ]
 }
 
 export function searchMovies(

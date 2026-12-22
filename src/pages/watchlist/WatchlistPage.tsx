@@ -110,9 +110,14 @@ export function WatchlistPage() {
         title={text.watchlist.empty}
         text={text.watchlist.emptyText}
       >
-        <Link to="/" className={buttonStyles()}>
-          {text.errors.browse}
-        </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to="/pick" className={buttonStyles()}>
+            {text.mood.byMood}
+          </Link>
+          <Link to="/" className={buttonStyles({ variant: 'secondary' })}>
+            {text.errors.browse}
+          </Link>
+        </div>
       </EmptyState>
     )
   }

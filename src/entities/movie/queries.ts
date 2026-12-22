@@ -14,11 +14,12 @@ import {
   getMovieVideos,
   getNextPage,
   getPremieres,
+  getSuggestions,
   getWatchOptions,
   getWatchRegions,
   searchMovies,
 } from './api'
-import type { DiscoverFilters, Movie, MovieDetails } from './model'
+import type { DiscoverFilters, Movie, MovieDetails, SuggestionCriteria } from './model'
 
 // Every movie query in one place: its key, how it is fetched and how long
 // it stays fresh. Components pass these to useQuery / useInfiniteQuery, so
@@ -43,6 +44,14 @@ export const movieQueries = {
         searchMovies(query, year, pageParam, signal),
       initialPageParam: 1,
       getNextPageParam: getNextPage,
+    }),
+
+  // Only the films' numbers, so not in any language.
+  suggestions: (criteria: SuggestionCriteria) =>
+    queryOptions({
+      queryKey: ['suggestions', criteria],
+      queryFn: ({ signal }) => getSuggestions(criteria, signal),
+      staleTime: Infinity,
     }),
 
   detail: (id: string | number) =>

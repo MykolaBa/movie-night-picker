@@ -36,6 +36,14 @@ export const router = createBrowserRouter([
                 Component: module.WatchlistPage,
               })),
           },
+          {
+            path: '/pick',
+            handle: { hero: 'with-mood' } satisfies RouteHandle,
+            lazy: () =>
+              import('@/pages/pick/PickPage').then(module => ({
+                Component: module.PickPage,
+              })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

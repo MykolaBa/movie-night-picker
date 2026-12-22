@@ -17,6 +17,9 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Hero reel.** The home page plays trailers of six popular films one after
   another, with a progress reel. It pauses when scrolled out of view and shows
   a still image for people who prefer reduced motion.
+- **Pick by mood and time.** Two questions, one film: a well-rated one that fits
+  the mood, has been out long enough to watch at home, and is really as short as
+  asked (TMDB's own length filter is loose, so every film is checked).
 - **Search and filters.** Search by title, filter by genre and year, sort by
   popularity, rating or release date. Filters live in the URL, so the browser's
   Back button returns to the same results and a link can be shared.
@@ -69,9 +72,9 @@ below it:
 ```
 src/
 ├─ app/        router, entry point, global styles
-├─ pages/      home, movie, watchlist, not-found
+├─ pages/      home, movie, pick, watchlist, not-found
 ├─ widgets/    layout, header, movie grid
-├─ features/   search, watchlist, video, theme
+├─ features/   search, mood, where-to-watch, watchlist, video, theme
 ├─ entities/   movie: model, API schemas, requests, cards
 └─ shared/     UI kit, hooks, utilities; knows nothing about films
 ```
@@ -101,7 +104,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **37 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **45 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.

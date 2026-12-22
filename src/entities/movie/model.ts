@@ -97,6 +97,18 @@ export const DEFAULT_FILTERS: DiscoverFilters = {
   sort: 'popular',
 }
 
+// What a suggested film should be like. Genres and keywords are TMDB's numbers.
+export interface SuggestionCriteria {
+  // Any one of these.
+  genres: number[]
+  // None of these.
+  without: number[]
+  // At least one of these, when given.
+  keywords?: number[]
+  // In minutes.
+  maxRuntime?: number
+}
+
 // Only the summary fields, so a full details object is never stored or
 // passed on by accident.
 export function toSummary(movie: MovieSummary): MovieSummary {

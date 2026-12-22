@@ -32,6 +32,7 @@ src/
 ├─ pages/                    сторінки: компонують блоки нижчих шарів
 │  ├─ home/                  HomePage, HeroVideo
 │  ├─ movie/                 MoviePage, MovieHero, CastStrip
+│  ├─ pick/                  PickPage (два запитання), SuggestedFilm
 │  ├─ watchlist/             WatchlistPage, ProgrammeRow
 │  └─ not-found/             NotFoundPage
 │
@@ -45,7 +46,8 @@ src/
 │  │                         PickerReel, sortWatchlist
 │  ├─ video/                 youtube, YouTubePlayer, TrailerPlayer, MovieCardVideo,
 │  │                         useMovieVideo, pickVideoKeys
-│  ├─ where-to-watch/        WhereToWatch, region (країна), searchLinks
+│  ├─ mood/                  moods (настрій → критерії), pickFilm, ChoiceGroup, MoodLinks
+│  ├─ where-to-watch/        WhereToWatch, region (країна), premiere, searchLinks
 │  └─ theme/                 store
 │
 ├─ entities/movie/           усе про фільм
@@ -100,6 +102,10 @@ flowchart LR
   англійську. Українські трейлери йдуть першими, якщо вони є.
 - **Стан пошуку** живе в адресі: кнопка «Назад» повертає відкриту панель з тими
   самими фільтрами.
+- **Підбір за настроєм.** `moods.ts` описує кожен настрій жанрами й ключовими
+  словами TMDB. `pickFilm` бере випадковий фільм із 60 найпопулярніших і сам
+  перевіряє тривалість: фільтр TMDB пропускає фільми, довші на годину й більше.
+  Настрій, час і фільм лежать в адресі (`/pick?mood=cozy&time=90&film=…`).
 - **Сторінка про себе** повідомляє через `handle` маршруту: чи є в неї банер, чи
   показувати назву фільму в шапці. `Layout` і `Header` більше не перевіряють шляхи.
 
