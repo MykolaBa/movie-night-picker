@@ -16,6 +16,7 @@ const CREDITS: [string, string][] = [
 
 export function Layout() {
   const searchButtonRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const search = useSearchPanel()
   const navigationType = useNavigationType()
@@ -29,6 +30,22 @@ export function Layout() {
       window.scrollTo(0, 0)
     }
   }, [pathname, navigationType])
+
+  // Opening a page removes the link that had focus. Carry on from the start of
+  // the new page, not of the document, as a full page load would let a screen
+  // reader do. An open search panel keeps the focus it has.
+  const focusedPath = useRef(pathname)
+  const isSearchOpen = search.isOpen
+
+  useEffect(() => {
+    if (focusedPath.current !== pathname) {
+      focusedPath.current = pathname
+
+      if (!isSearchOpen) {
+        mainRef.current?.focus({ preventScroll: true })
+      }
+    }
+  }, [pathname, isSearchOpen])
 
   const { close } = search
   const closeSearch = useCallback(() => {
@@ -45,7 +62,11 @@ export function Layout() {
         pinned={search.isOpen}
       />
 
-      <main className={`flex-1 ${hasHero ? '' : 'pt-20'}`}>
+      <main
+        ref={mainRef}
+        tabIndex={-1}
+        className={`min-h-screen flex-1 outline-none ${hasHero ? '' : 'pt-20'}`}
+      >
         <Outlet />
       </main>
 

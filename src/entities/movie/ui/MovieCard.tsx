@@ -14,6 +14,9 @@ interface Props {
   action?: ReactNode
   // Drawn over the still while the mouse rests on the card (a clip).
   renderPreview?: () => ReactNode
+  // Leaves the still out for now, so it does not compete with a more
+  // important picture that is still loading.
+  holdImage?: boolean
 }
 
 // A cinemascope frame (2.39:1) with the credits underneath: title in the
@@ -22,7 +25,7 @@ interface Props {
 // The card knows only about the film. What it can do (saving, previews)
 // comes in through `action` and `renderPreview`, so the movie entity does
 // not depend on the features built on top of it.
-export function MovieCard({ movie, index, action, renderPreview }: Props) {
+export function MovieCard({ movie, index, action, renderPreview, holdImage = false }: Props) {
   const preview = useHoverIntent()
   const image = getMovieImage(movie)
 
@@ -30,7 +33,7 @@ export function MovieCard({ movie, index, action, renderPreview }: Props) {
     <article className="group relative" {...preview.handlers}>
       <Link to={`/movie/${movie.id}`} className="block rounded-xl">
         <div className="relative aspect-[2.39/1] overflow-hidden rounded-xl bg-raised ring-1 ring-line transition duration-300 group-hover:ring-accent">
-          {image && (
+          {image && !holdImage && (
             <img
               src={image}
               alt=""

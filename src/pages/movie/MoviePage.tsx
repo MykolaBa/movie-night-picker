@@ -5,6 +5,7 @@ import { movieQueries } from '@/entities/movie/queries'
 import { TrailerPlayer } from '@/features/video/TrailerPlayer'
 import { pickVideoKeys } from '@/features/video/pickVideoKeys'
 import { NotFoundError } from '@/shared/api/tmdb'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { formatDate, formatRating, formatRuntime } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { Container } from '@/shared/ui/Container'
@@ -25,6 +26,8 @@ export function MoviePage() {
     movieQueries.detail(movieId),
   )
   const title = movie?.title ?? null
+
+  usePageTitle(error instanceof NotFoundError ? 'Movie not found' : title)
 
   // On this page the header shows the film's name instead of the site's.
   useEffect(() => {

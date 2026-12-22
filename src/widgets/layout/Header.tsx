@@ -48,7 +48,8 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
     <header
       data-theme={onDarkImage ? 'dark' : undefined}
       className={`fixed inset-x-0 top-0 z-40 text-ink transition duration-300 ${
-        hidden && !pinned ? '-translate-y-full' : ''
+        // Tabbing into the hidden header brings it back.
+        hidden && !pinned ? '-translate-y-full has-[:focus-visible]:translate-y-0' : ''
       } ${
         atTop
           ? 'border-b border-transparent'

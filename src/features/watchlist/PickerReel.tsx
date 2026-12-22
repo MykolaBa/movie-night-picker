@@ -78,7 +78,7 @@ export function PickerReel({ movies, onClose }: Props) {
     }
   }, [spin.id, reducedMotion])
 
-  useModal(onClose)
+  const dialogRef = useModal(onClose)
 
   const spinAgain = () => {
     setSpin(current => ({
@@ -91,7 +91,9 @@ export function PickerReel({ movies, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 text-white"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 text-white outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Pick a film for tonight"

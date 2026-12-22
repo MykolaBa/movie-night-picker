@@ -34,7 +34,7 @@ export function SearchPanel({ onClose }: Props) {
   const isSearching = query !== ''
   const { genre, year, sort } = filters
 
-  useModal(onClose)
+  const dialogRef = useModal(onClose)
 
   const { data: genres = [] } = useQuery(movieQueries.genres())
   const genreNames = useMemo(
@@ -78,7 +78,9 @@ export function SearchPanel({ onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 p-3 sm:p-6"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 p-3 outline-none sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Search movies"
@@ -182,8 +184,9 @@ export function SearchPanel({ onClose }: Props) {
                 variant="secondary"
                 size="sm"
                 shape="rounded"
-                disabled={feed.isFetchingNextPage}
-                onClick={() => feed.fetchNextPage()}
+                // Not `disabled`: that would drop the keyboard focus it holds.
+                aria-disabled={feed.isFetchingNextPage}
+                onClick={() => !feed.isFetchingNextPage && feed.fetchNextPage()}
               >
                 {feed.isFetchingNextPage ? 'Loading…' : 'Load more'}
               </Button>

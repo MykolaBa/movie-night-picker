@@ -19,8 +19,12 @@ interface Props {
   // CSS height of the whole frame, bars included.
   height: string
   image?: string | null
+  // A tiny version of it, shown blurred until it loads.
+  preview?: string | null
   // Changing it fades the new image in.
   imageKey?: Key
+  // The image has loaded, or failed to.
+  onImageSettled?: () => void
   // A layer drawn over the image, such as a playing trailer.
   media?: ReactNode
   layout?: keyof typeof LAYOUTS
@@ -37,7 +41,9 @@ export function LetterboxHero({
   ref,
   height,
   image,
+  preview,
   imageKey,
+  onImageSettled,
   media,
   layout = 'bottom',
   children,
@@ -48,11 +54,25 @@ export function LetterboxHero({
       className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:4rem]"
       style={{ height }}
     >
+      {preview && (
+        <img
+          key={`preview-${imageKey}`}
+          src={preview}
+          alt=""
+          fetchPriority="high"
+          className="absolute -inset-4 size-[calc(100%+2rem)] max-w-none object-cover object-top blur-md"
+        />
+      )}
+
       {image && (
         <img
           key={imageKey}
           src={image}
           alt=""
+          // The largest thing on the page: ahead of the pictures below it.
+          fetchPriority="high"
+          onLoad={onImageSettled}
+          onError={onImageSettled}
           // One pixel past every edge: at fractional widths (Windows display
           // scaling) a scaled image can show a light seam along its edge.
           className="absolute -inset-px size-[calc(100%+2px)] max-w-none animate-pop object-cover object-top"
@@ -81,5 +101,20 @@ export function LetterboxHero({
         {children}
       </Container>
     </section>
+  )
+}
+
+// Text on the picture, with a soft shade behind it that follows its shape.
+// Any still can be bright right where the text falls; this keeps small text
+// at 4.5:1 there (WCAG AA) and leaves the rest of the picture clear.
+export function HeroText({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative isolate w-fit max-w-full">
+      <div
+        aria-hidden="true"
+        className="absolute -inset-x-10 -inset-y-6 -z-10 rounded-[3rem] bg-black/65 blur-2xl"
+      />
+      {children}
+    </div>
   )
 }

@@ -156,6 +156,8 @@
     images run edge to edge. Wheel, touch and keyboard scrolling still work.
   */
   html {
+    /* Focused elements and anchors stop below the fixed header. */
+    scroll-padding-top: 5rem;
     scrollbar-width: none;
   }
 

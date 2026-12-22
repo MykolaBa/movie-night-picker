@@ -5,7 +5,7 @@ import { IMAGE_URL } from '@/shared/api/tmdb'
 import { formatRuntime, formatYear } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { PlayIcon } from '@/shared/ui/icons'
-import { LetterboxHero } from '@/shared/ui/LetterboxHero'
+import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
 
 export const MOVIE_HERO_HEIGHT = 'max(78svh, 30rem)'
 
@@ -20,6 +20,7 @@ export function MovieHero({ movie, trailerId }: Props) {
     <LetterboxHero
       height={MOVIE_HERO_HEIGHT}
       image={movie.backdropPath && IMAGE_URL.backdrop + movie.backdropPath}
+      preview={movie.backdropPath && IMAGE_URL.preview + movie.backdropPath}
       layout="row"
     >
       <div className="hidden w-48 shrink-0 md:block lg:w-56">
@@ -37,29 +38,31 @@ export function MovieHero({ movie, trailerId }: Props) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <MovieMeta
-          variant="eyebrow"
-          onImage
-          label="Feature presentation"
-          facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
-          rating={movie.rating}
-        />
+        <HeroText>
+          <MovieMeta
+            variant="eyebrow"
+            onImage
+            label="Feature presentation"
+            facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
+            rating={movie.rating}
+          />
 
-        <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
-          {movie.title}
-        </h1>
+          <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
+            {movie.title}
+          </h1>
 
-        {movie.tagline && (
-          <p className="type-tagline mt-3 max-w-2xl text-white/80">
-            {movie.tagline}
-          </p>
-        )}
+          {movie.tagline && (
+            <p className="type-tagline mt-3 max-w-2xl text-white/90">
+              {movie.tagline}
+            </p>
+          )}
 
-        {movie.genres.length > 0 && (
-          <p className="type-label mt-3 text-white/75">
-            {movie.genres.map(genre => genre.name).join(' / ')}
-          </p>
-        )}
+          {movie.genres.length > 0 && (
+            <p className="type-label mt-3 text-white/85">
+              {movie.genres.map(genre => genre.name).join(' / ')}
+            </p>
+          )}
+        </HeroText>
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
           {trailerId && (

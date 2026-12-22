@@ -10,6 +10,8 @@ interface Props {
   dimmed?: boolean
   // Number the frames like reels.
   numbered?: boolean
+  // Show the cards without their stills for now (see MovieCard).
+  holdImages?: boolean
 }
 
 // The grid of movie cards, wired up with the watchlist button and the
@@ -19,6 +21,7 @@ export function MovieGrid({
   skeletons = 0,
   dimmed = false,
   numbered = false,
+  holdImages = false,
 }: Props) {
   return (
     <div
@@ -31,6 +34,7 @@ export function MovieGrid({
         <MovieCard
           key={movie.id}
           movie={movie}
+          holdImage={holdImages}
           index={numbered ? index : undefined}
           action={<FavoriteButton movie={movie} />}
           renderPreview={() => <MovieCardVideo movieId={movie.id} />}

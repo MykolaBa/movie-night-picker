@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 
@@ -7,6 +8,8 @@ import { EmptyState } from '@/shared/ui/EmptyState'
 // load (for example after a new deploy), so the header stays usable.
 export function RouteError() {
   const error = useRouteError()
+
+  usePageTitle('Something went wrong')
 
   if (isRouteErrorResponse(error) && error.status === 404) {
     return <NotFoundPage />

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { DEFAULT_FILTERS } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
@@ -8,12 +8,15 @@ import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { isNonEmpty } from '@/shared/lib/nonEmpty'
 
 const HERO_MOVIES = 6
 const PAGE_SIZE = 20
 
 export function HomePage() {
+  usePageTitle()
+
   const {
     movies,
     error,
@@ -23,6 +26,11 @@ export function HomePage() {
     fetchNextPage,
     refetch,
   } = useMovieFeed(movieQueries.discover(DEFAULT_FILTERS))
+
+  // The banner is what people see first, so the cards below give it the whole
+  // connection until its picture has arrived.
+  const [hasBanner, setHasBanner] = useState(false)
+  const showBanner = useCallback(() => setHasBanner(true), [])
 
   const heroMovies = useMemo(
     () => movies.filter(movie => movie.backdropPath).slice(0, HERO_MOVIES),
@@ -40,7 +48,7 @@ export function HomePage() {
         <div className="animate-pulse bg-neutral-900" style={{ height: HERO_HEIGHT }} />
       )}
 
-      {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} />}
+      {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} onReady={showBanner} />}
 
       <Container className="py-10">
         <SectionHeading eyebrow="Reel 01 — Tonight's programme" title="Popular right now" />
@@ -52,6 +60,7 @@ export function HomePage() {
             movies={movies}
             skeletons={isFetchingNextPage ? 6 : 0}
             numbered
+            holdImages={isNonEmpty(heroMovies) && !hasBanner}
           />
         )}
 

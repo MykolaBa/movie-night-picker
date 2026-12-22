@@ -22,7 +22,7 @@ interface Props {
 
 const TONES = {
   page: { fact: 'text-muted', rest: 'text-muted', rating: 'text-ink', star: 'text-accent' },
-  image: { fact: 'text-white/70', rest: 'text-white/40', rating: 'text-white', star: 'text-gold' },
+  image: { fact: 'text-white/85', rest: 'text-white/40', rating: 'text-white', star: 'text-gold' },
 }
 
 // The film's details written like a timecode: "2010 — 2h 28m — ★ 8.4".

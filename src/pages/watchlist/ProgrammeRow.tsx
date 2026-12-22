@@ -86,6 +86,7 @@ export function ProgrammeRow({
 
           <button
             type="button"
+            data-remove
             onClick={onRemove}
             onFocus={onFocus}
             aria-label={`Remove ${movie.title} from watchlist`}

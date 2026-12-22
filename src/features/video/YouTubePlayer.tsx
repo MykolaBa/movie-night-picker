@@ -154,6 +154,13 @@ export function YouTubePlayer({
             },
             onStateChange: event => {
               if (event.data === PLAYER_STATE.playing) {
+                // Loaded with autoplay while it is meant to be on hold.
+                if (latest.current.paused) {
+                  event.target.pauseVideo()
+
+                  return
+                }
+
                 const duration = event.target.getDuration()
 
                 // A clip this short would end before it could be shown.

@@ -14,6 +14,8 @@ export const IMAGE_URL = {
   profile: 'https://image.tmdb.org/t/p/w185',
   poster: 'https://image.tmdb.org/t/p/w342',
   card: 'https://image.tmdb.org/t/p/w780',
+  // A few kilobytes: stands in, blurred, while the real picture loads.
+  preview: 'https://image.tmdb.org/t/p/w300',
   backdrop: 'https://image.tmdb.org/t/p/w1280',
 } as const
 

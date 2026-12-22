@@ -143,6 +143,15 @@ export function PlayIcon(props: IconProps) {
   )
 }
 
+export function PauseIcon(props: IconProps) {
+  return (
+    <Icon fill="currentColor" stroke="none" {...props}>
+      <rect x="6" y="4.5" width="4" height="15" rx="1" />
+      <rect x="14" y="4.5" width="4" height="15" rx="1" />
+    </Icon>
+  )
+}
+
 export function ShuffleIcon(props: IconProps) {
   return (
     <Icon {...props}>
