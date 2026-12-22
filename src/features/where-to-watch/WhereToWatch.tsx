@@ -9,8 +9,8 @@ import { Dropdown } from '@/shared/ui/Dropdown'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { ExternalIcon } from '@/shared/ui/icons'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
+import { getPremiere } from './premiere'
 import { HOME_REGION, setRegion, useRegion } from './region'
-import { getReleaseState } from './release'
 import { getSearchLinks } from './searchLinks'
 
 // How many other countries to name when this one does not have the film.
@@ -20,25 +20,23 @@ const TODAY = new Date().toISOString().slice(0, 10)
 interface Props {
   movieId: number
   title: string
-  // First release anywhere.
-  releaseDate: string
 }
 
 // Where the film can be watched legally in the visitor's country. TMDB names
 // the services but gives one address for all of them: its own page, where
 // each service links straight to the film.
-export function WhereToWatch({ movieId, title, releaseDate }: Props) {
+export function WhereToWatch({ movieId, title }: Props) {
   const text = useText()
   const language = useLanguage()
   const region = useRegion()
   const { data, error, isPending: isLoadingOptions, refetch } = useQuery(
     movieQueries.watchOptions(movieId),
   )
-  // Without the dates the block still works, so their failure is not shown.
-  const { data: dates, isPending: isLoadingDates } = useQuery(
-    movieQueries.releaseDates(movieId),
+  // Without premieres the block still works, so their failure is not shown.
+  const { data: premieres, isPending: isLoadingPremieres } = useQuery(
+    movieQueries.premieres(movieId),
   )
-  const isPending = isLoadingOptions || isLoadingDates
+  const isPending = isLoadingOptions || isLoadingPremieres
 
   const { data: allRegions = [] } = useQuery(movieQueries.watchRegions())
 
@@ -62,26 +60,10 @@ export function WhereToWatch({ movieId, title, releaseDate }: Props) {
       ].filter(group => group.providers.length > 0)
     : []
   const elsewhere = byName(Object.keys(data ?? {})).map(item => item.label)
-  const release = getReleaseState(
-    dates?.[region],
-    releaseDate,
-    TODAY,
-  )
-  // Services do not have a film that is still in cinemas, so there is no point
-  // in searching them.
-  const isTooEarly = release.isNew && groups.length === 0
-  const searchLinks = isTooEarly ? [] : getSearchLinks(region, title)
-  const releases = [
-    release.cinema && {
-      label: text.watch.cinema,
-      value: release.cinema.isUpcoming
-        ? text.watch.from(formatDay(release.cinema.date))
-        : text.watch.since(formatDay(release.cinema.date)),
-    },
-    release.home
-      ? { label: text.watch.home, value: text.watch.from(formatDay(release.home)) }
-      : undefined,
-  ].filter(item => item !== undefined)
+  const premiere = getPremiere(premieres?.[region], TODAY)
+  const isUnknown = groups.length === 0 && !premiere
+  // No service has a film before its premiere.
+  const searchLinks = premiere?.isUpcoming ? [] : getSearchLinks(region, title)
 
   return (
     <section>
@@ -103,14 +85,10 @@ export function WhereToWatch({ movieId, title, releaseDate }: Props) {
 
         {error && <ErrorMessage error={error} onRetry={() => refetch()} />}
 
-        {!isPending && releases.length > 0 && (
-          <dl className="mb-6 space-y-4">
-            {releases.map(item => (
-              <div key={item.label} className="grid gap-1 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-3">
-                <dt className="type-label text-muted">{item.label}</dt>
-                <dd className="text-lg font-medium">{item.value}</dd>
-              </div>
-            ))}
+        {!isPending && premiere && (
+          <dl className="mb-6 grid gap-1 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-3">
+            <dt className="type-label text-muted">{text.watch.premiere}</dt>
+            <dd className="text-lg font-medium">{formatDay(premiere.date)}</dd>
           </dl>
         )}
 
@@ -129,7 +107,7 @@ export function WhereToWatch({ movieId, title, releaseDate }: Props) {
           </dl>
         )}
 
-        {!isPending && data && groups.length === 0 && releases.length === 0 && (
+        {!isPending && data && isUnknown && (
           <p className="max-w-[60ch] text-muted text-pretty">
             {elsewhere.length > 0
               ? text.watch.elsewhere(
@@ -160,7 +138,7 @@ export function WhereToWatch({ movieId, title, releaseDate }: Props) {
           </div>
         )}
 
-        {!isPending && data && (!isTooEarly || releases.length === 0) && (
+        {!isPending && data && (groups.length > 0 || isUnknown) && (
           <p className="mt-6 max-w-[60ch] text-xs text-muted text-pretty">
             {groups.length > 0 && <>{text.watch.via} </>}
             {text.watch.source}{' '}

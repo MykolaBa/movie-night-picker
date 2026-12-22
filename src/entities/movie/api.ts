@@ -4,7 +4,7 @@ import {
   genresSchema,
   movieDetailsSchema,
   moviesPageSchema,
-  releaseDatesSchema,
+  premieresSchema,
   videosSchema,
   watchOptionsSchema,
   watchRegionsSchema,
@@ -141,8 +141,8 @@ export function getWatchOptions(id: number, signal?: AbortSignal) {
   return request(`/movie/${id}/watch/providers`, watchOptionsSchema, {}, signal)
 }
 
-export function getReleaseDates(id: number, signal?: AbortSignal) {
-  return request(`/movie/${id}/release_dates`, releaseDatesSchema, {}, signal)
+export function getPremieres(id: number, signal?: AbortSignal) {
+  return request(`/movie/${id}/release_dates`, premieresSchema, {}, signal)
 }
 
 export function getWatchRegions(signal?: AbortSignal) {

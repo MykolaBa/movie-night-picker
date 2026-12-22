@@ -3,7 +3,6 @@ import type {
   CastMember,
   Movie,
   MovieDetails,
-  ReleaseDates,
   Video,
   WatchOptions,
   WatchProvider,
@@ -162,13 +161,12 @@ export const watchOptionsSchema = v.pipe(
   v.transform(raw => raw.results),
 )
 
-// TMDB's kinds of release: 2 and 3 are in cinemas, 4 is digital. (1 is a
-// premiere for guests, 5 discs, 6 television.)
-const CINEMA = [2, 3]
-const DIGITAL = [4]
+// TMDB's kinds of release that are in cinemas: limited and general. The
+// digital dates are left out: they are often missing or unconfirmed.
+const CINEMA_RELEASES = [2, 3]
 
-// By country code: { UA: { cinema: '2026-11-19' } }.
-export const releaseDatesSchema = v.pipe(
+// Cinema premieres by country code: { UA: '2026-11-19' }.
+export const premieresSchema = v.pipe(
   v.object({
     results: list(
       v.object({
@@ -179,15 +177,13 @@ export const releaseDatesSchema = v.pipe(
   }),
   v.transform(raw =>
     Object.fromEntries(
-      raw.results.map((country): [string, ReleaseDates] => {
-        const first = (types: number[]) =>
-          country.release_dates
-            .filter(item => types.includes(item.type))
-            .map(item => item.release_date.slice(0, 10))
-            .sort()[0]
-
-        return [country.iso_3166_1, { cinema: first(CINEMA), home: first(DIGITAL) }]
-      }),
+      raw.results.map((country): [string, string | undefined] => [
+        country.iso_3166_1,
+        country.release_dates
+          .filter(item => CINEMA_RELEASES.includes(item.type))
+          .map(item => item.release_date.slice(0, 10))
+          .sort()[0],
+      ]),
     ),
   ),
 )

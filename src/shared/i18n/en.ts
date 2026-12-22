@@ -59,10 +59,7 @@ export const en = {
     subscription: 'Subscription',
     free: 'Free',
     rentOrBuy: 'Rent or buy',
-    cinema: 'In cinemas',
-    home: 'At home',
-    since: (day: string) => `Since ${day}`,
-    from: (day: string) => `From ${day}`,
+    premiere: 'Cinema premiere here',
     nowhere:
       'No service in any country is known to have this film yet. It may be too new, or missing from the data.',
     elsewhere: (countries: string, more: number) =>

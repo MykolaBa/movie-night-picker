@@ -13,7 +13,7 @@ import {
   getMovie,
   getMovieVideos,
   getNextPage,
-  getReleaseDates,
+  getPremieres,
   getWatchOptions,
   getWatchRegions,
   searchMovies,
@@ -67,10 +67,10 @@ export const movieQueries = {
       queryFn: ({ signal }) => getWatchOptions(id, signal),
     }),
 
-  releaseDates: (id: number) =>
+  premieres: (id: number) =>
     queryOptions({
-      queryKey: ['release-dates', id],
-      queryFn: ({ signal }) => getReleaseDates(id, signal),
+      queryKey: ['premieres', id],
+      queryFn: ({ signal }) => getPremieres(id, signal),
     }),
 
   watchRegions: () =>

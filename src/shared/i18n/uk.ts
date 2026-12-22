@@ -66,10 +66,7 @@ export const uk: Dictionary = {
     subscription: 'За підпискою',
     free: 'Безкоштовно',
     rentOrBuy: 'Оренда чи купівля',
-    cinema: 'У кінотеатрах',
-    home: 'Удома',
-    since: day => `Іде з ${day}`,
-    from: day => `З ${day}`,
+    premiere: 'Кінопрем’єра в країні',
     nowhere:
       'Поки невідомо жодного сервісу з цим фільмом у жодній країні. Можливо, він надто новий або його немає в даних.',
     elsewhere: (countries, more) =>
