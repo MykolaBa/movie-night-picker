@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import type { CastMember, Movie, MovieDetails, Video } from './model'
+import type { CastMember, Movie, MovieDetails, Video, WatchOptions, WatchProvider } from './model'
 
 // TMDB responses as they arrive, checked and turned into the app's model in
 // one step. This is the only file that knows TMDB's field names. Fields
@@ -106,6 +106,53 @@ const castMember = v.pipe(
 )
 
 const crewMember = v.object({ id: v.number(), name: v.string(), job: text })
+
+const provider = v.pipe(
+  v.object({ provider_id: v.number(), provider_name: v.string(), logo_path: path }),
+  v.transform(
+    (raw): WatchProvider => ({
+      id: raw.provider_id,
+      name: raw.provider_name,
+      logoPath: raw.logo_path,
+    }),
+  ),
+)
+
+// A service that both rents and sells a film is one entry.
+function withoutRepeats(providers: WatchProvider[]) {
+  return [...new Map(providers.map(item => [item.id, item])).values()]
+}
+
+// By country code: { UA: {…}, US: {…} }.
+export const watchOptionsSchema = v.pipe(
+  v.object({
+    results: v.optional(
+      v.record(
+        v.string(),
+        v.pipe(
+          v.object({
+            link: text,
+            flatrate: list(provider),
+            free: list(provider),
+            ads: list(provider),
+            rent: list(provider),
+            buy: list(provider),
+          }),
+          v.transform(
+            (raw): WatchOptions => ({
+              url: raw.link,
+              subscription: raw.flatrate,
+              free: withoutRepeats([...raw.free, ...raw.ads]),
+              rentOrBuy: withoutRepeats([...raw.rent, ...raw.buy]),
+            }),
+          ),
+        ),
+      ),
+      {},
+    ),
+  }),
+  v.transform(raw => raw.results),
+)
 
 const translation = v.object({
   iso_639_1: text,

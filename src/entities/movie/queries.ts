@@ -13,6 +13,7 @@ import {
   getMovie,
   getMovieVideos,
   getNextPage,
+  getWatchOptions,
   searchMovies,
 } from './api'
 import type { DiscoverFilters, Movie, MovieDetails } from './model'
@@ -54,6 +55,14 @@ export const movieQueries = {
       queryFn: ({ signal }) => getMovieVideos(id, signal),
       // A film's trailers do not change during a visit.
       staleTime: Infinity,
+    }),
+
+  // Every country at once, so changing the country needs no request. Not in
+  // any language: names of services are the same everywhere.
+  watchOptions: (id: number) =>
+    queryOptions({
+      queryKey: ['watch-options', id],
+      queryFn: ({ signal }) => getWatchOptions(id, signal),
     }),
 
   genres: () =>

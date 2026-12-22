@@ -36,9 +36,9 @@ export const en = {
     storyEyebrow: 'Reel 01 — Synopsis',
     story: 'The story',
     noOverview: 'No overview available.',
-    castEyebrow: 'Reel 02 — Cast',
+    castEyebrow: 'Reel 03 — Cast',
     cast: 'In front of the camera',
-    trailerEyebrow: 'Reel 03 — Trailer',
+    trailerEyebrow: 'Reel 04 — Trailer',
     trailer: 'Now playing',
     watchOnYouTube: 'Watch on YouTube',
     credits: {
@@ -51,6 +51,18 @@ export const en = {
     },
     notFound: 'Movie not found',
     notFoundText: 'It may have been removed, or the link is wrong.',
+  },
+  watch: {
+    eyebrow: 'Reel 02 — Screenings',
+    title: 'Where to watch',
+    country: 'Country',
+    subscription: 'Subscription',
+    free: 'Free',
+    rentOrBuy: 'Rent or buy',
+    none: 'No service in this country is known to have this film. It may be too new, or missing from the data.',
+    search: 'Search on',
+    via: 'Services open through a page on TMDB, which links straight to the film.',
+    source: 'Data by',
   },
   watchlist: {
     title: 'Watchlist',
@@ -96,6 +108,7 @@ export const en = {
       top_rated: 'Top rated',
       newest: 'Newest',
     },
+    found: (count: number) => (count === 1 ? '1 film shown' : `${count} films shown`),
     empty: 'No movies found. Try a different title or fewer filters.',
   },
   errors: {

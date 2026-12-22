@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
-import { movieDetailsSchema, moviesPageSchema } from './dto'
+import { movieDetailsSchema, moviesPageSchema, watchOptionsSchema } from './dto'
 
 describe('moviesPageSchema', () => {
   it('turns a TMDB page into the app model', () => {
@@ -132,5 +132,22 @@ describe('films without a translation', () => {
     })
 
     expect(movie).toMatchObject({ title: 'Kung Fu Hustle', overview: 'A gang…', tagline: '' })
+  })
+})
+
+describe('watchOptionsSchema', () => {
+  it('groups services by how they are paid for, each named once', () => {
+    const apple = { provider_id: 2, provider_name: 'Apple TV Store', logo_path: '/a.png' }
+    const plex = { provider_id: 538, provider_name: 'Plex' }
+    const options = v.parse(watchOptionsSchema, {
+      results: { UA: { link: 'https://tmdb/603', rent: [apple], buy: [apple], ads: [plex], free: [plex] } },
+    })
+
+    expect(options.UA).toEqual({
+      url: 'https://tmdb/603',
+      subscription: [],
+      free: [{ id: 538, name: 'Plex', logoPath: null }],
+      rentOrBuy: [{ id: 2, name: 'Apple TV Store', logoPath: '/a.png' }],
+    })
   })
 })

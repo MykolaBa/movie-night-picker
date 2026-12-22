@@ -55,6 +55,22 @@ export interface Video {
   official: boolean
 }
 
+export interface WatchProvider {
+  id: number
+  name: string
+  logoPath: string | null
+}
+
+// Where a film can be watched in one country.
+export interface WatchOptions {
+  // TMDB's page with a direct link to the film in each service.
+  url: string
+  subscription: WatchProvider[]
+  // Free, with or without ads.
+  free: WatchProvider[]
+  rentOrBuy: WatchProvider[]
+}
+
 export interface MovieDetails extends MovieSummary {
   tagline: string
   runtime: number | null

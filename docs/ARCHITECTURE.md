@@ -45,6 +45,7 @@ src/
 │  │                         PickerReel, sortWatchlist
 │  ├─ video/                 youtube, YouTubePlayer, TrailerPlayer, MovieCardVideo,
 │  │                         useMovieVideo, pickVideoKeys
+│  ├─ where-to-watch/        WhereToWatch, region (країна), searchLinks
 │  └─ theme/                 store
 │
 ├─ entities/movie/           усе про фільм

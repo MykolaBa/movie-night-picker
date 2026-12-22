@@ -43,9 +43,9 @@ export const uk: Dictionary = {
     storyEyebrow: 'Частина 01 — Сюжет',
     story: 'Про що фільм',
     noOverview: 'Опису поки немає.',
-    castEyebrow: 'Частина 02 — Актори',
+    castEyebrow: 'Частина 03 — Актори',
     cast: 'Перед камерою',
-    trailerEyebrow: 'Частина 03 — Трейлер',
+    trailerEyebrow: 'Частина 04 — Трейлер',
     trailer: 'Зараз на екрані',
     watchOnYouTube: 'Дивитися на YouTube',
     credits: {
@@ -58,6 +58,18 @@ export const uk: Dictionary = {
     },
     notFound: 'Фільм не знайдено',
     notFoundText: 'Можливо, його видалили або в посиланні помилка.',
+  },
+  watch: {
+    eyebrow: 'Частина 02 — Сеанси',
+    title: 'Де подивитися',
+    country: 'Країна',
+    subscription: 'За підпискою',
+    free: 'Безкоштовно',
+    rentOrBuy: 'Оренда чи купівля',
+    none: 'Невідомо, чи є цей фільм у сервісах цієї країни. Можливо, він ще надто новий або його немає в даних.',
+    search: 'Пошукати на',
+    via: 'Сервіси відкриваються через сторінку TMDB, а з неї — одразу фільм.',
+    source: 'Дані:',
   },
   watchlist: {
     title: 'Мій список',
@@ -102,6 +114,7 @@ export const uk: Dictionary = {
       top_rated: 'За рейтингом',
       newest: 'Спершу нові',
     },
+    found: count => `Показано ${count} ${plural(count, 'фільм', 'фільми', 'фільмів')}`,
     empty: 'Нічого не знайдено. Спробуй іншу назву або менше фільтрів.',
   },
   errors: {

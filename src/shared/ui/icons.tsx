@@ -135,6 +135,15 @@ export function ArrowRightIcon(props: IconProps) {
   )
 }
 
+// Opens in another site.
+export function ExternalIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7 17 17 7M8 7h9v9" />
+    </Icon>
+  )
+}
+
 export function PlayIcon(props: IconProps) {
   return (
     <Icon fill="currentColor" stroke="none" {...props}>

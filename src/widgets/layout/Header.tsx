@@ -15,6 +15,7 @@ import {
 } from '@/shared/ui/icons'
 import { Logo } from '@/shared/ui/Logo'
 import { pad } from '@/shared/lib/format'
+import { getScrollBehavior } from '@/shared/lib/scrollBehavior'
 import { setLanguage, useLanguage, useText } from '@/shared/i18n'
 
 const BRAND = 'type-brand min-w-0 truncate text-xl/[1.2] sm:text-[1.75rem]/[1.2]'
@@ -82,7 +83,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             title && (
               <button
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => window.scrollTo({ top: 0, behavior: getScrollBehavior() })}
                 title={text.nav.toTop}
                 className={`${BRAND} cursor-pointer text-left`}
               >
@@ -98,7 +99,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
                 // the top instead, as most sites do.
                 if (isHome) {
                   event.preventDefault()
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                  window.scrollTo({ top: 0, behavior: getScrollBehavior() })
                 }
               }}
             >

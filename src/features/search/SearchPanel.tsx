@@ -159,8 +159,15 @@ export function SearchPanel({ onClose }: Props) {
         <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto p-3">
           {feed.isPending && <ResultsSkeleton />}
 
+          {/* Tells screen readers the list has changed as they typed. */}
+          <p role="status" className="sr-only">
+            {!feed.isPending && !feed.isPlaceholderData && movies.length > 0
+              ? text.search.found(movies.length)
+              : ''}
+          </p>
+
           {!feed.isPending && !feed.error && movies.length === 0 && (
-            <p className="px-4 py-12 text-center text-muted">
+            <p role="status" className="px-4 py-12 text-center text-muted">
               {text.search.empty}
             </p>
           )}

@@ -3,6 +3,7 @@ import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
 import { FavoriteButton } from '@/features/watchlist/FavoriteButton'
 import { IMAGE_URL } from '@/shared/api/tmdb'
 import { formatRuntime, formatYear } from '@/shared/lib/format'
+import { getScrollBehavior } from '@/shared/lib/scrollBehavior'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { PlayIcon } from '@/shared/ui/icons'
 import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
@@ -74,7 +75,7 @@ export function MovieHero({ movie, trailerId }: Props) {
                 event.preventDefault()
                 document
                   .getElementById(trailerId)
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  ?.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' })
               }}
               className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
             >

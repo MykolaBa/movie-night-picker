@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { movieQueries } from '@/entities/movie/queries'
 import { TrailerPlayer } from '@/features/video/TrailerPlayer'
 import { pickVideoKeys } from '@/features/video/pickVideoKeys'
+import { WhereToWatch } from '@/features/where-to-watch/WhereToWatch'
 import { NotFoundError } from '@/shared/api/tmdb'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { formatDate, formatRating, formatRuntime } from '@/shared/lib/format'
@@ -105,6 +106,8 @@ export function MoviePage() {
             ]}
           />
         </section>
+
+        <WhereToWatch movieId={movie.id} title={movie.title} />
 
         {cast.length > 0 && (
           <section>

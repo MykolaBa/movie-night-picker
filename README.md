@@ -21,6 +21,8 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
   popularity, rating or release date. Filters live in the URL, so the browser's
   Back button returns to the same results and a link can be shared.
 - **Film pages** with tagline, synopsis, credits, cast and an embedded trailer.
+- **Where to watch.** Legal services that have the film in the visitor's
+  country, by subscription, free, or to rent and buy.
 - **Watchlist** sorted by order added, rating, length or release date, with
   total running time.
 - **"Pick for me".** A reel spins through the watchlist and stops on tonight's
@@ -99,7 +101,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **33 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **34 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.
@@ -154,4 +156,4 @@ direct links such as `/movie/603` open the app.
 
 Film data and images from [TMDB](https://www.themoviedb.org/). This product uses
 the TMDB API but is not endorsed or certified by TMDB. Trailers are played from
-YouTube.
+YouTube. Data on where to watch comes from [JustWatch](https://www.justwatch.com).

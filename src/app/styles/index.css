@@ -53,8 +53,9 @@
   --line: #d9d2c2;
   --ink: #17151f;
   --muted: #5f5b6b;
-  --accent: #b45309;
-  --accent-hover: #923f06;
+  /* 4.5:1 and more on --bg and on --raised (a highlighted row). */
+  --accent: #a34a07;
+  --accent-hover: #853a04;
   --on-accent: #ffffff;
   --danger: #b91c1c;
 }
