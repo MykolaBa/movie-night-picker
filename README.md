@@ -10,7 +10,7 @@ Built with React 19 and TypeScript on the free [TMDB](https://www.themoviedb.org
 API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 2.39:1 frames, timecode-style metadata and "reel" numbering.
 
-![Home page: a trailer plays in a letterboxed hero](docs/screenshots/home.jpg)
+![Home page: a popular film in a letterboxed hero](docs/screenshots/home.jpg)
 
 ## Features
 
@@ -37,16 +37,23 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Dark and light themes**, picked from the system setting and remembered.
 - **Works on phones** from 375 px wide.
 
-| Film page | Search |
+| Pick by mood and time | Film page |
 | --- | --- |
-| ![Film page with poster, credits and trailer button](docs/screenshots/movie.jpg) | ![Search panel with filters and results](docs/screenshots/search.jpg) |
+| ![Two questions under the suggested film](docs/screenshots/pick.jpg) | ![Film page with poster and trailer button](docs/screenshots/movie.jpg) |
+| **Where to watch** | **Search** |
+| ![Services that have the film, by country](docs/screenshots/watch.jpg) | ![Search panel with filters and results](docs/screenshots/search.jpg) |
 | **Watchlist** | **Pick for me** |
 | ![Watchlist with running order and total time](docs/screenshots/watchlist.jpg) | ![The reel has picked a film](docs/screenshots/picker.jpg) |
 | **Popular films** | **Light theme** |
-| ![Grid of film cards](docs/screenshots/grid.jpg) | ![Film page in the light theme](docs/screenshots/movie-light.jpg) |
+| ![Mood picker and grid of film cards](docs/screenshots/grid.jpg) | ![Film page in the light theme](docs/screenshots/movie-light.jpg) |
+
+The same film page in Ukrainian:
+
+![Film page in Ukrainian](docs/screenshots/ukrainian.jpg)
 
 <p align="center">
   <img src="docs/screenshots/mobile.jpg" alt="Home page on a phone" width="300">
+  <img src="docs/screenshots/mobile-pick.jpg" alt="Picking by mood on a phone" width="300">
 </p>
 
 ## Tech stack
