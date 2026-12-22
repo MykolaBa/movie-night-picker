@@ -59,7 +59,10 @@ export const en = {
     subscription: 'Subscription',
     free: 'Free',
     rentOrBuy: 'Rent or buy',
-    none: 'No service in this country is known to have this film. It may be too new, or missing from the data.',
+    nowhere:
+      'No service in any country is known to have this film yet. It may be too new, or missing from the data.',
+    elsewhere: (countries: string, more: number) =>
+      `No service in this country is known to have this film. It is available in: ${countries}${more ? ` and ${more} more` : ''}.`,
     search: 'Search on',
     via: 'Services open through a page on TMDB, which links straight to the film.',
     source: 'Data by',

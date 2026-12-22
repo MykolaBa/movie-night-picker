@@ -11,6 +11,9 @@ import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { HOME_REGION, setRegion, useRegion } from './region'
 import { getSearchLinks } from './searchLinks'
 
+// How many other countries to name when this one does not have the film.
+const NAMED_COUNTRIES = 5
+
 interface Props {
   movieId: number
   title: string
@@ -27,12 +30,18 @@ export function WhereToWatch({ movieId, title }: Props) {
     movieQueries.watchOptions(movieId),
   )
 
+  const { data: allRegions = [] } = useQuery(movieQueries.watchRegions())
+
   const names = new Intl.DisplayNames([LOCALES[language]], { type: 'region' })
-  // Countries that have the film, and always the visitor's own: without it
-  // there would be no way back after looking at another one.
-  const regions = [...new Set([HOME_REGION, region, ...Object.keys(data ?? {})])]
-    .map(code => ({ value: code, label: names.of(code) ?? code }))
-    .sort((a, b) => a.label.localeCompare(b.label, LOCALES[language]))
+  const byName = (codes: string[]) =>
+    codes
+      .map(code => ({ value: code, label: names.of(code) ?? code }))
+      .sort((a, b) => a.label.localeCompare(b.label, LOCALES[language]))
+
+  // Every country, for every film: a menu that listed only those with the film
+  // would change as people choose from it. (The first two are there in case
+  // the list has not loaded.)
+  const regions = byName([...new Set([HOME_REGION, region, ...allRegions])])
 
   const options = data?.[region]
   const groups = options
@@ -42,6 +51,7 @@ export function WhereToWatch({ movieId, title }: Props) {
         { label: text.watch.rentOrBuy, providers: options.rentOrBuy },
       ].filter(group => group.providers.length > 0)
     : []
+  const elsewhere = byName(Object.keys(data ?? {})).map(item => item.label)
   const searchLinks = getSearchLinks(region, title)
 
   return (
@@ -80,7 +90,14 @@ export function WhereToWatch({ movieId, title }: Props) {
         )}
 
         {data && groups.length === 0 && (
-          <p className="text-muted text-pretty">{text.watch.none}</p>
+          <p className="max-w-[60ch] text-muted text-pretty">
+            {elsewhere.length > 0
+              ? text.watch.elsewhere(
+                  elsewhere.slice(0, NAMED_COUNTRIES).join(', '),
+                  Math.max(0, elsewhere.length - NAMED_COUNTRIES),
+                )
+              : text.watch.nowhere}
+          </p>
         )}
 
         {data && searchLinks.length > 0 && (

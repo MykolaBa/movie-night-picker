@@ -14,6 +14,7 @@ import {
   getMovieVideos,
   getNextPage,
   getWatchOptions,
+  getWatchRegions,
   searchMovies,
 } from './api'
 import type { DiscoverFilters, Movie, MovieDetails } from './model'
@@ -63,6 +64,13 @@ export const movieQueries = {
     queryOptions({
       queryKey: ['watch-options', id],
       queryFn: ({ signal }) => getWatchOptions(id, signal),
+    }),
+
+  watchRegions: () =>
+    queryOptions({
+      queryKey: ['watch-regions'],
+      queryFn: ({ signal }) => getWatchRegions(signal),
+      staleTime: Infinity,
     }),
 
   genres: () =>

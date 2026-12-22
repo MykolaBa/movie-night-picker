@@ -154,6 +154,12 @@ export const watchOptionsSchema = v.pipe(
   v.transform(raw => raw.results),
 )
 
+// Codes of the countries TMDB has services for.
+export const watchRegionsSchema = v.pipe(
+  v.object({ results: list(v.object({ iso_3166_1: v.string() })) }),
+  v.transform(raw => raw.results.map(item => item.iso_3166_1)),
+)
+
 const translation = v.object({
   iso_639_1: text,
   data: v.optional(v.object({ title: text, overview: text, tagline: text }), {}),
