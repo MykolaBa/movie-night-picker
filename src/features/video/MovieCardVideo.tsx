@@ -31,10 +31,14 @@ export function MovieCardVideo({ movieId }: Props) {
       >
         {/*
           YouTube draws its title and logo at a fixed pixel size near the
-          edges of the player. So the player is rendered 2.5× larger than the
-          card and scaled back down: those labels become a thin band at the
-          very edge, and the remaining 1.35× zoom (2.5 × 0.54) crops it off
-          together with the black bars many trailers carry.
+          edges of the player. So the player is given 2.5× the card's width to
+          lay itself out in and is shown at 0.54 of that: those labels become a
+          thin band at the very edge, and the remaining 1.35× (2.5 × 0.54)
+          crops it off together with the black bars many trailers carry.
+
+          Shrunk with zoom, not scale: scale shrinks finished layers on the
+          graphics card, and while YouTube's controls were up it left a dark
+          line across the middle where two of them met.
         */}
         <YouTubePlayer
           key={videoKey}
@@ -45,7 +49,7 @@ export function MovieCardVideo({ movieId }: Props) {
           onPlaying={() => setPlayback({ key: videoKey, clean: true })}
           onPaused={() => setPlayback(undefined)}
           onError={skipVideo}
-          className="absolute left-1/2 top-1/2 aspect-video w-[250%] -translate-x-1/2 -translate-y-1/2 scale-[0.54]"
+          className="absolute left-1/2 top-1/2 aspect-video w-[135%] -translate-x-1/2 -translate-y-1/2 [zoom:0.54]"
         />
       </div>
 
