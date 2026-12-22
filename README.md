@@ -26,6 +26,9 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **"Pick for me".** A reel spins through the watchlist and stops on tonight's
   film.
 - **Trailer previews.** Resting the mouse on a card plays a short clip.
+- **English and Ukrainian**, picked from the browser's language, with a switch in
+  the header. Film data, dates and plurals follow the language too, and films
+  without a Ukrainian translation fall back to English.
 - **Dark and light themes**, picked from the system setting and remembered.
 - **Works on phones** from 375 px wide.
 
@@ -96,7 +99,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **28 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **33 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.

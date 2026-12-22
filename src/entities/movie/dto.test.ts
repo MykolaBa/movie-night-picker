@@ -36,6 +36,7 @@ describe('moviesPageSchema', () => {
           releaseDate: '1999-03-30',
           rating: 8.2,
           genreIds: [28, 878],
+          isUntranslated: false,
         },
       ],
     })
@@ -57,6 +58,7 @@ describe('moviesPageSchema', () => {
       releaseDate: '',
       rating: 0,
       genreIds: [],
+      isUntranslated: false,
     })
   })
 
@@ -97,5 +99,38 @@ describe('movieDetailsSchema', () => {
     const movie = v.parse(movieDetailsSchema, { id: 1, title: 'Short' })
 
     expect(movie).toMatchObject({ cast: [], crew: [], videos: [], genres: [], runtime: null })
+  })
+})
+
+describe('films without a translation', () => {
+  it('marks a title left in the original language, but not an English one', () => {
+    const page = v.parse(moviesPageSchema, {
+      page: 1,
+      total_pages: 1,
+      results: [
+        { id: 1, title: '功夫', original_title: '功夫', original_language: 'zh' },
+        { id: 2, title: 'Матриця', original_title: 'The Matrix', original_language: 'en' },
+        { id: 3, title: 'Heat', original_title: 'Heat', original_language: 'en' },
+      ],
+    })
+
+    expect(page.results.map(movie => movie.isUntranslated)).toEqual([true, false, false])
+  })
+
+  it('fills the gaps of a film page from English', () => {
+    const movie = v.parse(movieDetailsSchema, {
+      id: 1,
+      title: '功夫',
+      original_title: '功夫',
+      original_language: 'zh',
+      overview: '',
+      translations: {
+        translations: [
+          { iso_639_1: 'en', data: { title: 'Kung Fu Hustle', overview: 'A gang…', tagline: '' } },
+        ],
+      },
+    })
+
+    expect(movie).toMatchObject({ title: 'Kung Fu Hustle', overview: 'A gang…', tagline: '' })
   })
 })

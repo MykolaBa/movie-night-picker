@@ -46,6 +46,8 @@ export interface CrewMember {
 }
 
 export interface Video {
+  // Two-letter code of the language it is in, such as "uk".
+  language: string
   key: string
   name: string
   site: string
@@ -62,13 +64,10 @@ export interface MovieDetails extends MovieSummary {
   videos: Video[]
 }
 
-export const SORT_OPTIONS = {
-  popular: 'Most popular',
-  top_rated: 'Top rated',
-  newest: 'Newest',
-} as const
+// Their names are in the dictionaries (search.sort).
+export const SORT_KEYS = ['popular', 'top_rated', 'newest'] as const
 
-export type SortKey = keyof typeof SORT_OPTIONS
+export type SortKey = (typeof SORT_KEYS)[number]
 
 export interface DiscoverFilters {
   genre: string

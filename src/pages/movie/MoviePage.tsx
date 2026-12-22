@@ -16,18 +16,23 @@ import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { setHeaderTitle } from '@/widgets/layout/headerTitle'
 import { CastStrip } from './CastStrip'
 import { MOVIE_HERO_HEIGHT, MovieHero } from './MovieHero'
+import { getLanguage, useText } from '@/shared/i18n'
 
 const CAST_LIMIT = 12
 const TRAILER_ID = 'trailer'
 
 export function MoviePage() {
+  const text = useText()
   const { movieId = '' } = useParams()
-  const { data: movie, error, isPending, refetch } = useQuery(
-    movieQueries.detail(movieId),
-  )
+  const { data: movie, error, isPending, refetch } = useQuery({
+    ...movieQueries.detail(movieId),
+    // The same film stays on screen while it loads in another language.
+    placeholderData: previous =>
+      previous?.id === Number(movieId) ? previous : undefined,
+  })
   const title = movie?.title ?? null
 
-  usePageTitle(error instanceof NotFoundError ? 'Movie not found' : title)
+  usePageTitle(error instanceof NotFoundError ? text.movie.notFound : title)
 
   // On this page the header shows the film's name instead of the site's.
   useEffect(() => {
@@ -49,11 +54,11 @@ export function MoviePage() {
   if (error instanceof NotFoundError) {
     return (
       <EmptyState
-        title="Movie not found"
-        text="It may have been removed, or the link is wrong."
+        title={text.movie.notFound}
+        text={text.movie.notFoundText}
       >
         <Link to="/" className={buttonStyles()}>
-          Browse movies
+          {text.errors.browse}
         </Link>
       </EmptyState>
     )
@@ -71,7 +76,7 @@ export function MoviePage() {
   const directors = movie.crew
     .filter(person => person.job === 'Director')
     .map(person => person.name)
-  const trailerKey = pickVideoKeys(movie.videos, 'trailer')[0]
+  const trailerKey = pickVideoKeys(movie.videos, 'trailer', getLanguage())[0]
   const trailer = movie.videos.find(video => video.key === trailerKey)
   const rating = formatRating(movie.rating)
 
@@ -82,28 +87,28 @@ export function MoviePage() {
       <Container className="space-y-20 py-16">
         <section className="grid gap-12 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div>
-            <SectionHeading eyebrow="Reel 01 — Synopsis" title="The story" />
+            <SectionHeading eyebrow={text.movie.storyEyebrow} title={text.movie.story} />
             <p className="type-prose text-ink/85">
-              {movie.overview || 'No overview available.'}
+              {movie.overview || text.movie.noOverview}
             </p>
           </div>
 
           <CreditsList
             className="h-fit border-t border-line pt-6 md:mt-[4.75rem]"
             items={[
-              ['Directed by', directors.join(', ')],
-              ['Starring', cast.slice(0, 3).map(person => person.name).join(', ')],
-              ['Released', formatDate(movie.releaseDate)],
-              ['Running time', formatRuntime(movie.runtime)],
-              ['Genres', movie.genres.map(genre => genre.name).join(', ')],
-              ['Rating', rating && `${rating} / 10`],
+              [text.movie.credits.director, directors.join(', ')],
+              [text.movie.credits.starring, cast.slice(0, 3).map(person => person.name).join(', ')],
+              [text.movie.credits.released, formatDate(movie.releaseDate)],
+              [text.movie.credits.runtime, formatRuntime(movie.runtime)],
+              [text.movie.credits.genres, movie.genres.map(genre => genre.name).join(', ')],
+              [text.movie.credits.rating, rating && `${rating} / 10`],
             ]}
           />
         </section>
 
         {cast.length > 0 && (
           <section>
-            <SectionHeading eyebrow="Reel 02 — Cast" title="In front of the camera" />
+            <SectionHeading eyebrow={text.movie.castEyebrow} title={text.movie.cast} />
             <CastStrip cast={cast} />
           </section>
         )}
@@ -112,7 +117,7 @@ export function MoviePage() {
           // scroll-mt keeps the heading clear of the header when the
           // "Watch trailer" button scrolls here.
           <section id={TRAILER_ID} className="scroll-mt-24">
-            <SectionHeading eyebrow="Reel 03 — Trailer" title="Now playing" />
+            <SectionHeading eyebrow={text.movie.trailerEyebrow} title={text.movie.trailer} />
             <div className="max-w-5xl">
               <TrailerPlayer videoKey={trailer.key} name={trailer.name} />
             </div>

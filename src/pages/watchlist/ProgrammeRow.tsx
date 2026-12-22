@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn'
 import { formatRuntime, formatYear, pad } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { BookmarkIcon } from '@/shared/ui/icons'
+import { useText } from '@/shared/i18n'
 
 interface Props {
   movie: MovieSummary
@@ -29,6 +30,7 @@ export function ProgrammeRow({
   onRemove,
   onFocus,
 }: Props) {
+  const text = useText()
   const preview = useHoverIntent()
   const image = getMovieImage(movie)
   const genres = details?.genres
@@ -50,7 +52,7 @@ export function ProgrammeRow({
           className="flex items-center gap-4 border-b border-line p-3 sm:gap-6"
           {...preview.handlers}
         >
-          <span className="w-6 shrink-0 font-mono text-sm text-accent">
+          <span className="w-6 shrink-0 font-mono text-sm text-accent max-sm:hidden">
             {pad(number)}
           </span>
 
@@ -68,7 +70,7 @@ export function ProgrammeRow({
 
             <div className="min-w-0">
               {/* Two lines on phones, where one would cut most names short. */}
-              <p className="type-film line-clamp-2 transition-colors sm:line-clamp-1 group-hover/row:text-accent sm:text-4xl/[1.2]">
+              <p className="type-film line-clamp-2 wrap-break-word transition-colors sm:line-clamp-1 group-hover/row:text-accent sm:text-4xl/[1.2]">
                 {movie.title}
               </p>
               <MovieMeta
@@ -89,8 +91,8 @@ export function ProgrammeRow({
             data-remove
             onClick={onRemove}
             onFocus={onFocus}
-            aria-label={`Remove ${movie.title} from watchlist`}
-            title="Remove from watchlist"
+            aria-label={text.watchlist.removeFilm(movie.title)}
+            title={text.watchlist.remove}
             className={buttonStyles({ variant: 'frosted', size: 'icon' })}
           >
             <BookmarkIcon filled />

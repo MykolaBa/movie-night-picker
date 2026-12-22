@@ -1,5 +1,9 @@
-// Display formatting shared by every page. Each returns null when there is
-// nothing to show, so callers can simply leave the value out.
+import { getLanguage, getText, LOCALES } from '@/shared/i18n'
+import type { Language } from '@/shared/i18n'
+
+// Display formatting shared by every page, in the site's language unless told
+// otherwise. Each returns null when there is nothing to show, so callers can
+// simply leave the value out.
 
 // 7 → "07": counters and reel numbers.
 export function pad(value: number) {
@@ -11,30 +15,41 @@ export function formatYear(date: string | null | undefined) {
   return date ? date.slice(0, 4) : null
 }
 
-// 148 → "2h 28m".
-export function formatRuntime(minutes: number | null | undefined) {
+// 148 → "2h 28m", «2 год 28 хв».
+export function formatRuntime(
+  minutes: number | null | undefined,
+  language: Language = getLanguage(),
+) {
   if (!minutes) {
     return null
   }
 
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-
-  return hours ? `${hours}h ${rest}m` : `${rest}m`
+  return getText(language).units.runtime(Math.floor(minutes / 60), minutes % 60)
 }
 
-// 8.367 → "8.4"; 0 means "not rated yet".
-export function formatRating(vote: number | null | undefined) {
-  return vote ? vote.toFixed(1) : null
+// 8.367 → "8.4", «8,4»; 0 means "not rated yet".
+export function formatRating(
+  vote: number | null | undefined,
+  language: Language = getLanguage(),
+) {
+  return vote
+    ? vote.toLocaleString(LOCALES[language], {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      })
+    : null
 }
 
-// "2010-07-15" → "15 July 2010".
-export function formatDate(date: string | null | undefined) {
+// "2010-07-15" → "15 July 2010", «15 липня 2010 р.».
+export function formatDate(
+  date: string | null | undefined,
+  language: Language = getLanguage(),
+) {
   if (!date) {
     return null
   }
 
-  return new Date(date).toLocaleDateString('en-GB', {
+  return new Date(date).toLocaleDateString(LOCALES[language], {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

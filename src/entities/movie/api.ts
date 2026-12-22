@@ -1,4 +1,5 @@
 import { request } from '@/shared/api/tmdb'
+import { getLanguage } from '@/shared/i18n'
 import { genresSchema, movieDetailsSchema, moviesPageSchema, videosSchema } from './dto'
 import type { DiscoverFilters, MoviesPage } from './model'
 
@@ -9,6 +10,48 @@ export function getNextPage(lastPage: MoviesPage) {
   const lastAvailable = Math.min(lastPage.totalPages, MAX_PAGE)
 
   return lastPage.page < lastAvailable ? lastPage.page + 1 : undefined
+}
+
+// A page of films. Those TMDB has no translation for get their English title
+// from a second request, made only when the page has any.
+async function getMoviesPage(
+  path: string,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+): Promise<MoviesPage> {
+  const page = await request(path, moviesPageSchema, params, signal)
+
+  if (getLanguage() === 'en' || !page.results.some(movie => movie.isUntranslated)) {
+    return page
+  }
+
+  try {
+    const english = await request(
+      path,
+      moviesPageSchema,
+      { ...params, language: 'en-US' },
+      signal,
+    )
+    const titles = new Map(english.results.map(movie => [movie.id, movie.title]))
+
+    return {
+      ...page,
+      results: page.results.map(movie =>
+        movie.isUntranslated
+          ? { ...movie, title: titles.get(movie.id) ?? movie.title }
+          : movie,
+      ),
+    }
+  } catch {
+    // Original titles are better than no films.
+    return page
+  }
+}
+
+// Trailers in the site's language, with English ones as well: few films have
+// a Ukrainian trailer.
+function getVideoLanguages() {
+  return [...new Set([getLanguage(), 'en'])].join()
 }
 
 export function discoverMovies(
@@ -42,7 +85,7 @@ export function discoverMovies(
     params.primary_release_year = year
   }
 
-  return request('/discover/movie', moviesPageSchema, params, signal)
+  return getMoviesPage('/discover/movie', params, signal)
 }
 
 export function searchMovies(
@@ -61,20 +104,29 @@ export function searchMovies(
     params.primary_release_year = year
   }
 
-  return request('/search/movie', moviesPageSchema, params, signal)
+  return getMoviesPage('/search/movie', params, signal)
 }
 
 export function getMovie(id: string, signal?: AbortSignal) {
   return request(
     `/movie/${encodeURIComponent(id)}`,
     movieDetailsSchema,
-    { append_to_response: 'credits,videos' },
+    {
+      append_to_response:
+        getLanguage() === 'en' ? 'credits,videos' : 'credits,videos,translations',
+      include_video_language: getVideoLanguages(),
+    },
     signal,
   )
 }
 
 export function getMovieVideos(id: number, signal?: AbortSignal) {
-  return request(`/movie/${id}/videos`, videosSchema, {}, signal)
+  return request(
+    `/movie/${id}/videos`,
+    videosSchema,
+    { include_video_language: getVideoLanguages() },
+    signal,
+  )
 }
 
 export function getGenres(signal?: AbortSignal) {

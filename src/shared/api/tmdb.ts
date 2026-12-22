@@ -1,12 +1,13 @@
 import * as v from 'valibot'
+import { getLanguage } from '@/shared/i18n'
 
 // The TMDB HTTP client: one request() for every endpoint, the errors it can
 // raise, and the image CDN. Each caller passes the schema of what it expects
 // back, so nothing unchecked leaves this file.
 
 const API_URL = 'https://api.themoviedb.org/3'
+const TMDB_LANGUAGES = { en: 'en-US', uk: 'uk-UA' }
 const API_KEY: string | undefined = import.meta.env.VITE_TMDB_API_KEY
-const LANGUAGE = 'en-US'
 
 // Image sizes served by TMDB's CDN, by where they are shown.
 export const IMAGE_URL = {
@@ -67,7 +68,8 @@ export async function request<TSchema extends v.GenericSchema>(
   const url = new URL(API_URL + path)
   const headers: Record<string, string> = { accept: 'application/json' }
 
-  url.searchParams.set('language', LANGUAGE)
+  // A `language` among the params wins over the one chosen on the site.
+  url.searchParams.set('language', TMDB_LANGUAGES[getLanguage()])
 
   Object.entries(params).forEach(([key, value]) => {
     url.searchParams.set(key, value)

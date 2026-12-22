@@ -1,5 +1,6 @@
 import type { CastMember } from '@/entities/movie/model'
 import { IMAGE_URL } from '@/shared/api/tmdb'
+import { useText } from '@/shared/i18n'
 
 interface Props {
   cast: CastMember[]
@@ -7,6 +8,7 @@ interface Props {
 
 // A sideways-scrolling strip of portraits.
 export function CastStrip({ cast }: Props) {
+  const text = useText()
   return (
     <ul className="scrollbar-none -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
       {cast.map(person => (
@@ -21,7 +23,7 @@ export function CastStrip({ cast }: Props) {
               />
             ) : (
               <div className="flex h-full items-center justify-center font-mono text-xs text-muted">
-                No photo
+                {text.movie.noPhoto}
               </div>
             )}
           </div>

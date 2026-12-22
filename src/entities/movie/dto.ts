@@ -16,6 +16,8 @@ const genre = v.object({ id: v.number(), name: v.string() })
 const movieFields = {
   id: v.number(),
   title: v.string(),
+  original_title: text,
+  original_language: text,
   overview: text,
   poster_path: path,
   backdrop_path: path,
@@ -37,9 +39,22 @@ function toSummaryFields(raw: RawSummary) {
   }
 }
 
+// Without a translation TMDB gives the title in the film's own language,
+// which may be Thai or Japanese. English titles are left as they are.
+function isUntranslated(raw: RawSummary) {
+  return (
+    raw.title === raw.original_title &&
+    !['', 'en', 'uk'].includes(raw.original_language)
+  )
+}
+
 const movie = v.pipe(
   v.object({ ...movieFields, genre_ids: list(v.number()) }),
-  v.transform((raw): Movie => ({ ...toSummaryFields(raw), genreIds: raw.genre_ids })),
+  v.transform((raw): Movie & { isUntranslated: boolean } => ({
+    ...toSummaryFields(raw),
+    genreIds: raw.genre_ids,
+    isUntranslated: isUntranslated(raw),
+  })),
 )
 
 export const moviesPageSchema = v.pipe(
@@ -53,13 +68,14 @@ export const moviesPageSchema = v.pipe(
 
 const video = v.pipe(
   v.object({
+    iso_639_1: text,
     key: v.string(),
     name: text,
     site: v.string(),
     type: v.string(),
     official: v.optional(v.boolean(), false),
   }),
-  v.transform((raw): Video => raw),
+  v.transform(({ iso_639_1, ...raw }): Video => ({ ...raw, language: iso_639_1 })),
 )
 
 export const videosSchema = v.pipe(
@@ -91,6 +107,11 @@ const castMember = v.pipe(
 
 const crewMember = v.object({ id: v.number(), name: v.string(), job: text })
 
+const translation = v.object({
+  iso_639_1: text,
+  data: v.optional(v.object({ title: text, overview: text, tagline: text }), {}),
+})
+
 export const movieDetailsSchema = v.pipe(
   v.object({
     ...movieFields,
@@ -99,16 +120,27 @@ export const movieDetailsSchema = v.pipe(
     genres: list(genre),
     credits: v.optional(v.object({ cast: list(castMember), crew: list(crewMember) }), {}),
     videos: v.optional(v.object({ results: list(video) }), {}),
+    // Asked for only when the page is not in English.
+    translations: v.optional(v.object({ translations: list(translation) }), {}),
   }),
   v.transform(
-    (raw): MovieDetails => ({
-      ...toSummaryFields(raw),
-      tagline: raw.tagline,
-      runtime: raw.runtime,
-      genres: raw.genres,
-      cast: raw.credits.cast,
-      crew: raw.credits.crew,
-      videos: raw.videos.results,
-    }),
+    (raw): MovieDetails => {
+      // English stands in for whatever has not been translated.
+      const english = raw.translations.translations.find(
+        item => item.iso_639_1 === 'en',
+      )?.data
+
+      return {
+        ...toSummaryFields(raw),
+        title: (isUntranslated(raw) && english?.title) || raw.title,
+        overview: raw.overview || english?.overview || '',
+        tagline: raw.tagline || english?.tagline || '',
+        runtime: raw.runtime,
+        genres: raw.genres,
+        cast: raw.credits.cast,
+        crew: raw.credits.crew,
+        videos: raw.videos.results,
+      }
+    },
   ),
 )

@@ -28,7 +28,7 @@
 }
 
 /* The one title of a page, on the banner. Sized by width and height, so two
-   lines always fit. */
+   lines always fit, and three on phones. */
 @utility type-hero {
   @apply display-face;
   padding-top: 0.1em;
@@ -79,6 +79,11 @@
   line-height: 1.35;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+
+  /* Phones have room for the facts or for the air between letters. */
+  @media (width < 40rem) {
+    letter-spacing: 0.03em;
+  }
 }
 
 /* A film's tagline. Names the static Inter, the one family here that comes with

@@ -1,0 +1,123 @@
+// Every text of the interface in English. This is also the shape the other
+// dictionaries must have: TypeScript reports a text missing from uk.ts.
+//
+// Voice (see PRODUCT.md): captions and headings speak the language of the
+// cinema; buttons, menus and errors use plain words.
+export const en = {
+  nav: {
+    main: 'Main',
+    back: 'Go back',
+    toTop: 'Back to top',
+    search: 'Search and filter movies',
+    watchlist: 'Watchlist',
+    saved: (count: number) => `${count} saved`,
+    lightTheme: 'Switch to light theme',
+    darkTheme: 'Switch to dark theme',
+  },
+  home: {
+    nowShowing: 'Now showing',
+    viewDetails: 'View details',
+    playTrailers: 'Play trailers',
+    pauseTrailers: 'Pause trailers',
+    soundOn: 'Turn sound on',
+    soundOff: 'Turn sound off',
+    featured: 'Featured films',
+    popularEyebrow: "Reel 01 — Tonight's programme",
+    popular: 'Popular right now',
+    loadMore: 'Load more',
+    loading: 'Loading…',
+  },
+  movie: {
+    feature: 'Feature presentation',
+    watchTrailer: 'Watch trailer',
+    poster: (title: string) => `${title} poster`,
+    noPoster: 'No poster',
+    noPhoto: 'No photo',
+    storyEyebrow: 'Reel 01 — Synopsis',
+    story: 'The story',
+    noOverview: 'No overview available.',
+    castEyebrow: 'Reel 02 — Cast',
+    cast: 'In front of the camera',
+    trailerEyebrow: 'Reel 03 — Trailer',
+    trailer: 'Now playing',
+    watchOnYouTube: 'Watch on YouTube',
+    credits: {
+      director: 'Directed by',
+      starring: 'Starring',
+      released: 'Released',
+      runtime: 'Running time',
+      genres: 'Genres',
+      rating: 'Rating',
+    },
+    notFound: 'Movie not found',
+    notFoundText: 'It may have been removed, or the link is wrong.',
+  },
+  watchlist: {
+    title: 'Watchlist',
+    programme: "Tonight's programme",
+    films: (count: number) => (count === 1 ? 'film' : 'films') as string,
+    intro: "Can't decide? Let the reel choose tonight's film for you.",
+    pick: 'Pick for me',
+    order: 'Running order',
+    add: 'Add to watchlist',
+    remove: 'Remove from watchlist',
+    removeFilm: (title: string) => `Remove ${title} from watchlist`,
+    empty: 'Your programme is empty',
+    emptyText:
+      'Save films with the bookmark and they will line up here for movie night.',
+    sort: {
+      added: 'Order added',
+      rating: 'Top rated',
+      runtime: 'Shortest first',
+      newest: 'Newest',
+    },
+  },
+  picker: {
+    dialog: 'Pick a film for tonight',
+    rolling: 'Rolling the reel…',
+    pick: "Tonight's pick",
+    watch: 'Watch this tonight',
+    again: 'Spin again',
+    close: 'Close',
+  },
+  search: {
+    dialog: 'Search movies',
+    placeholder: 'Search for a movie…',
+    field: 'Movie title',
+    close: 'Close search',
+    genre: 'Genre',
+    allGenres: 'All genres',
+    year: 'Release year',
+    anyYear: 'Any year',
+    sortBy: 'Sort by',
+    bestMatch: 'Best match',
+    sort: {
+      popular: 'Most popular',
+      top_rated: 'Top rated',
+      newest: 'Newest',
+    },
+    empty: 'No movies found. Try a different title or fewer filters.',
+  },
+  errors: {
+    loading: 'Something went wrong while loading movies.',
+    tryAgain: 'Try again',
+    browse: 'Browse movies',
+    page: 'Something went wrong',
+    pageText: 'This page could not be shown.',
+    reload: 'Reload the page',
+    notFound: 'Page not found',
+    notFoundText: 'This page does not exist.',
+  },
+  footer: {
+    filmData: 'Film data',
+    trailers: 'Trailers',
+    builtWith: 'Built with',
+    end: 'fin',
+  },
+  units: {
+    runtime: (hours: number, minutes: number) =>
+      hours ? `${hours}h ${minutes}m` : `${minutes}m`,
+  },
+}
+
+export type Dictionary = typeof en

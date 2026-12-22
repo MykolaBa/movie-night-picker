@@ -58,6 +58,7 @@ src/
 │  ├─ api/tmdb.ts            request(), IMAGE_URL, помилки, shouldRetry
 │  ├─ ui/                    Button (+variants), Dropdown, LetterboxHero, GlidingList,
 │  │                         CreditsList, Container, EmptyState, ErrorMessage, Logo, icons
+│  ├─ i18n/                  language: вибрана мова; en, uk: словники текстів, useText()
 │  ├─ hooks/                 useModal, useHoverIntent, useMediaQuery, useDebounce,
 │  │                         useInfiniteScroll, useGlidingHighlight, useHeaderScroll
 │  └─ lib/                   format, createStore, cn, nonEmpty
@@ -91,6 +92,11 @@ flowchart LR
   зі snake_case-полями мігрує автоматично, биті записи відкидаються поодинці.
 - **Обране й тема** живуть у `createStore()`. Обране синхронізується між вкладками
   через подію `storage`.
+- **Мова** живе в `shared/i18n/language.ts` і входить у ключ кожного запиту, тож
+  після перемикання дані завантажуються заново. Форму словника задає `en.ts`:
+  якщо в `uk.ts` чогось бракує, збірка не пройде.
+- **Фільми без перекладу.** TMDB віддає назву мовою оригіналу; `api.ts` підставляє
+  англійську. Українські трейлери йдуть першими, якщо вони є.
 - **Стан пошуку** живе в адресі: кнопка «Назад» повертає відкриту панель з тими
   самими фільтрами.
 - **Сторінка про себе** повідомляє через `handle` маршруту: чи є в неї банер, чи

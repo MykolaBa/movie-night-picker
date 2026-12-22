@@ -13,7 +13,7 @@ describe('pickVideoKeys', () => {
   ]
 
   it('puts official trailers first and leaves out other sites and types', () => {
-    expect(pickVideoKeys(videos, 'trailer')).toEqual([
+    expect(pickVideoKeys(videos, 'trailer', 'en')).toEqual([
       'official-trailer',
       'fan-trailer',
       'teaser',
@@ -21,7 +21,17 @@ describe('pickVideoKeys', () => {
     ])
   })
 
+  it('puts the language of the site first within a kind', () => {
+    const dubbed = video({ key: 'ukrainian', type: 'Trailer', language: 'uk' })
+    const dubbedClip = video({ key: 'ukrainian-clip', type: 'Clip', language: 'uk' })
+
+    expect(pickVideoKeys([...videos, dubbedClip, dubbed], 'trailer', 'uk').slice(0, 2)).toEqual([
+      'ukrainian',
+      'official-trailer',
+    ])
+  })
+
   it('can prefer clips', () => {
-    expect(pickVideoKeys(videos, 'clip')[0]).toBe('clip')
+    expect(pickVideoKeys(videos, 'clip', 'en')[0]).toBe('clip')
   })
 })

@@ -1,13 +1,9 @@
 import type { MovieSummary } from '@/entities/movie/model'
 
-export const WATCHLIST_SORT_OPTIONS = [
-  { value: 'added', label: 'Order added' },
-  { value: 'rating', label: 'Top rated' },
-  { value: 'runtime', label: 'Shortest first' },
-  { value: 'newest', label: 'Newest' },
-] as const
+// Their names are in the dictionaries (watchlist.sort).
+export const WATCHLIST_SORTS = ['added', 'rating', 'runtime', 'newest'] as const
 
-export type WatchlistSort = (typeof WATCHLIST_SORT_OPTIONS)[number]['value']
+export type WatchlistSort = (typeof WATCHLIST_SORTS)[number]
 
 // A sorted copy of the list. `runtimeOf` gives a film's length when it is
 // known; films without one go last when sorting by length.

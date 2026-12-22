@@ -19,6 +19,7 @@ export function movie(fields: Partial<Movie> = {}): Movie {
 
 export function video(fields: Partial<Video> = {}): Video {
   return {
+    language: 'en',
     key: 'key',
     name: 'Video',
     site: 'YouTube',

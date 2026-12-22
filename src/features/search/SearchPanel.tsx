@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { SORT_OPTIONS } from '@/entities/movie/model'
+import { SORT_KEYS } from '@/entities/movie/model'
 import type { DiscoverFilters, SortKey } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { useDebounce } from '@/shared/hooks/useDebounce'
@@ -13,14 +13,16 @@ import { Dropdown } from '@/shared/ui/Dropdown'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { GlidingList } from '@/shared/ui/GlidingList'
 import { CloseIcon, SearchIcon } from '@/shared/ui/icons'
-import { readFilters, refineSearchResults, withParams, YEAR_OPTIONS } from './filters'
+import { readFilters, refineSearchResults, withParams, YEARS } from './filters'
 import { SearchResultRow } from './SearchResultRow'
+import { useText } from '@/shared/i18n'
 
 interface Props {
   onClose: () => void
 }
 
 export function SearchPanel({ onClose }: Props) {
+  const text = useText()
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   // Query and filters live in the address next to ?search=open, so going
@@ -83,7 +85,7 @@ export function SearchPanel({ onClose }: Props) {
       className="fixed inset-0 z-50 p-3 outline-none sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Search movies"
+      aria-label={text.search.dialog}
     >
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
@@ -102,8 +104,8 @@ export function SearchPanel({ onClose }: Props) {
                 type="search"
                 value={input}
                 onChange={event => setInput(event.target.value)}
-                placeholder="Search for a movie…"
-                aria-label="Movie title"
+                placeholder={text.search.placeholder}
+                aria-label={text.search.field}
                 autoFocus
                 className="h-12 w-full rounded-xl bg-surface pl-12 pr-4 ring-1 ring-line placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
               />
@@ -113,7 +115,7 @@ export function SearchPanel({ onClose }: Props) {
               variant="ghost"
               size="icon-lg"
               onClick={onClose}
-              aria-label="Close search"
+              aria-label={text.search.close}
               shape="rounded"
             >
               <CloseIcon />
@@ -122,30 +124,33 @@ export function SearchPanel({ onClose }: Props) {
 
           <div className="flex flex-wrap gap-2">
             <Dropdown
-              label="Genre"
+              label={text.search.genre}
               value={genre}
               onChange={value => updateParams({ genre: value })}
               options={[
-                { value: '', label: 'All genres' },
+                { value: '', label: text.search.allGenres },
                 ...genres.map(item => ({ value: String(item.id), label: item.name })),
               ]}
             />
 
             <Dropdown
-              label="Release year"
+              label={text.search.year}
               value={year}
               onChange={value => updateParams({ year: value })}
-              options={YEAR_OPTIONS}
+              options={[
+                { value: '', label: text.search.anyYear },
+                ...YEARS.map(item => ({ value: item, label: item })),
+              ]}
             />
 
             <Dropdown
-              label="Sort by"
+              label={text.search.sortBy}
               value={sort}
               onChange={value => updateParams({ sort: value as SortKey })}
-              options={Object.entries(SORT_OPTIONS).map(([value, label]) => ({
+              options={SORT_KEYS.map(value => ({
                 value,
                 // Search results arrive ordered by relevance.
-                label: isSearching && value === 'popular' ? 'Best match' : label,
+                label: isSearching && value === 'popular' ? text.search.bestMatch : text.search.sort[value],
               }))}
             />
           </div>
@@ -156,7 +161,7 @@ export function SearchPanel({ onClose }: Props) {
 
           {!feed.isPending && !feed.error && movies.length === 0 && (
             <p className="px-4 py-12 text-center text-muted">
-              No movies found. Try a different title or fewer filters.
+              {text.search.empty}
             </p>
           )}
 
@@ -188,7 +193,7 @@ export function SearchPanel({ onClose }: Props) {
                 aria-disabled={feed.isFetchingNextPage}
                 onClick={() => !feed.isFetchingNextPage && feed.fetchNextPage()}
               >
-                {feed.isFetchingNextPage ? 'Loading…' : 'Load more'}
+                {feed.isFetchingNextPage ? text.home.loading : text.home.loadMore}
               </Button>
             )}
           </div>

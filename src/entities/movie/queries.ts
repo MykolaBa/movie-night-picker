@@ -6,6 +6,7 @@ import {
   useQueries,
 } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { getLanguage } from '@/shared/i18n'
 import {
   discoverMovies,
   getGenres,
@@ -18,12 +19,14 @@ import type { DiscoverFilters, Movie, MovieDetails } from './model'
 
 // Every movie query in one place: its key, how it is fetched and how long
 // it stays fresh. Components pass these to useQuery / useInfiniteQuery, so
-// a key is never typed twice. Retries and the default freshness are set
+// a key is never typed twice. The language is part of every key, so switching
+// it loads the texts anew; the calling component must render again on the
+// switch (useText or useLanguage does that). Retries and the default freshness are set
 // once, on the QueryClient.
 export const movieQueries = {
   discover: (filters: DiscoverFilters) =>
     infiniteQueryOptions({
-      queryKey: ['movies', 'discover', filters],
+      queryKey: ['movies', getLanguage(), 'discover', filters],
       queryFn: ({ pageParam, signal }) =>
         discoverMovies(filters, pageParam, signal),
       initialPageParam: 1,
@@ -32,7 +35,7 @@ export const movieQueries = {
 
   search: (query: string, year: string) =>
     infiniteQueryOptions({
-      queryKey: ['movies', 'search', query, year],
+      queryKey: ['movies', getLanguage(), 'search', query, year],
       queryFn: ({ pageParam, signal }) =>
         searchMovies(query, year, pageParam, signal),
       initialPageParam: 1,
@@ -41,13 +44,13 @@ export const movieQueries = {
 
   detail: (id: string | number) =>
     queryOptions({
-      queryKey: ['movie', String(id)],
+      queryKey: ['movie', getLanguage(), String(id)],
       queryFn: ({ signal }) => getMovie(String(id), signal),
     }),
 
   videos: (id: number) =>
     queryOptions({
-      queryKey: ['videos', id],
+      queryKey: ['videos', getLanguage(), id],
       queryFn: ({ signal }) => getMovieVideos(id, signal),
       // A film's trailers do not change during a visit.
       staleTime: Infinity,
@@ -55,7 +58,7 @@ export const movieQueries = {
 
   genres: () =>
     queryOptions({
-      queryKey: ['genres'],
+      queryKey: ['genres', getLanguage()],
       queryFn: ({ signal }) => getGenres(signal),
       staleTime: Infinity,
     }),

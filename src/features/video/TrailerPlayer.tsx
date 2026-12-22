@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useText } from '@/shared/i18n'
 
 interface Props {
   videoKey: string
@@ -10,6 +11,7 @@ interface Props {
 // the page stays light and nothing plays until the viewer asks. The same
 // approach as Google's lite-youtube-embed.
 export function TrailerPlayer({ videoKey, name }: Props) {
+  const text = useText()
   const [isLoaded, setIsLoaded] = useState(false)
   const [thumbnail, setThumbnail] = useState<'maxresdefault' | 'hqdefault'>(
     'maxresdefault',
@@ -29,7 +31,6 @@ export function TrailerPlayer({ videoKey, name }: Props) {
         <button
           type="button"
           onClick={() => setIsLoaded(true)}
-          aria-label={`Play ${name}`}
           className="group/play absolute inset-0 flex cursor-pointer items-center justify-center text-white"
         >
           <img
@@ -69,7 +70,7 @@ export function TrailerPlayer({ videoKey, name }: Props) {
           </svg>
 
           <span className="absolute bottom-4 left-4 rounded-md bg-black/70 px-3 py-1.5 text-sm font-medium">
-            Watch on YouTube
+            {text.movie.watchOnYouTube}
           </span>
         </button>
       )}

@@ -12,6 +12,7 @@ import type { NonEmptyArray } from '@/shared/lib/nonEmpty'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { ArrowRightIcon, PauseIcon, PlayIcon, VolumeIcon } from '@/shared/ui/icons'
 import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
+import { useText } from '@/shared/i18n'
 
 // Seconds skipped at the start of every trailer (studio logos).
 const VIDEO_START = 10
@@ -38,6 +39,7 @@ interface Props {
 // after another inside cinemascope letterbox bars. A reel of thin segments
 // at the bottom shows which film is on and how far its trailer has run.
 export function HeroVideo({ movies, onReady }: Props) {
+  const text = useText()
   const sectionRef = useRef<HTMLElement>(null)
   const fillRef = useRef<HTMLSpanElement>(null)
   const [index, setIndex] = useState(0)
@@ -220,12 +222,12 @@ export function HeroVideo({ movies, onReady }: Props) {
           <MovieMeta
             variant="eyebrow"
             onImage
-            label="Now showing"
+            label={text.home.nowShowing}
             facts={[`${pad(index + 1)} / ${pad(movieCount)}`, formatYear(movie.releaseDate)]}
             rating={movie.rating}
           />
 
-          <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
+          <h1 className="type-hero mt-1 line-clamp-3 max-w-4xl sm:line-clamp-2">
             {movie.title}
           </h1>
         </HeroText>
@@ -237,7 +239,7 @@ export function HeroVideo({ movies, onReady }: Props) {
               to={`/movie/${movie.id}`}
               className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'end', className: 'group/cta' })}
             >
-              View details
+              {text.home.viewDetails}
               <ArrowRightIcon className="transition-transform duration-300 group-hover/cta:translate-x-1" />
             </Link>
 
@@ -248,7 +250,7 @@ export function HeroVideo({ movies, onReady }: Props) {
               <button
                 type="button"
                 onClick={() => setIsHeld(current => !current)}
-                aria-label={isHeld ? 'Play trailers' : 'Pause trailers'}
+                aria-label={isHeld ? text.home.playTrailers : text.home.pauseTrailers}
                 className={buttonStyles({ variant: 'glass', size: 'icon-lg' })}
               >
                 {isHeld ? <PlayIcon /> : <PauseIcon />}
@@ -259,7 +261,7 @@ export function HeroVideo({ movies, onReady }: Props) {
               <button
                 type="button"
                 onClick={() => setMuted(current => !current)}
-                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+                aria-label={muted ? text.home.soundOn : text.home.soundOff}
                 className={buttonStyles({ variant: 'glass', size: 'icon-lg' })}
               >
                 <VolumeIcon muted={muted} />
@@ -274,7 +276,7 @@ export function HeroVideo({ movies, onReady }: Props) {
             <div className="mt-8 flex items-center gap-3 font-mono text-xs">
               <span className="text-gold">{pad(index + 1)}</span>
 
-              <div className="flex gap-1.5" role="group" aria-label="Featured films">
+              <div className="flex gap-1.5" role="group" aria-label={text.home.featured}>
                 {movies.map((item, itemIndex) => {
                   const isCurrent = itemIndex === index
                   const isWatched = itemIndex < index

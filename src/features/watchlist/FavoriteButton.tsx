@@ -3,6 +3,7 @@ import { toggleFavorite, useIsFavorite } from '@/features/watchlist/store'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import type { ButtonSize, ButtonVariant } from '@/shared/ui/buttonStyles'
 import { BookmarkIcon } from '@/shared/ui/icons'
+import { useText } from '@/shared/i18n'
 
 interface Props {
   movie: MovieSummary
@@ -20,8 +21,9 @@ export function FavoriteButton({
   size,
   className,
 }: Props) {
+  const text = useText()
   const isFavorite = useIsFavorite(movie.id)
-  const label = isFavorite ? 'Remove from watchlist' : 'Add to watchlist'
+  const label = isFavorite ? text.watchlist.remove : text.watchlist.add
   // Glass sits over a picture, where gold reads better than the theme accent.
   const look = variant ?? (withLabel ? 'secondary' : 'glass')
   const savedColour = look === 'glass' ? 'text-gold' : 'text-accent'

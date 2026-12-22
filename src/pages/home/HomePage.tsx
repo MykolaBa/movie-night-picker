@@ -10,11 +10,13 @@ import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { isNonEmpty } from '@/shared/lib/nonEmpty'
+import { useText } from '@/shared/i18n'
 
 const HERO_MOVIES = 6
 const PAGE_SIZE = 20
 
 export function HomePage() {
+  const text = useText()
   usePageTitle()
 
   const {
@@ -25,7 +27,7 @@ export function HomePage() {
     hasNextPage,
     fetchNextPage,
     refetch,
-  } = useMovieFeed(movieQueries.discover(DEFAULT_FILTERS))
+  } = useMovieFeed(movieQueries.discover(DEFAULT_FILTERS), true)
 
   // The banner is what people see first, so the cards below give it the whole
   // connection until its picture has arrived.
@@ -51,7 +53,7 @@ export function HomePage() {
       {isNonEmpty(heroMovies) && <HeroVideo movies={heroMovies} onReady={showBanner} />}
 
       <Container className="py-10">
-        <SectionHeading eyebrow="Reel 01 — Tonight's programme" title="Popular right now" />
+        <SectionHeading eyebrow={text.home.popularEyebrow} title={text.home.popular} />
 
         {isPending && <MovieGrid movies={[]} skeletons={PAGE_SIZE} />}
 
@@ -76,7 +78,7 @@ export function HomePage() {
         <div ref={sentinelRef} className="flex justify-center pt-10">
           {hasNextPage && !isFetchingNextPage && !error && (
             <Button variant="secondary" onClick={() => fetchNextPage()}>
-              Load more
+              {text.home.loadMore}
             </Button>
           )}
         </div>

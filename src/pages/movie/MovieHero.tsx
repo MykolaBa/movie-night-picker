@@ -6,6 +6,7 @@ import { formatRuntime, formatYear } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { PlayIcon } from '@/shared/ui/icons'
 import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
+import { useText } from '@/shared/i18n'
 
 export const MOVIE_HERO_HEIGHT = 'max(78svh, 30rem)'
 
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function MovieHero({ movie, trailerId }: Props) {
+  const text = useText()
   return (
     <LetterboxHero
       height={MOVIE_HERO_HEIGHT}
@@ -27,12 +29,12 @@ export function MovieHero({ movie, trailerId }: Props) {
         {movie.posterPath ? (
           <img
             src={IMAGE_URL.poster + movie.posterPath}
-            alt={`${movie.title} poster`}
+            alt={text.movie.poster(movie.title)}
             className="w-full rounded-xl shadow-2xl ring-1 ring-white/15"
           />
         ) : (
           <div className="flex aspect-[2/3] items-center justify-center rounded-xl bg-white/5 font-mono text-xs text-white/70 ring-1 ring-white/15">
-            No poster
+            {text.movie.noPoster}
           </div>
         )}
       </div>
@@ -42,12 +44,12 @@ export function MovieHero({ movie, trailerId }: Props) {
           <MovieMeta
             variant="eyebrow"
             onImage
-            label="Feature presentation"
+            label={text.movie.feature}
             facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
             rating={movie.rating}
           />
 
-          <h1 className="type-hero mt-1 line-clamp-2 max-w-4xl">
+          <h1 className="type-hero mt-1 line-clamp-3 max-w-4xl sm:line-clamp-2">
             {movie.title}
           </h1>
 
@@ -77,7 +79,7 @@ export function MovieHero({ movie, trailerId }: Props) {
               className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
             >
               <PlayIcon className="transition-transform duration-300 group-hover/cta:scale-110" />
-              Watch trailer
+              {text.movie.watchTrailer}
             </a>
           )}
 

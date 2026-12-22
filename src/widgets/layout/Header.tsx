@@ -15,6 +15,7 @@ import {
 } from '@/shared/ui/icons'
 import { Logo } from '@/shared/ui/Logo'
 import { pad } from '@/shared/lib/format'
+import { setLanguage, useLanguage, useText } from '@/shared/i18n'
 
 const BRAND = 'type-brand min-w-0 truncate text-xl/[1.2] sm:text-[1.75rem]/[1.2]'
 
@@ -29,8 +30,10 @@ interface Props {
 // hero image, solid once content scrolls under it, out of the way while the
 // reader moves down and back the moment they move up.
 export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
+  const text = useText()
   const favoritesCount = useFavorites().length
   const theme = useTheme()
+  const language = useLanguage()
   const title = useHeaderTitle()
   const { atTop, hidden } = useHeaderScroll()
   const navigate = useNavigate()
@@ -63,7 +66,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
               variant="ghost"
               size="icon"
               onClick={goBack}
-              aria-label="Go back"
+              aria-label={text.nav.back}
               className="-ml-2"
             >
               <ArrowLeftIcon />
@@ -80,7 +83,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                title="Back to top"
+                title={text.nav.toTop}
                 className={`${BRAND} cursor-pointer text-left`}
               >
                 {title}
@@ -99,18 +102,18 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
                 }
               }}
             >
-              <Logo />
+              <Logo compact={!isHome} />
             </Link>
           )}
         </div>
 
-        <nav className="flex shrink-0 items-center gap-1" aria-label="Main">
+        <nav className="flex shrink-0 items-center gap-1" aria-label={text.nav.main}>
           <Button
             ref={searchButtonRef}
             variant="ghost"
             size="icon"
             onClick={onOpenSearch}
-            aria-label="Search and filter movies"
+            aria-label={text.nav.search}
           >
             <SearchIcon />
           </Button>
@@ -124,23 +127,39 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             }
           >
             <BookmarkIcon className="text-lg" />
-            <span className="hidden sm:inline">Watchlist</span>
+            <span className="hidden sm:inline">{text.nav.watchlist}</span>
             {favoritesCount > 0 && (
               // A counter in the timecode style: two digits, outlined.
               <span
                 className="rounded-md px-1.5 py-0.5 font-mono text-xs text-accent ring-1 ring-accent/50"
-                aria-label={`${favoritesCount} saved`}
+                aria-label={text.nav.saved(favoritesCount)}
               >
                 {pad(favoritesCount)}
               </span>
             )}
           </NavLink>
 
+          {/*
+            Names the other language, in that language: the one a reader who
+            needs the switch understands.
+          */}
+          <Button
+            variant="ghost"
+            size="icon"
+            lang={language === 'en' ? 'uk' : 'en'}
+            onClick={() => setLanguage(language === 'en' ? 'uk' : 'en')}
+            aria-label={language === 'en' ? 'UA — українською' : 'EN — in English'}
+          >
+            <span className="font-mono text-xs font-semibold">
+              {language === 'en' ? 'UA' : 'EN'}
+            </span>
+          </Button>
+
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            aria-label={theme === 'dark' ? text.nav.lightTheme : text.nav.darkTheme}
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </Button>

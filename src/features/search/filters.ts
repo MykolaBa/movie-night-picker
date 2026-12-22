@@ -1,20 +1,16 @@
-import { DEFAULT_FILTERS, SORT_OPTIONS } from '@/entities/movie/model'
+import { DEFAULT_FILTERS, SORT_KEYS } from '@/entities/movie/model'
 import type { DiscoverFilters, Movie, SortKey } from '@/entities/movie/model'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const FIRST_YEAR = 1950
 
-export const YEAR_OPTIONS = [
-  { value: '', label: 'Any year' },
-  ...Array.from({ length: CURRENT_YEAR - FIRST_YEAR + 1 }, (_, index) => {
-    const year = String(CURRENT_YEAR - index)
-
-    return { value: year, label: year }
-  }),
-]
+// Newest first.
+export const YEARS = Array.from({ length: CURRENT_YEAR - FIRST_YEAR + 1 }, (_, index) =>
+  String(CURRENT_YEAR - index),
+)
 
 function isSortKey(value: string): value is SortKey {
-  return value in SORT_OPTIONS
+  return SORT_KEYS.some(key => key === value)
 }
 
 // The address is user input: keep only values the API understands.

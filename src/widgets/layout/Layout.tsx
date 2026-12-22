@@ -7,14 +7,10 @@ import { Container } from '@/shared/ui/Container'
 import { CreditsList } from '@/shared/ui/CreditsList'
 import { Logo } from '@/shared/ui/Logo'
 import { useHasHero } from '@/widgets/layout/routeHandle'
-
-const CREDITS: [string, string][] = [
-  ['Film data', 'TMDB'],
-  ['Trailers', 'YouTube'],
-  ['Built with', 'React · TypeScript · Tailwind'],
-]
+import { useText } from '@/shared/i18n'
 
 export function Layout() {
+  const text = useText()
   const searchButtonRef = useRef<HTMLButtonElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
@@ -75,14 +71,19 @@ export function Layout() {
         <Container className="flex flex-col items-center">
           <Logo className="text-2xl" />
 
-          <CreditsList centered items={CREDITS} className="mt-8" />
+          <CreditsList centered items={[
+              [text.footer.filmData, 'TMDB'],
+              [text.footer.trailers, 'YouTube'],
+              [text.footer.builtWith, 'React · TypeScript · Tailwind'],
+            ]} className="mt-8" />
 
-          <p className="mt-8 max-w-md text-xs text-muted">
+          {/* TMDB asks for this exact wording, so it is not translated. */}
+          <p lang="en" className="mt-8 max-w-md text-xs text-muted">
             This product uses the TMDB API but is not endorsed or certified by
             TMDB.
           </p>
           <p className="mt-6 font-mono text-xs tracking-[0.3em] text-muted">
-            — fin —
+            — {text.footer.end} —
           </p>
         </Container>
       </footer>

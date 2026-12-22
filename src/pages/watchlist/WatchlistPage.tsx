@@ -4,7 +4,7 @@ import type { MovieSummary } from '@/entities/movie/model'
 import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
 import { useMovieDetails } from '@/entities/movie/queries'
 import { PickerReel } from '@/features/watchlist/PickerReel'
-import { sortWatchlist, WATCHLIST_SORT_OPTIONS } from '@/features/watchlist/sortWatchlist'
+import { sortWatchlist, WATCHLIST_SORTS } from '@/features/watchlist/sortWatchlist'
 import type { WatchlistSort } from '@/features/watchlist/sortWatchlist'
 import { toggleFavorite, useFavorites } from '@/features/watchlist/store'
 import { IMAGE_URL } from '@/shared/api/tmdb'
@@ -18,6 +18,7 @@ import { GlidingList } from '@/shared/ui/GlidingList'
 import { ShuffleIcon } from '@/shared/ui/icons'
 import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
 import { ProgrammeRow } from './ProgrammeRow'
+import { useText } from '@/shared/i18n'
 
 // How long a removed row takes to fold away before it leaves the list.
 const LEAVE_MS = 300
@@ -45,7 +46,7 @@ function useAnimatedRemoval(filmCount: number) {
     const buttons = [
       ...(rowsRef.current?.querySelectorAll<HTMLElement>('[data-remove]') ?? []),
     ]
-    // Nothing left: the empty page's "Browse movies" link.
+    // Nothing left: the empty page's "{text.errors.browse}" link.
     const target =
       buttons[nextFocus.current] ??
       buttons.at(-1) ??
@@ -78,14 +79,22 @@ function useAnimatedRemoval(filmCount: number) {
 // The watchlist as a screening programme: a banner with tonight's line-up,
 // a "Pick for me" reel, and numbered rows that can be sorted.
 export function WatchlistPage() {
-  usePageTitle('Watchlist')
+  const text = useText()
+  usePageTitle(text.watchlist.title)
 
-  const favorites = useFavorites()
+  const saved = useFavorites()
   const [sort, setSort] = useState<WatchlistSort>('added')
   const [isPicking, setIsPicking] = useState(false)
-  const { rowsRef, leavingIds, remove } = useAnimatedRemoval(favorites.length)
+  const { rowsRef, leavingIds, remove } = useAnimatedRemoval(saved.length)
   const { byId: details, isComplete } = useMovieDetails(
-    favorites.map(movie => movie.id),
+    saved.map(movie => movie.id),
+  )
+
+  // Films are saved with the name they had then; the details have it in the
+  // language in use now.
+  const favorites = useMemo(
+    () => saved.map(movie => details.get(movie.id) ?? movie),
+    [saved, details],
   )
 
   const sorted = useMemo(
@@ -98,11 +107,11 @@ export function WatchlistPage() {
   if (favorites.length === 0) {
     return (
       <EmptyState
-        title="Your programme is empty"
-        text="Save films with the bookmark and they will line up here for movie night."
+        title={text.watchlist.empty}
+        text={text.watchlist.emptyText}
       >
         <Link to="/" className={buttonStyles()}>
-          Browse movies
+          {text.errors.browse}
         </Link>
       </EmptyState>
     )
@@ -126,17 +135,17 @@ export function WatchlistPage() {
           <MovieMeta
             variant="eyebrow"
             onImage
-            label="Tonight's programme"
+            label={text.watchlist.programme}
             facts={[
-              `${pad(favorites.length)} ${favorites.length === 1 ? 'film' : 'films'}`,
+              `${pad(favorites.length)} ${text.watchlist.films(favorites.length)}`,
               isComplete && formatRuntime(totalMinutes),
             ]}
           />
           <h1 className="type-hero mt-1">
-            Watchlist
+            {text.watchlist.title}
           </h1>
           <p className="mt-3 max-w-xl text-white/85">
-            Can't decide? Let the reel choose tonight's film for you.
+            {text.watchlist.intro}
           </p>
         </HeroText>
 
@@ -147,7 +156,7 @@ export function WatchlistPage() {
             className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
           >
             <ShuffleIcon className="transition-transform duration-500 group-hover/cta:rotate-180" />
-            Pick for me
+            {text.watchlist.pick}
           </button>
         </div>
       </LetterboxHero>
@@ -155,13 +164,16 @@ export function WatchlistPage() {
       <Container width="narrow" className="py-12">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="type-label text-muted">
-            Running order
+            {text.watchlist.order}
           </p>
           <Dropdown
-            label="Sort by"
+            label={text.search.sortBy}
             value={sort}
             onChange={value => setSort(value as WatchlistSort)}
-            options={[...WATCHLIST_SORT_OPTIONS]}
+            options={WATCHLIST_SORTS.map(key => ({
+              value: key,
+              label: text.watchlist.sort[key],
+            }))}
           />
         </div>
 

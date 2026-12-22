@@ -2,14 +2,16 @@ import { Link } from 'react-router-dom'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { useText } from '@/shared/i18n'
 
 export function NotFoundPage() {
-  usePageTitle('Page not found')
+  const text = useText()
+  usePageTitle(text.errors.notFound)
 
   return (
-    <EmptyState title="Page not found" text="This page does not exist.">
+    <EmptyState title={text.errors.notFound} text={text.errors.notFoundText}>
       <Link to="/" className={buttonStyles()}>
-        Browse movies
+        {text.errors.browse}
       </Link>
     </EmptyState>
   )

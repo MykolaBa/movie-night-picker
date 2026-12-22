@@ -29,7 +29,8 @@
       crossorigin
     />
     <script>
-      // Apply the saved theme before the first paint to avoid a flash.
+      // Apply the saved theme before the first paint to avoid a flash. The
+      // language is set by the app (shared/i18n/language.ts).
       try {
         var saved = localStorage.getItem('movie-night-picker:theme')
         var light = window.matchMedia('(prefers-color-scheme: light)').matches

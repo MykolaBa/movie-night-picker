@@ -8,6 +8,7 @@ import { useModal } from '@/shared/hooks/useModal'
 import { formatYear } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { CloseIcon, ShuffleIcon } from '@/shared/ui/icons'
+import { useText } from '@/shared/i18n'
 
 // How many times the list runs past before the reel can stop.
 const LAPS = 4
@@ -36,6 +37,7 @@ function pickIndex(count: number, avoid?: number) {
 // "Pick for me": the saved films run through a cinemascope frame like a
 // reel of film, slow down and stop on one of them.
 export function PickerReel({ movies, onClose }: Props) {
+  const text = useText()
   const reducedMotion = usePrefersReducedMotion()
   const [spin, setSpin] = useState(() => ({
     id: 0,
@@ -96,7 +98,7 @@ export function PickerReel({ movies, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 text-white outline-none"
       role="dialog"
       aria-modal="true"
-      aria-label="Pick a film for tonight"
+      aria-label={text.picker.dialog}
     >
       <div
         className="absolute inset-0 animate-pop bg-black/85 backdrop-blur-md"
@@ -106,12 +108,12 @@ export function PickerReel({ movies, onClose }: Props) {
       <div className="relative w-full max-w-3xl animate-pop">
         <div className="mb-5 flex items-center justify-between">
           <p className="type-label text-gold">
-            {isStopped ? "Tonight's pick" : 'Rolling the reel…'}
+            {isStopped ? text.picker.pick : text.picker.rolling}
           </p>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={text.picker.close}
             className={buttonStyles({ variant: 'ghost-on-image', size: 'icon' })}
           >
             <CloseIcon />
@@ -189,7 +191,7 @@ export function PickerReel({ movies, onClose }: Props) {
                   to={`/movie/${chosen.id}`}
                   className={buttonStyles({ variant: 'cta', size: 'lg' })}
                 >
-                  Watch this tonight
+                  {text.picker.watch}
                 </Link>
                 {movies.length > 1 && (
                   <button
@@ -198,7 +200,7 @@ export function PickerReel({ movies, onClose }: Props) {
                     className={buttonStyles({ variant: 'glass', size: 'lg' })}
                   >
                     <ShuffleIcon />
-                    Spin again
+                    {text.picker.again}
                   </button>
                 )}
               </div>
