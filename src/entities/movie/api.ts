@@ -1,6 +1,14 @@
 import { request } from '@/shared/api/tmdb'
 import { getLanguage } from '@/shared/i18n'
-import { genresSchema, movieDetailsSchema, moviesPageSchema, videosSchema, watchOptionsSchema, watchRegionsSchema } from './dto'
+import {
+  genresSchema,
+  movieDetailsSchema,
+  moviesPageSchema,
+  releaseDatesSchema,
+  videosSchema,
+  watchOptionsSchema,
+  watchRegionsSchema,
+} from './dto'
 import type { DiscoverFilters, MoviesPage } from './model'
 
 // TMDB never serves pages beyond 500, whatever totalPages says.
@@ -131,6 +139,10 @@ export function getMovieVideos(id: number, signal?: AbortSignal) {
 
 export function getWatchOptions(id: number, signal?: AbortSignal) {
   return request(`/movie/${id}/watch/providers`, watchOptionsSchema, {}, signal)
+}
+
+export function getReleaseDates(id: number, signal?: AbortSignal) {
+  return request(`/movie/${id}/release_dates`, releaseDatesSchema, {}, signal)
 }
 
 export function getWatchRegions(signal?: AbortSignal) {

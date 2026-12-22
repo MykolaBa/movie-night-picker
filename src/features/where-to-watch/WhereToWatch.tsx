@@ -3,32 +3,42 @@ import type { WatchProvider } from '@/entities/movie/model'
 import { movieQueries } from '@/entities/movie/queries'
 import { IMAGE_URL } from '@/shared/api/tmdb'
 import { LOCALES, useLanguage, useText } from '@/shared/i18n'
+import { formatDay } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
 import { Dropdown } from '@/shared/ui/Dropdown'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { ExternalIcon } from '@/shared/ui/icons'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { HOME_REGION, setRegion, useRegion } from './region'
+import { getReleaseState } from './release'
 import { getSearchLinks } from './searchLinks'
 
 // How many other countries to name when this one does not have the film.
 const NAMED_COUNTRIES = 5
+const TODAY = new Date().toISOString().slice(0, 10)
 
 interface Props {
   movieId: number
   title: string
+  // First release anywhere.
+  releaseDate: string
 }
 
 // Where the film can be watched legally in the visitor's country. TMDB names
 // the services but gives one address for all of them: its own page, where
 // each service links straight to the film.
-export function WhereToWatch({ movieId, title }: Props) {
+export function WhereToWatch({ movieId, title, releaseDate }: Props) {
   const text = useText()
   const language = useLanguage()
   const region = useRegion()
-  const { data, error, isPending, refetch } = useQuery(
+  const { data, error, isPending: isLoadingOptions, refetch } = useQuery(
     movieQueries.watchOptions(movieId),
   )
+  // Without the dates the block still works, so their failure is not shown.
+  const { data: dates, isPending: isLoadingDates } = useQuery(
+    movieQueries.releaseDates(movieId),
+  )
+  const isPending = isLoadingOptions || isLoadingDates
 
   const { data: allRegions = [] } = useQuery(movieQueries.watchRegions())
 
@@ -52,7 +62,26 @@ export function WhereToWatch({ movieId, title }: Props) {
       ].filter(group => group.providers.length > 0)
     : []
   const elsewhere = byName(Object.keys(data ?? {})).map(item => item.label)
-  const searchLinks = getSearchLinks(region, title)
+  const release = getReleaseState(
+    dates?.[region],
+    releaseDate,
+    TODAY,
+  )
+  // Services do not have a film that is still in cinemas, so there is no point
+  // in searching them.
+  const isTooEarly = release.isNew && groups.length === 0
+  const searchLinks = isTooEarly ? [] : getSearchLinks(region, title)
+  const releases = [
+    release.cinema && {
+      label: text.watch.cinema,
+      value: release.cinema.isUpcoming
+        ? text.watch.from(formatDay(release.cinema.date))
+        : text.watch.since(formatDay(release.cinema.date)),
+    },
+    release.home
+      ? { label: text.watch.home, value: text.watch.from(formatDay(release.home)) }
+      : undefined,
+  ].filter(item => item !== undefined)
 
   return (
     <section>
@@ -74,7 +103,18 @@ export function WhereToWatch({ movieId, title }: Props) {
 
         {error && <ErrorMessage error={error} onRetry={() => refetch()} />}
 
-        {options && groups.length > 0 && (
+        {!isPending && releases.length > 0 && (
+          <dl className="mb-6 space-y-4">
+            {releases.map(item => (
+              <div key={item.label} className="grid gap-1 sm:grid-cols-[12rem_1fr] sm:items-baseline sm:gap-3">
+                <dt className="type-label text-muted">{item.label}</dt>
+                <dd className="text-lg font-medium">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {!isPending && options && groups.length > 0 && (
           <dl className="space-y-6">
             {groups.map(group => (
               <div key={group.label} className="grid gap-3 sm:grid-cols-[12rem_1fr] sm:items-center">
@@ -89,7 +129,7 @@ export function WhereToWatch({ movieId, title }: Props) {
           </dl>
         )}
 
-        {data && groups.length === 0 && (
+        {!isPending && data && groups.length === 0 && releases.length === 0 && (
           <p className="max-w-[60ch] text-muted text-pretty">
             {elsewhere.length > 0
               ? text.watch.elsewhere(
@@ -100,7 +140,7 @@ export function WhereToWatch({ movieId, title }: Props) {
           </p>
         )}
 
-        {data && searchLinks.length > 0 && (
+        {!isPending && data && searchLinks.length > 0 && (
           <div className="mt-6 grid gap-3 sm:grid-cols-[12rem_1fr] sm:items-center">
             <p className="type-label text-muted">{text.watch.search}</p>
             <div className="flex flex-wrap gap-2">
@@ -120,7 +160,7 @@ export function WhereToWatch({ movieId, title }: Props) {
           </div>
         )}
 
-        {data && (
+        {!isPending && data && (!isTooEarly || releases.length === 0) && (
           <p className="mt-6 max-w-[60ch] text-xs text-muted text-pretty">
             {groups.length > 0 && <>{text.watch.via} </>}
             {text.watch.source}{' '}

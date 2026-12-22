@@ -1,5 +1,13 @@
 import * as v from 'valibot'
-import type { CastMember, Movie, MovieDetails, Video, WatchOptions, WatchProvider } from './model'
+import type {
+  CastMember,
+  Movie,
+  MovieDetails,
+  ReleaseDates,
+  Video,
+  WatchOptions,
+  WatchProvider,
+} from './model'
 
 // TMDB responses as they arrive, checked and turned into the app's model in
 // one step. This is the only file that knows TMDB's field names. Fields
@@ -152,6 +160,36 @@ export const watchOptionsSchema = v.pipe(
     ),
   }),
   v.transform(raw => raw.results),
+)
+
+// TMDB's kinds of release: 2 and 3 are in cinemas, 4 is digital. (1 is a
+// premiere for guests, 5 discs, 6 television.)
+const CINEMA = [2, 3]
+const DIGITAL = [4]
+
+// By country code: { UA: { cinema: '2026-11-19' } }.
+export const releaseDatesSchema = v.pipe(
+  v.object({
+    results: list(
+      v.object({
+        iso_3166_1: v.string(),
+        release_dates: list(v.object({ type: v.number(), release_date: v.string() })),
+      }),
+    ),
+  }),
+  v.transform(raw =>
+    Object.fromEntries(
+      raw.results.map((country): [string, ReleaseDates] => {
+        const first = (types: number[]) =>
+          country.release_dates
+            .filter(item => types.includes(item.type))
+            .map(item => item.release_date.slice(0, 10))
+            .sort()[0]
+
+        return [country.iso_3166_1, { cinema: first(CINEMA), home: first(DIGITAL) }]
+      }),
+    ),
+  ),
 )
 
 // Codes of the countries TMDB has services for.

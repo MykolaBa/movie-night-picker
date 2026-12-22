@@ -71,6 +71,13 @@ export interface WatchOptions {
   rentOrBuy: WatchProvider[]
 }
 
+// When a film came or comes out in one country, "YYYY-MM-DD".
+export interface ReleaseDates {
+  cinema?: string
+  // Digital: to rent, buy or stream.
+  home?: string
+}
+
 export interface MovieDetails extends MovieSummary {
   tagline: string
   runtime: number | null

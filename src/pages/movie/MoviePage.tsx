@@ -107,7 +107,7 @@ export function MoviePage() {
           />
         </section>
 
-        <WhereToWatch movieId={movie.id} title={movie.title} />
+        <WhereToWatch movieId={movie.id} title={movie.title} releaseDate={movie.releaseDate} />
 
         {cast.length > 0 && (
           <section>

@@ -101,7 +101,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **34 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **39 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.

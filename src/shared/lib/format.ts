@@ -40,6 +40,18 @@ export function formatRating(
     : null
 }
 
+// "2026-11-19" → "19 November", «19 листопада»; with the year when it is not
+// this one.
+export function formatDay(date: string, language: Language = getLanguage()) {
+  return new Date(date).toLocaleDateString(LOCALES[language], {
+    day: 'numeric',
+    month: 'long',
+    year: date.startsWith(String(new Date().getFullYear())) ? undefined : 'numeric',
+    // A bare date is midnight UTC: west of it, the day before.
+    timeZone: 'UTC',
+  })
+}
+
 // "2010-07-15" → "15 July 2010", «15 липня 2010 р.».
 export function formatDate(
   date: string | null | undefined,
@@ -53,5 +65,6 @@ export function formatDate(
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   })
 }
