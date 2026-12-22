@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useGlidingHighlight } from '@/shared/hooks/useGlidingHighlight'
 import { CheckIcon, ChevronDownIcon } from '@/shared/ui/icons'
@@ -114,6 +114,21 @@ export function Dropdown({ value, options, onChange, label }: Props) {
     document.addEventListener('pointerdown', handlePointerDown)
 
     return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [isOpen])
+
+  // The menu hangs from the button's left edge, or from its right one when it
+  // would otherwise run off the screen and make the page scroll sideways.
+  useLayoutEffect(() => {
+    const list = listRef.current
+
+    if (
+      isOpen &&
+      list &&
+      list.getBoundingClientRect().right > document.documentElement.clientWidth - 8
+    ) {
+      list.style.left = 'auto'
+      list.style.right = '0'
+    }
   }, [isOpen])
 
   // The menu is rebuilt on every opening, so the highlight appears on the

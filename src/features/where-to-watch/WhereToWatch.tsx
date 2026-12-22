@@ -8,7 +8,7 @@ import { Dropdown } from '@/shared/ui/Dropdown'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { ExternalIcon } from '@/shared/ui/icons'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
-import { setRegion, useRegion } from './region'
+import { HOME_REGION, setRegion, useRegion } from './region'
 import { getSearchLinks } from './searchLinks'
 
 interface Props {
@@ -28,7 +28,9 @@ export function WhereToWatch({ movieId, title }: Props) {
   )
 
   const names = new Intl.DisplayNames([LOCALES[language]], { type: 'region' })
-  const regions = [...new Set([region, ...Object.keys(data ?? {})])]
+  // Countries that have the film, and always the visitor's own: without it
+  // there would be no way back after looking at another one.
+  const regions = [...new Set([HOME_REGION, region, ...Object.keys(data ?? {})])]
     .map(code => ({ value: code, label: names.of(code) ?? code }))
     .sort((a, b) => a.label.localeCompare(b.label, LOCALES[language]))
 

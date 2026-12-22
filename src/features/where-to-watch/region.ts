@@ -2,20 +2,10 @@ import { createStore, useStore } from '@/shared/lib/createStore'
 
 const STORAGE_KEY = 'movie-night-picker:region'
 
-// The country films are looked up in: the visitor's choice, or a guess from
-// the clock (Kyiv time means Ukraine, whatever language the browser is in)
-// and then from the browser's language ("en" → US).
-function detect() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-
-    if (saved && /^[A-Z]{2}$/.test(saved)) {
-      return saved
-    }
-  } catch {
-    // Storage may be blocked; guess.
-  }
-
+// Where the visitor seems to be, going by the clock (Kyiv time means Ukraine,
+// whatever language the browser is in) and then by the browser's language
+// ("en" → US).
+function guess() {
   try {
     if (/^Europe\/(Kyiv|Kiev)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) {
       return 'UA'
@@ -27,7 +17,21 @@ function detect() {
   }
 }
 
-const region = createStore(detect())
+function readSaved() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+
+    return saved && /^[A-Z]{2}$/.test(saved) ? saved : null
+  } catch {
+    // Storage may be blocked.
+    return null
+  }
+}
+
+export const HOME_REGION = guess()
+
+// The country films are looked up in: the visitor's choice or their own.
+const region = createStore(readSaved() ?? HOME_REGION)
 
 region.subscribe(() => {
   try {
