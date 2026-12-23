@@ -123,7 +123,6 @@ export const uk: Dictionary = {
     risk: { sure: 'Перевірене', fresh: 'Щось новіше', odd: 'Здивуй мене' },
     timeQuestion: 'Скільки є часу?',
     endsBy: time => `закінчиться до ${time}`,
-    shortsOnly: 'сьогодні короткометражки',
     script: {
       label: 'Сценарій',
       place: 'ІНТ. ВІТАЛЬНЯ',
@@ -241,6 +240,7 @@ export const uk: Dictionary = {
     end: 'кінець',
   },
   units: {
+    dial: (hours, minutes) => (hours > 0 ? `${hours} год ${minutes} хв` : `${minutes} хв`),
     runtime: (hours, minutes) =>
       [hours && `${hours} год`, minutes && `${minutes} хв`].filter(Boolean).join(' '),
   },

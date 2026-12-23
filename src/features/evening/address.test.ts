@@ -12,6 +12,7 @@ const EVENING: Evening = {
     { role: 'classic', id: 2493 },
     { role: 'wild', id: 389 },
   ],
+  isCasting: false,
   moves: '1',
 }
 
@@ -24,6 +25,7 @@ describe('the evening in the address', () => {
     expect(read('who=cat&after=angry&risk=5&time=9000&films=boss-1_lead-x&duel=7')).toEqual({
       scenario: DEFAULT_SCENARIO,
       members: [],
+      isCasting: false,
       moves: null,
     })
   })
@@ -34,6 +36,7 @@ describe('the evening in the address', () => {
 
   it('knows which screen it stands for', () => {
     expect(getStep({ ...EVENING, members: [], moves: null })).toBe('scenario')
+    expect(getStep(read('after=cry&films='))).toBe('casting')
     expect(getStep({ ...EVENING, moves: null })).toBe('bill')
     expect(getStep({ ...EVENING, moves: '' })).toBe('duel')
     expect(getStep({ ...EVENING, moves: '1' })).toBe('duel')

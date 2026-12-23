@@ -12,6 +12,8 @@ export interface Evening {
   scenario: Scenario
   // Empty until the bill is made.
   members: Member[]
+  // Films are being found for the script: `films` is there, but empty.
+  isCasting: boolean
   // The choices made in the duel; null when it has not begun.
   moves: string | null
 }
@@ -21,7 +23,7 @@ function readOne<T extends string>(options: readonly T[], value: string | null, 
 }
 
 function readTime(value: string | null) {
-  const time = Math.round(Number(value) / TIME.step) * TIME.step
+  const time = Math.round(Number(value))
 
   return time >= TIME.min && time <= TIME.max ? time : DEFAULT_SCENARIO.time
 }
@@ -54,17 +56,18 @@ export function readEvening(params: URLSearchParams): Evening {
       time: readTime(params.get('time')),
     },
     members,
+    isCasting: params.get('films') === '',
     moves: members.length > 1 ? readMoves(params.get('duel')) : null,
   }
 }
 
-export function toParams({ scenario, members, moves }: Evening) {
+export function toParams({ scenario, members, isCasting, moves }: Evening) {
   return {
     who: scenario.who,
     after: scenario.after,
     risk: scenario.risk,
     time: String(scenario.time),
-    ...(members.length > 0 && {
+    ...((members.length > 0 || isCasting) && {
       films: members.map(({ role, id }) => `${role}-${id}`).join('_'),
     }),
     ...(moves !== null && { duel: moves }),
@@ -72,9 +75,9 @@ export function toParams({ scenario, members, moves }: Evening) {
 }
 
 // Which screen the address stands for.
-export function getStep({ members, moves }: Evening) {
+export function getStep({ members, isCasting, moves }: Evening) {
   if (members.length === 0) {
-    return 'scenario'
+    return isCasting ? 'casting' : 'scenario'
   }
 
   if (moves === null) {

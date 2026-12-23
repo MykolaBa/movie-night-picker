@@ -77,6 +77,56 @@ test('from the script to the bill, the duel and the winner', async ({ page }) =>
   await expect(main).toContainText('The gamble wins with 4 duels.')
 })
 
+test('the lights go down while the bill is cast, and Back returns to the answers', async ({
+  page,
+}) => {
+  await page.goto('./pick')
+  await page.getByRole('radio', { name: 'Surprise me' }).check()
+  await page.getByRole('radio', { name: 'Fall in love' }).check()
+  await page.getByRole('button', { name: 'Make the bill' }).click()
+
+  // At once, in place of the script, and from its top.
+  await expect(page.getByRole('heading', { name: 'Casting…' })).toBeInViewport()
+  await expect(page.getByRole('slider')).toBeHidden()
+
+  await expect(page.getByRole('button', { name: 'Start the duel' })).toBeVisible()
+
+  // The bill must not scroll to where the script was while it is still shown.
+  await page.evaluate(() => {
+    addEventListener('scroll', () => {
+      if (scrollY > 0) {
+        document.documentElement.dataset.jumped = 'yes'
+      }
+    })
+  })
+  await page.goBack()
+  await expect(page.getByRole('radio', { name: 'Surprise me' })).toBeChecked()
+  await expect(page.locator('html')).not.toHaveAttribute('data-jumped')
+})
+
+test('the time stays in place while the slider moves', async ({ page }) => {
+  await page.goto('./pick')
+
+  const slider = page.getByRole('slider')
+  const end = page.getByText('over by').first()
+
+  await slider.focus()
+  await page.keyboard.press('Home')
+  await page.evaluate(() => document.fonts.ready)
+
+  const before = await end.boundingBox()
+
+  // From 30 minutes past the hour, where the words get longer.
+  for (let step = 0; step < 8; step++) {
+    await page.keyboard.press('ArrowRight')
+
+    const now = await end.boundingBox()
+
+    expect(now?.y).toBe(before?.y)
+    expect(Math.abs((now?.x ?? 0) - (before?.x ?? 0))).toBeLessThan(2)
+  }
+})
+
 test('a film can be replaced until nobody is left', async ({ page }) => {
   await page.goto('./pick?after=love')
   await page.getByRole('button', { name: 'Make the bill' }).click()

@@ -1,4 +1,5 @@
 import type { SuggestionCriteria } from '@/entities/movie/model'
+import { ROLES } from './roles'
 import type { Role } from './roles'
 import { getLength, isShortEvening } from './scenario'
 import type { Company, Ending, Risk, Scenario } from './scenario'
@@ -243,4 +244,11 @@ export function getSearches(
         ),
       ]
   }
+}
+
+// The roles this script has.
+export function getRoles(scenario: Scenario) {
+  const year = new Date().getFullYear()
+
+  return ROLES.filter(role => getSearches(role, scenario, year).length > 0)
 }

@@ -114,10 +114,10 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **38 browser tests** use the built site as a visitor would. 18 of them run in
-  Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 20
-  check ten screens in both themes against the WCAG 2.2 AA rules axe can test.
-- **58 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **42 browser tests** use the built site as a visitor would. 20 of them run in
+  Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 22
+  check eleven screens in both themes against the WCAG 2.2 AA rules axe can test.
+- **59 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.

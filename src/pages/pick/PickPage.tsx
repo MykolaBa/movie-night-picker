@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { NavigateOptions } from 'react-router-dom'
 import { useMovieDetails } from '@/entities/movie/queries'
@@ -11,9 +11,11 @@ import { useText } from '@/shared/i18n'
 import { Container } from '@/shared/ui/Container'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { BillStep } from './BillStep'
+import { CastingStep } from './CastingStep'
 import { DuelStep } from './DuelStep'
 import { FilmBanner } from './FilmBanner'
 import { ScenarioStep } from './ScenarioStep'
+import { useOwnScroll } from './useOwnScroll'
 import { WinnerStep } from './WinnerStep'
 
 // Tonight's bill: a short script of the evening, five films cast for it, and a
@@ -22,6 +24,7 @@ import { WinnerStep } from './WinnerStep'
 export function PickPage() {
   const text = useText()
   usePageTitle(text.evening.title)
+  useOwnScroll()
 
   const [params, setParams] = useSearchParams()
   const evening = readEvening(params)
@@ -30,7 +33,7 @@ export function PickPage() {
 
   const go = (next: Partial<Evening>, options?: NavigateOptions) =>
     setParams(toParams({ ...evening, ...next }), options)
-  const changeScript = () => go({ members: [], moves: null })
+  const changeScript = () => go({ members: [], isCasting: false, moves: null })
   const startOver = () => go({ scenario: DEFAULT_SCENARIO, members: [], moves: null })
 
   const { byId, isComplete, error, refetch } = useMovieDetails(members.map(({ id }) => id))
@@ -47,7 +50,8 @@ export function PickPage() {
   const screen = `${step} ${moves ?? ''}`
   const shown = useRef(screen)
 
-  useEffect(() => {
+  // Before the paint, so the new screen is never seen halfway down.
+  useLayoutEffect(() => {
     if (shown.current !== screen) {
       shown.current = screen
       window.scrollTo(0, 0)
@@ -60,8 +64,23 @@ export function PickPage() {
       return (
         <ScenarioStep
           initial={scenario}
-          onAnswer={answers => go({ scenario: answers }, { replace: true })}
-          onCast={(answers, bill) => go({ scenario: answers, members: bill, moves: null })}
+          onCast={answers => {
+            // Kept here too, for the way back.
+            go({ scenario: answers }, { replace: true })
+            go({ scenario: answers, isCasting: true }, { viewTransition: true })
+          }}
+        />
+      )
+    }
+
+    if (step === 'casting') {
+      return (
+        <CastingStep
+          scenario={scenario}
+          // In place of this screen, so Back goes to the script.
+          onDone={bill => go({ members: bill }, { replace: true, viewTransition: true })}
+          onGiveTime={time => go({ scenario: { ...scenario, time } }, { replace: true })}
+          onChangeScript={changeScript}
         />
       )
     }

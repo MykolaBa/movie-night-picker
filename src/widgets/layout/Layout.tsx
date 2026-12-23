@@ -22,11 +22,21 @@ export function Layout() {
   // A newly opened page starts at its top, unless the link names a part of it,
   // which the page then scrolls to. Going back is left alone so the browser can
   // return to where the reader was.
+  const place = pathname + hash
+  const shownPlace = useRef(place)
+
   useEffect(() => {
+    // A change in the query alone (a filter, an answer) is the same page.
+    if (shownPlace.current === place) {
+      return
+    }
+
+    shownPlace.current = place
+
     if (navigationType !== 'POP' && !hash) {
       window.scrollTo(0, 0)
     }
-  }, [pathname, hash, navigationType])
+  }, [place, hash, navigationType])
 
   // Opening a page removes the link that had focus. Carry on from the start of
   // the new page, not of the document, as a full page load would let a screen

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatRating, formatRuntime, formatYear, pad } from './format'
+import { formatDate, formatDial, formatRating, formatRuntime, formatYear, pad } from './format'
 
 describe('format', () => {
   it('pads counters to two digits', () => {
@@ -19,6 +19,12 @@ describe('format', () => {
     expect(formatRuntime(120)).toBe('2h')
     expect(formatRuntime(0)).toBeNull()
     expect(formatRuntime(null)).toBeNull()
+  })
+
+  it('keeps the dial as long at every step', () => {
+    expect(formatDial(60)).toBe('1h 00m')
+    expect(formatDial(125)).toBe('2h 05m')
+    expect(formatDial(45)).toBe('45m')
   })
 
   it('rounds the rating and hides "not rated yet"', () => {

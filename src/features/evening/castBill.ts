@@ -80,7 +80,12 @@ export async function castRole(
 
 // The whole bill. Without a main role there is no bill, only the time that
 // would be enough for one (null when even the longest evening is not).
-export async function castBill(queryClient: QueryClient, scenario: Scenario) {
+export async function castBill(
+  queryClient: QueryClient,
+  scenario: Scenario,
+  // Told about each role as soon as it has its film.
+  onCast?: (role: Role) => void,
+) {
   const taken = new Set<number>()
   const lead = await castRole(queryClient, 'lead', scenario, taken)
 
@@ -94,10 +99,18 @@ export async function castBill(queryClient: QueryClient, scenario: Scenario) {
     return { members: [], enoughTime: null }
   }
 
+  onCast?.('lead')
+
   const others = await Promise.all(
-    ROLES.filter(role => role !== 'lead').map(role =>
-      castRole(queryClient, role, scenario, taken),
-    ),
+    ROLES.filter(role => role !== 'lead').map(async role => {
+      const member = await castRole(queryClient, role, scenario, taken)
+
+      if (member) {
+        onCast?.(role)
+      }
+
+      return member
+    }),
   )
 
   return {

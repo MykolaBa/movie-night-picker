@@ -23,6 +23,7 @@ const SCREENS: {
   },
   { name: 'empty watchlist', path: './watchlist', shows: 'Cast a film for tonight' },
   { name: 'evening script', path: './pick', shows: 'INT. LIVING ROOM' },
+  { name: 'evening without films', path: './pick?after=love&time=30&films=', shows: 'does not fit' },
   { name: 'evening bill', path: `./pick?films=${BILL}`, shows: 'Orbit of Glass' },
   { name: 'evening duel', path: `./pick?films=${BILL}&duel=1`, shows: 'Duel 2 of 4' },
   { name: 'evening winner', path: `./pick?films=${BILL}&duel=0000`, shows: 'wins with 4 duels' },

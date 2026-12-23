@@ -27,6 +27,11 @@ export function formatRuntime(
   return getText(language).units.runtime(Math.floor(minutes / 60), minutes % 60)
 }
 
+// 125 → "2h 05m": always as long, for a value that changes under the finger.
+export function formatDial(minutes: number, language: Language = getLanguage()) {
+  return getText(language).units.dial(Math.floor(minutes / 60), pad(minutes % 60))
+}
+
 // 8.367 → "8.4", «8,4»; 0 means "not rated yet".
 export function formatRating(
   vote: number | null | undefined,

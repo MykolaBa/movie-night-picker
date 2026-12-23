@@ -118,7 +118,6 @@ export const en = {
     risk: { sure: 'Tried and tested', fresh: 'Something newer', odd: 'Surprise me' },
     timeQuestion: 'How much time is there?',
     endsBy: (time: string) => `over by ${time}`,
-    shortsOnly: 'short films tonight',
     script: {
       label: 'The script',
       place: 'INT. LIVING ROOM',
@@ -243,6 +242,8 @@ export const en = {
     end: 'fin',
   },
   units: {
+    dial: (hours: number, minutes: string) =>
+      hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`,
     runtime: (hours: number, minutes: number) =>
       [hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' '),
   },

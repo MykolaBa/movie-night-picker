@@ -14,7 +14,7 @@ export const ENDINGS = [
 export const RISKS = ['sure', 'fresh', 'odd'] as const
 
 // Minutes on the slider.
-export const TIME = { min: 30, max: 180, step: 5 }
+export const TIME = { min: 30, max: 180 }
 
 // With less time than this the evening is about short films.
 const FULL_LENGTH_FROM = 75

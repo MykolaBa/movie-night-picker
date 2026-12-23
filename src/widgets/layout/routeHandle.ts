@@ -6,7 +6,7 @@ import { useFavorites } from '@/features/watchlist/store'
 export interface RouteHandle {
   // The page opens with a full-width picture that runs under the header.
   // 'with-saved' only once the watchlist has films, 'with-bill' only
-  // while the evening page shows its bill or the winner.
+  // while the evening page casts its bill or shows it or the winner.
   hero?: 'always' | 'with-saved' | 'with-bill'
   // The header shows the film's name instead of the site's.
   filmTitle?: boolean
@@ -26,6 +26,6 @@ export function useHasHero() {
   return (
     hero === 'always' ||
     (hero === 'with-saved' && hasSavedFilms) ||
-    (hero === 'with-bill' && ['bill', 'winner'].includes(getStep(readEvening(params))))
+    (hero === 'with-bill' && ['casting', 'bill', 'winner'].includes(getStep(readEvening(params))))
   )
 }
