@@ -1,83 +1,132 @@
-import { flushSync } from 'react-dom'
+import { drawFocus, drawShutter } from './shutter'
 import { toggleTheme } from './store'
 
-const DURATION = 550
-const BLADES = 6
-// Turns made while opening, in radians: a sixth of a circle.
-const TWIST = Math.PI / 3
-// The outline is worked out at this many moments; the browser fills the rest.
-const FRAMES = 12
+// In milliseconds. The press, then the shutter itself: a little over a second.
+const FOCUS = 260
+const CLOSE = 480
+// Closed for long enough for the colours behind it to settle.
+const HOLD = 160
+const OPEN = 620
 
-// The opening of a lens: a hexagon round (x, y) that turns as it grows.
-function getIris(x: number, y: number, radius: number, progress: number) {
-  const points = Array.from({ length: BLADES }, (_, blade) => {
-    const angle = (blade / BLADES) * 2 * Math.PI + progress * TWIST
-    const reach = radius * progress
+// Sharper on closing, softer on opening, as a spring would do it.
+const easeClose = (time: number) => time ** 2.4
+const easeOpen = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2)
 
-    return `${x + reach * Math.cos(angle)}px ${y + reach * Math.sin(angle)}px`
-  })
+// Presses again while the shutter is at work; null when it is not.
+let pressAgain: (() => void) | null = null
 
-  return `polygon(${points.join(', ')})`
+function press(button: Element) {
+  button.animate(
+    { scale: ['1', '0.78', '1.08', '1'], offset: [0, 0.4, 0.75, 1] },
+    { duration: FOCUS + 120, easing: 'ease-out' },
+  )
 }
 
-// Slow at both ends, so that the shape is seen before it fills the screen.
-const ease = (time: number) => time * time * (3 - 2 * time)
-
-let latest: ViewTransition | null = null
-
-// Changes the theme through a lens that opens from the button, like the
-// aperture in the logo: the new colours are seen inside it. Where the browser
-// cannot do that, or people asked for less motion, the theme simply changes.
+// Changes the theme behind the closed shutter of a camera: the button is
+// pressed, the blades close over the page and open on it in its new colours.
+// For people who asked for less motion the theme simply changes.
 export function switchTheme(button: Element) {
-  const root = document.documentElement
-
-  if (
-    !('startViewTransition' in document) ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     toggleTheme()
 
     return
   }
 
+  press(button)
+
+  if (pressAgain) {
+    pressAgain()
+
+    return
+  }
+
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+
+  if (!context) {
+    toggleTheme()
+
+    return
+  }
+
+  const width = window.innerWidth
+  const height = window.innerHeight
+  // Sharper than this is not seen in motion, but costs a phone its frames.
+  const density = Math.min(window.devicePixelRatio, 1.5)
   const box = button.getBoundingClientRect()
-  const x = box.left + box.width / 2
-  const y = box.top + box.height / 2
-  // Far enough for the flat sides, not only the corners, to clear the screen.
-  const radius =
-    Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) /
-    Math.cos(Math.PI / BLADES)
 
-  // Read by index.css.
-  root.dataset.iris = ''
+  canvas.width = width * density
+  canvas.height = height * density
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.dataset.shutter = ''
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none'
+  context.scale(density, density)
+  document.body.append(canvas)
 
-  const transition = document.startViewTransition(() => flushSync(toggleTheme))
+  let phase: 'focus' | 'close' | 'hold' | 'open' = 'focus'
+  let phaseStart = performance.now()
+  let openness = 1
+  // Where the blades stood when they last set off.
+  let from = 1
 
-  latest = transition
+  const enter = (next: typeof phase, now: number) => {
+    phase = next
+    phaseStart = now
+    from = openness
+  }
 
-  let opening: Animation | undefined
+  // A second press takes the first one back: blades that were closing open
+  // again on the same colours, and blades that were opening close once more.
+  pressAgain = () => {
+    if (phase === 'hold') {
+      toggleTheme()
 
-  transition.ready
-    .then(() => {
-      opening = root.animate(
-        {
-          clipPath: Array.from({ length: FRAMES + 1 }, (_, frame) =>
-            getIris(x, y, radius, ease(frame / FRAMES)),
-          ),
-        },
-        { duration: DURATION, fill: 'both', pseudoElement: '::view-transition-new(root)' },
-      )
-    })
-    // Pressed again before it began, or the tab is hidden: the theme has
-    // changed all the same.
-    .catch(() => undefined)
-
-  void transition.finished.finally(() => {
-    // Left in place, its outline would cut into the next transition.
-    opening?.cancel()
-
-    if (latest === transition) {
-      delete root.dataset.iris
+      return
     }
-  })
+
+    enter(phase === 'open' ? 'close' : 'open', performance.now())
+  }
+
+  const frame = (now: number) => {
+    const elapsed = Math.max(0, now - phaseStart)
+
+    context.clearRect(0, 0, width, height)
+
+    if (phase === 'focus') {
+      drawFocus(context, box.left + box.width / 2, box.top + box.height / 2, Math.min(1, elapsed / FOCUS))
+
+      if (elapsed >= FOCUS) {
+        enter('close', now)
+      }
+    } else if (phase === 'close') {
+      openness = from * (1 - easeClose(Math.min(1, elapsed / CLOSE)))
+
+      if (elapsed >= CLOSE) {
+        enter('hold', now)
+        // The closed shutter is painted first, the page changes behind it.
+        requestAnimationFrame(() => toggleTheme())
+      }
+    } else if (phase === 'hold') {
+      if (elapsed >= HOLD) {
+        enter('open', now)
+      }
+    } else {
+      openness = from + (1 - from) * easeOpen(Math.min(1, elapsed / OPEN))
+
+      if (elapsed >= OPEN) {
+        canvas.remove()
+        pressAgain = null
+
+        return
+      }
+    }
+
+    if (openness < 1) {
+      drawShutter(context, width, height, openness)
+    }
+
+    requestAnimationFrame(frame)
+  }
+
+  requestAnimationFrame(frame)
 }

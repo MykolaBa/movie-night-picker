@@ -39,8 +39,8 @@ export function DuelStep({ scenario, cast, duel, onChoose }: Props) {
         <p className="mt-1 max-w-3xl text-pretty text-ink/85">{getHint()}</p>
       </div>
 
-      {/* Both films in one letterbox frame, dark in both themes. */}
-      <ul data-theme="dark" className="grid gap-1 bg-black text-white sm:grid-cols-2 sm:py-4">
+      {/* Both films in one letterbox frame; the pictures are dark in both themes. */}
+      <ul data-theme="dark" className="grid gap-1 bg-letterbox text-white sm:grid-cols-2 sm:py-4">
         {pair.map((film, side) => {
           const { movie, role } = film
           const image = getMovieImage(movie)

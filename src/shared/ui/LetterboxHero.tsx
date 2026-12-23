@@ -32,11 +32,11 @@ interface Props {
 }
 
 // The cinemascope frame shared by the home, movie and watchlist pages: a
-// picture with black letterbox bars above and below that close in when it
-// appears. --bar is the height of a bar: exactly the header's height, so
+// picture with letterbox bars above and below that close in when it appears,
+// black on a dark page and the colour of the page on a light one. --bar is the height of a bar: exactly the header's height, so
 // the header sits in the top one. Phones get no bars.
 //
-// The frame is dark in both themes, so its text stays white.
+// The picture is shaded in both themes, so its text stays white.
 export function LetterboxHero({
   ref,
   height,
@@ -86,20 +86,21 @@ export function LetterboxHero({
       {/* Phones have no top bar, so the see-through header needs a shade. */}
       <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 to-transparent sm:hidden" />
 
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-(--bar) origin-top animate-letterbox bg-black"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-(--bar) origin-bottom animate-letterbox bg-black"
-      />
-
       <Container
         className={cn('relative flex min-h-0 flex-1', LAYOUTS[layout])}
       >
         {children}
       </Container>
+
+      {/* Over the content, whose soft shades would smudge a light bar. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-(--bar) origin-top animate-letterbox bg-letterbox"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-(--bar) origin-bottom animate-letterbox bg-letterbox"
+      />
     </section>
   )
 }

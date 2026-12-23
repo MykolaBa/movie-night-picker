@@ -6,7 +6,7 @@ import { useSearchPanel } from '@/features/search/useSearchPanel'
 import { Container } from '@/shared/ui/Container'
 import { CreditsList } from '@/shared/ui/CreditsList'
 import { Logo } from '@/shared/ui/Logo'
-import { useHasHero } from '@/widgets/layout/routeHandle'
+import { useBackdrop } from '@/widgets/layout/routeHandle'
 import { useText } from '@/shared/i18n'
 
 export function Layout() {
@@ -17,7 +17,7 @@ export function Layout() {
   const search = useSearchPanel()
   const navigationType = useNavigationType()
   // Pages with a hero image start under the header; the rest below it.
-  const hasHero = useHasHero()
+  const hasHero = useBackdrop() !== 'page'
 
   // A newly opened page starts at its top, unless the link names a part of it,
   // which the page then scrolls to. Going back is left alone so the browser can

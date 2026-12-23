@@ -17,6 +17,8 @@ const VARIANTS = {
   cta: 'bg-gold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 hover:bg-gold-light',
   paper: 'bg-paper-ink text-paper hover:bg-paper-ink/85',
   glass: 'bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-white/20',
+  // For small buttons on pictures nothing shades, light ones too.
+  tinted: 'bg-black/55 text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-black/75',
 }
 
 const SIZES = {

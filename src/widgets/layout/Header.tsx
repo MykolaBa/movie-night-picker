@@ -1,9 +1,10 @@
 import type { RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useHeaderScroll } from '@/shared/hooks/useHeaderScroll'
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useFavorites } from '@/features/watchlist/store'
 import { useHeaderTitle } from '@/widgets/layout/headerTitle'
-import { useHasHero, useRouteHandle } from '@/widgets/layout/routeHandle'
+import { useBackdrop, useRouteHandle } from '@/widgets/layout/routeHandle'
 import { useTheme } from '@/features/theme/store'
 import { switchTheme } from '@/features/theme/switchTheme'
 import { Button } from '@/shared/ui/Button'
@@ -42,23 +43,25 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const location = useLocation()
   const isHome = location.pathname === '/'
   const { filmTitle } = useRouteHandle()
-  // Hero pictures are dark in both themes, so while the header rests on
-  // one it uses the dark colours.
-  const onDarkImage = useHasHero() && atTop
+  const backdrop = useBackdrop()
+  // From this width a banner has bars (LetterboxHero), and the header sits on
+  // the upper one, which follows the theme. On a phone it lies on the picture.
+  const hasBars = useMediaQuery('(min-width: 40rem)')
+  const onDark = atTop && (backdrop === 'dark' || (backdrop === 'banner' && !hasBars))
 
   // A page opened directly has no history entry to go back to.
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
 
   return (
     <header
-      data-theme={onDarkImage ? 'dark' : undefined}
+      data-theme={onDark ? 'dark' : undefined}
       className={`fixed inset-x-0 top-0 z-40 text-ink transition duration-300 ${
         // Tabbing into the hidden header brings it back.
         hidden && !pinned ? '-translate-y-full has-[:focus-visible]:translate-y-0' : ''
       } ${
         atTop
           ? 'border-b border-transparent'
-          : 'border-b border-line bg-bg/80 backdrop-blur-md'
+          : 'border-b border-line bg-bg/95 backdrop-blur-md'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">

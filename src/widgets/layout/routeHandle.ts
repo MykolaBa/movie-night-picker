@@ -18,14 +18,22 @@ export function useRouteHandle(): RouteHandle {
   return (matches.at(-1)?.handle ?? {}) as RouteHandle
 }
 
-export function useHasHero() {
+// What the header rests on at the top of the page: a banner in a letterbox
+// frame, a screen that is dark all over, or the page itself.
+export function useBackdrop(): 'banner' | 'dark' | 'page' {
   const { hero } = useRouteHandle()
   const hasSavedFilms = useFavorites().length > 0
   const [params] = useSearchParams()
+  const step = getStep(readEvening(params))
 
-  return (
+  if (hero === 'with-bill' && step === 'casting') {
+    return 'dark'
+  }
+
+  const hasBanner =
     hero === 'always' ||
     (hero === 'with-saved' && hasSavedFilms) ||
-    (hero === 'with-bill' && ['casting', 'bill', 'winner'].includes(getStep(readEvening(params))))
-  )
+    (hero === 'with-bill' && (step === 'bill' || step === 'winner'))
+
+  return hasBanner ? 'banner' : 'page'
 }

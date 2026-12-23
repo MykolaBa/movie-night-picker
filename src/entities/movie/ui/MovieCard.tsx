@@ -46,7 +46,7 @@ export function MovieCard({ movie, index, action, renderPreview, holdImage = fal
 
           {index !== undefined && (
             // On the image, so its colours do not follow the theme.
-            <span className="absolute left-3 top-3 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-xs text-gold ring-1 ring-white/20 backdrop-blur-md">
+            <span className="absolute left-3 top-3 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-xs text-gold ring-1 ring-white/20 backdrop-blur-md">
               {pad(index + 1)}
             </span>
           )}

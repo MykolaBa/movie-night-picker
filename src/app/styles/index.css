@@ -23,6 +23,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
+  --color-letterbox: var(--letterbox);
 }
 
 /*
@@ -58,6 +59,18 @@
   --accent-hover: #853a04;
   --on-accent: #ffffff;
   --danger: #b91c1c;
+}
+
+/*
+  The bars of a letterbox frame, by the theme of the page and not of the frame
+  itself: a black bar on a light page looks like something left behind.
+*/
+:root {
+  --letterbox: #000000;
+}
+
+:root[data-theme='light'] {
+  --letterbox: var(--bg);
 }
 
 @theme {
@@ -223,30 +236,6 @@
   from {
     opacity: 0;
     translate: 24px 0;
-  }
-}
-
-/*
-  The change of theme (features/theme/switchTheme.ts): the page in its new
-  colours is uncovered by an opening lens, over a still picture of the old one.
-*/
-:root[data-iris] {
-  &::view-transition-old(root),
-  &::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-
-  /* The page changes as one picture, the films of a duel with it. */
-  & * {
-    view-transition-name: none !important;
-  }
-
-  /* Colours are new at once; what is moving, such as a progress bar, goes on. */
-  & *,
-  & ::before,
-  & ::after {
-    transition-property: width, height, transform, translate, scale, rotate, opacity !important;
   }
 }
 

@@ -25,8 +25,8 @@ export function FavoriteButton({
   const isFavorite = useIsFavorite(movie.id)
   const label = isFavorite ? text.watchlist.remove : text.watchlist.add
   // Glass sits over a picture, where gold reads better than the theme accent.
-  const look = variant ?? (withLabel ? 'secondary' : 'glass')
-  const savedColour = look === 'glass' ? 'text-gold' : 'text-accent'
+  const look = variant ?? (withLabel ? 'secondary' : 'tinted')
+  const savedColour = look === 'secondary' ? 'text-accent' : 'text-gold'
 
   return (
     <button
