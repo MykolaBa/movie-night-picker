@@ -65,6 +65,20 @@ test('the language and the theme survive a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
+test.describe('with motion on', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('the theme changes, however fast the button is pressed', async ({ page }) => {
+    await page.goto('./watchlist')
+    await page.getByRole('button', { name: 'Switch to light theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByRole('button', { name: 'Switch to dark theme' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    // The lens is put away once it has opened.
+    await expect(page.locator('html')).not.toHaveAttribute('data-iris')
+  })
+})
+
 test.describe('for a visitor from Ukraine', () => {
   test.use({ locale: 'uk-UA', timezoneId: 'Europe/Kyiv' })
 

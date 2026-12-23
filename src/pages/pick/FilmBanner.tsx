@@ -10,12 +10,16 @@ interface Props {
   film?: { movie: MovieDetails; label: string; argument: string }
   // For a screen with nothing else on it.
   tall?: boolean
+  // The end of the game: the text comes in part by part as the bars close.
+  isFinale?: boolean
   // Buttons under the text.
   children?: ReactNode
 }
 
 // The film that matters most on the screen, in the letterbox frame.
-export function FilmBanner({ film, tall = false, children }: Props) {
+export function FilmBanner({ film, tall = false, isFinale = false, children }: Props) {
+  const part = (delay: number) =>
+    isFinale ? { className: 'animate-rise', style: { animationDelay: `${delay}ms` } } : {}
   const backdrop = film?.movie.backdropPath
 
   return (
@@ -29,17 +33,23 @@ export function FilmBanner({ film, tall = false, children }: Props) {
         {film && (
           <>
             <HeroText>
-              <MovieMeta
-                variant="eyebrow"
-                onImage
-                label={film.label}
-                facts={[formatYear(film.movie.releaseDate), formatRuntime(film.movie.runtime)]}
-                rating={film.movie.rating}
-              />
-              <h1 className="type-hero mt-1 line-clamp-3 text-balance">{film.movie.title}</h1>
-              <p className="mt-3 max-w-xl text-pretty text-lg text-white/90">{film.argument}</p>
+              <div {...part(200)}>
+                <MovieMeta
+                  variant="eyebrow"
+                  onImage
+                  label={film.label}
+                  facts={[formatYear(film.movie.releaseDate), formatRuntime(film.movie.runtime)]}
+                  rating={film.movie.rating}
+                />
+                <h1 className="type-hero mt-1 line-clamp-3 text-balance">{film.movie.title}</h1>
+              </div>
+              <div {...part(420)}>
+                <p className="mt-3 max-w-xl text-pretty text-lg text-white/90">{film.argument}</p>
+              </div>
             </HeroText>
-            <div className="mt-7 flex flex-wrap items-center gap-3">{children}</div>
+            <div {...part(560)}>
+              <div className="mt-7 flex flex-wrap items-center gap-3">{children}</div>
+            </div>
           </>
         )}
       </LetterboxHero>

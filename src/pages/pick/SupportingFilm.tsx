@@ -65,17 +65,20 @@ export function SupportingFilm({ film, argument, scenario, bill, onReplace }: Pr
         )}
       </div>
       <p className="type-label mt-3 text-accent">{text.evening.roles[role]}</p>
-      <h2 className="type-film mt-1 text-balance">
-        <Link to={`/movie/${movie.id}`} className="after:absolute after:inset-0">
-          {movie.title}
-        </Link>
-      </h2>
-      <MovieMeta
-        facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
-        rating={movie.rating}
-        className="mt-1"
-      />
-      <p className="mt-2 text-pretty text-[0.9375rem] text-ink/85">{argument}</p>
+      {/* A film that replaced another fades in together with its picture. */}
+      <div key={movie.id} className={recast.data ? 'animate-appear' : undefined}>
+        <h2 className="type-film mt-1 text-balance">
+          <Link to={`/movie/${movie.id}`} className="after:absolute after:inset-0">
+            {movie.title}
+          </Link>
+        </h2>
+        <MovieMeta
+          facts={[formatYear(movie.releaseDate), formatRuntime(movie.runtime)]}
+          rating={movie.rating}
+          className="mt-1"
+        />
+        <p className="mt-2 text-pretty text-[0.9375rem] text-ink/85">{argument}</p>
+      </div>
       <button
         type="button"
         aria-disabled={recast.isPending || isLast}

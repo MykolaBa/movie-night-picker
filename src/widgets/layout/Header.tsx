@@ -4,7 +4,8 @@ import { useHeaderScroll } from '@/shared/hooks/useHeaderScroll'
 import { useFavorites } from '@/features/watchlist/store'
 import { useHeaderTitle } from '@/widgets/layout/headerTitle'
 import { useHasHero, useRouteHandle } from '@/widgets/layout/routeHandle'
-import { toggleTheme, useTheme } from '@/features/theme/store'
+import { useTheme } from '@/features/theme/store'
+import { switchTheme } from '@/features/theme/switchTheme'
 import { Button } from '@/shared/ui/Button'
 import {
   ArrowLeftIcon,
@@ -160,7 +161,7 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={toggleTheme}
+            onClick={event => switchTheme(event.currentTarget)}
             aria-label={theme === 'dark' ? text.nav.lightTheme : text.nav.darkTheme}
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}

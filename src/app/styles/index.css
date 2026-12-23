@@ -161,6 +161,23 @@
     }
   }
 
+  /* What comes in with a new screen, one after another (see animation-delay). */
+  --animate-rise: rise 320ms var(--ease-settle) both;
+  --animate-appear: appear 180ms var(--ease-settle);
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
   /* A marker going over a new answer in the script, left to right. */
   --animate-mark: mark 200ms var(--ease-settle);
 
@@ -210,15 +227,33 @@
 }
 
 /*
-  For people who ask their system for less motion: things still fade and change
-  colour, but nothing moves or grows.
+  The change of theme (features/theme/switchTheme.ts): the page in its new
+  colours is uncovered by an opening lens, over a still picture of the old one.
 */
-@keyframes appear {
-  from {
-    opacity: 0;
+:root[data-iris] {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* The page changes as one picture, the films of a duel with it. */
+  & * {
+    view-transition-name: none !important;
+  }
+
+  /* Colours are new at once; what is moving, such as a progress bar, goes on. */
+  & *,
+  & ::before,
+  & ::after {
+    transition-property: width, height, transform, translate, scale, rotate, opacity !important;
   }
 }
 
+/*
+  For people who ask their system for less motion: things still fade and change
+  colour, but nothing moves or grows.
+*/
 @media (prefers-reduced-motion: reduce) {
   :root {
     --animate-pop: appear 180ms ease-out;
@@ -227,6 +262,7 @@
     --animate-option-in: none;
     --animate-letterbox: none;
     --animate-mark: none;
+    --animate-rise: appear 180ms ease-out both;
   }
 
   *,

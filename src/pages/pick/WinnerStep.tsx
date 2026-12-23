@@ -9,6 +9,8 @@ import type { CastFilm } from './castMember'
 import { FilmBanner } from './FilmBanner'
 
 interface Props {
+  // Reached just now, not on the way back.
+  isArriving: boolean
   scenario: Scenario
   cast: CastFilm[]
   result: DuelResult<CastFilm>
@@ -16,7 +18,14 @@ interface Props {
   onNewScript: () => void
 }
 
-export function WinnerStep({ scenario, cast, result, onBack, onNewScript }: Props) {
+export function WinnerStep({
+  isArriving,
+  scenario,
+  cast,
+  result,
+  onBack,
+  onNewScript,
+}: Props) {
   const text = useText()
   const getArgument = useArgument(scenario, cast)
   const { winner, wins } = result
@@ -24,6 +33,7 @@ export function WinnerStep({ scenario, cast, result, onBack, onNewScript }: Prop
   return (
     <FilmBanner
       tall
+      isFinale={isArriving}
       film={{
         movie: winner.movie,
         label: text.picker.pick,

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { NavigateOptions } from 'react-router-dom'
 import { useMovieDetails } from '@/entities/movie/queries'
@@ -18,6 +18,11 @@ import { ScenarioStep } from './ScenarioStep'
 import { useOwnScroll } from './useOwnScroll'
 import { WinnerStep } from './WinnerStep'
 
+// Tells the screens apart, each duel being its own.
+function getScreen(evening: Evening) {
+  return `${getStep(evening)} ${evening.moves ?? ''}`
+}
+
 // Tonight's bill: a short script of the evening, five films cast for it, and a
 // duel for those who cannot decide. Which of these is shown, and with what, is
 // all in the address (features/evening/address.ts).
@@ -33,6 +38,13 @@ export function PickPage() {
 
   const go = (next: Partial<Evening>, options?: NavigateOptions) =>
     setParams(toParams({ ...evening, ...next }), options)
+  // The screen just reached by going forward: it makes an entrance. Coming back
+  // to one does not play it again.
+  const [arrival, setArrival] = useState('')
+  const goOn = (next: Partial<Evening>, options?: NavigateOptions) => {
+    setArrival(getScreen({ ...evening, ...next }))
+    go(next, { ...options, viewTransition: true })
+  }
   const changeScript = () => go({ members: [], isCasting: false, moves: null })
   const startOver = () => go({ scenario: DEFAULT_SCENARIO, members: [], moves: null })
 
@@ -47,7 +59,8 @@ export function PickPage() {
   // Each screen starts at its top, and the keyboard and screen readers go on
   // from there: the button pressed on the one before is gone.
   const screenRef = useRef<HTMLDivElement>(null)
-  const screen = `${step} ${moves ?? ''}`
+  const screen = getScreen(evening)
+  const isArriving = arrival === screen
   const shown = useRef(screen)
 
   // Before the paint, so the new screen is never seen halfway down.
@@ -67,7 +80,7 @@ export function PickPage() {
           onCast={answers => {
             // Kept here too, for the way back.
             go({ scenario: answers }, { replace: true })
-            go({ scenario: answers, isCasting: true }, { viewTransition: true })
+            goOn({ scenario: answers, isCasting: true })
           }}
         />
       )
@@ -78,7 +91,7 @@ export function PickPage() {
         <CastingStep
           scenario={scenario}
           // In place of this screen, so Back goes to the script.
-          onDone={bill => go({ members: bill }, { replace: true, viewTransition: true })}
+          onDone={bill => goOn({ members: bill }, { replace: true })}
           onGiveTime={time => go({ scenario: { ...scenario, time } }, { replace: true })}
           onChangeScript={changeScript}
         />
@@ -102,6 +115,7 @@ export function PickPage() {
     if (!duel) {
       return (
         <BillStep
+          isArriving={isArriving}
           scenario={scenario}
           cast={cast}
           onReplace={member =>
@@ -110,7 +124,7 @@ export function PickPage() {
               { replace: true },
             )
           }
-          onDuel={() => go({ moves: '' }, { viewTransition: true })}
+          onDuel={() => goOn({ moves: '' })}
           onChangeScript={changeScript}
         />
       )
@@ -119,6 +133,7 @@ export function PickPage() {
     if ('winner' in duel) {
       return (
         <WinnerStep
+          isArriving={isArriving}
           scenario={scenario}
           cast={cast}
           result={duel}
@@ -134,7 +149,7 @@ export function PickPage() {
         cast={cast}
         duel={duel}
         // The films move from one pair to the next (index.css, "The duel").
-        onChoose={side => go({ moves: `${moves ?? ''}${side}` }, { viewTransition: true })}
+        onChoose={side => goOn({ moves: `${moves ?? ''}${side}` })}
       />
     )
   }

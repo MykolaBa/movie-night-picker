@@ -53,7 +53,7 @@ src/
 │  │                         (усе це в адресі), ChoiceGroup, TimeSlider, ScriptSheet,
 │  │                         EndingLinks
 │  ├─ where-to-watch/        WhereToWatch, region (країна), premiere, searchLinks
-│  └─ theme/                 store
+│  └─ theme/                 store, switchTheme: тема розкривається лінзою від кнопки
 │
 ├─ entities/movie/           усе про фільм
 │  ├─ model.ts               власна модель (camelCase), toSummary(), getMovieImage()

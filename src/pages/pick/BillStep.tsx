@@ -10,7 +10,12 @@ import type { CastFilm } from './castMember'
 import { FilmBanner } from './FilmBanner'
 import { SupportingFilm } from './SupportingFilm'
 
+// When each smaller film comes in, once the screen has faded in.
+const DELAYS = [120, 170, 210, 240]
+
 interface Props {
+  // Reached just now, not on the way back.
+  isArriving: boolean
   scenario: Scenario
   cast: CastFilm[]
   onReplace: (member: Member) => void
@@ -19,7 +24,14 @@ interface Props {
 }
 
 // The bill: the main role large, the rest under it.
-export function BillStep({ scenario, cast, onReplace, onDuel, onChangeScript }: Props) {
+export function BillStep({
+  isArriving,
+  scenario,
+  cast,
+  onReplace,
+  onDuel,
+  onChangeScript,
+}: Props) {
   const text = useText()
   const getArgument = useArgument(scenario, cast)
   const [lead, ...others] = cast
@@ -48,9 +60,13 @@ export function BillStep({ scenario, cast, onReplace, onDuel, onChangeScript }: 
       <Container className="py-10">
         {others.length > 0 && (
           <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
-            {others.map(film => (
+            {others.map((film, index) => (
               // By role, so replacing a film keeps the focus on its button.
-              <li key={film.role}>
+              <li
+                key={film.role}
+                className={isArriving ? 'animate-rise' : undefined}
+                style={{ animationDelay: `${DELAYS[index]}ms` }}
+              >
                 <SupportingFilm
                   film={film}
                   argument={getArgument(film)}
