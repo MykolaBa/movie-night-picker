@@ -38,7 +38,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/pick',
-            handle: { hero: 'with-mood' } satisfies RouteHandle,
+            handle: { hero: 'with-bill' } satisfies RouteHandle,
             lazy: () =>
               import('@/pages/pick/PickPage').then(module => ({
                 Component: module.PickPage,

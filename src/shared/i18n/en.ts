@@ -96,23 +96,116 @@ export const en = {
     again: 'Spin again',
     close: 'Close',
   },
-  mood: {
+  evening: {
     eyebrow: "Casting — Tonight's film",
-    title: 'What to watch tonight?',
-    question: 'What are you in the mood for?',
-    moods: {
-      laugh: 'A laugh',
-      thrill: 'A scare',
-      cozy: 'Something cozy',
-      think: 'Something to think about',
-      cry: 'A good cry',
-      action: 'Action',
+    title: 'Write the script of your evening',
+    // The button on the empty watchlist.
+    start: 'Cast a film for tonight',
+    whoQuestion: 'Who is on the sofa?',
+    who: { one: 'Just me', two: 'Two of us', pals: 'Friends', kids: 'With kids' },
+    afterQuestion: 'And after the credits?',
+    after: {
+      laugh: 'Laugh till you cry',
+      warm: 'Feel warm inside',
+      love: 'Fall in love',
+      cry: 'Cry it out',
+      puzzle: 'Google the ending',
+      rush: 'Catch your breath',
+      inspire: 'Move mountains',
+      scare: 'Sleep with the light on',
     },
-    timeQuestion: 'How much time do you have?',
-    times: { any: 'Any length', 120: 'Up to 2 hours', 90: 'Up to 1.5 hours' },
-    another: 'Another film',
-    empty: 'No film fits. Try another mood or more time.',
-    byMood: 'Pick by mood',
+    riskQuestion: 'How much of a risk?',
+    risk: { sure: 'Tried and tested', fresh: 'Something newer', odd: 'Surprise me' },
+    timeQuestion: 'How much time is there?',
+    endsBy: (time: string) => `over by ${time}`,
+    shortsOnly: 'short films tonight',
+    script: {
+      label: 'The script',
+      place: 'INT. LIVING ROOM',
+      partOfDay: { morning: 'MORNING', day: 'DAY', evening: 'EVENING', night: 'NIGHT' },
+      who: {
+        one: 'One person',
+        two: 'Two people',
+        pals: 'A group of friends',
+        kids: 'Grown-ups and children',
+      },
+      sofa: (time: string) => ` on the sofa. The clock says ${time}.`,
+      after: 'After the film they want to ',
+      risk: {
+        sure: 'Nobody is taking any chances.',
+        fresh: 'Old films are out of fashion today.',
+        odd: 'Everyone is ready for the unexpected.',
+      },
+      shorts: 'There is only time for a short.',
+      credits: 'CREDITS',
+      by: 'no later than ',
+    },
+    cast: 'Make the bill',
+    casting: 'Casting…',
+    roles: {
+      lead: 'Main role',
+      dark: 'Dark horse',
+      classic: 'Classic',
+      short: 'Short and sweet',
+      wild: 'The gamble',
+    },
+    // For the main role's argument.
+    suits: {
+      one: 'good for one',
+      two: 'good for two',
+      pals: 'good for a crowd',
+      kids: 'good with children',
+    },
+    leaves: {
+      laugh: 'a comedy',
+      warm: 'a warm one',
+      love: 'a love story',
+      cry: 'a moving one',
+      puzzle: 'one with questions at the end',
+      rush: 'a tense one',
+      inspire: 'an uplifting one',
+      scare: 'a scary one',
+    },
+    arguments: {
+      lead: (suits: string, leaves: string, end: string) =>
+        `Follows your script: ${leaves}, ${suits}. Credits at ${end}.`,
+      leadOnly: (leaves: string, end: string) =>
+        `Follows your script: ${leaves}. Credits at ${end}.`,
+      dark: (rating: string, votes: string) =>
+        `Rated ${rating}, but from only ${votes} votes on TMDB. A chance to discover something of your own.`,
+      classic: (years: number, rating: string) =>
+        `${years} years old and still rated ${rating}. Few age this well.`,
+      short: (length: string, isShortest: boolean, end: string) =>
+        `${isShortest ? 'The shortest on the bill:' : 'Only'} ${length}. At ${end} the evening is yours again.`,
+      wild: (ending: string, rating: string) =>
+        `Not about “${ending}”, but rated ${rating}. It might just be the one.`,
+    },
+    replace: 'Replace',
+    replaceFilm: (title: string) => `Replace ${title}`,
+    noMore: 'Nobody else to cast',
+    undecided: "Can't decide?",
+    duelIntro: (choices: number) =>
+      `Compare them in pairs: the better one stays, the other is out. ${choices} ${choices === 1 ? 'choice' : 'choices'}, and you have a film for tonight.`,
+    startDuel: 'Start the duel',
+    changeScript: 'Change the script',
+    newScript: 'New script',
+    backToBill: 'Back to the bill',
+    tooShort: (time: string) => `The script does not fit in ${time}`,
+    tooShortText: (ending: string, time: string, end: string) =>
+      `There is nothing for “${ending}” that short. ${time} is enough, with the credits by ${end}.`,
+    give: (time: string) => `Give it ${time}`,
+    nobody: 'Nobody fits this script',
+    nobodyText: 'Try another ending or less risk.',
+    duel: (round: number, rounds: number) => `Duel ${round} of ${rounds}`,
+    duelQuestion: 'Which do you want more?',
+    duelFirst:
+      'Choose one of the two. The other is out, and the next film on the bill comes to face your choice.',
+    duelNext: 'Your choice stays. A new rival comes out against it.',
+    duelLast: 'The last duel. Whoever wins is the film for tonight.',
+    champion: 'Winner of the last duel',
+    choose: 'This one',
+    won: (role: string, wins: number) =>
+      `${role} wins with ${wins} ${wins === 1 ? 'duel' : 'duels'}.`,
   },
   search: {
     dialog: 'Search movies',
@@ -151,7 +244,7 @@ export const en = {
   },
   units: {
     runtime: (hours: number, minutes: number) =>
-      hours ? `${hours}h ${minutes}m` : `${minutes}m`,
+      [hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' '),
   },
 }
 

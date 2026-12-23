@@ -46,7 +46,7 @@ export const movieQueries = {
       getNextPageParam: getNextPage,
     }),
 
-  // Only the films' numbers, so not in any language.
+  // Only numbers, so not in any language.
   suggestions: (criteria: SuggestionCriteria) =>
     queryOptions({
       queryKey: ['suggestions', criteria],
@@ -141,6 +141,8 @@ export function useMovieDetails(ids: number[]) {
       return {
         byId,
         isComplete: results.every(result => !result.isPending),
+        error: results.find(result => result.error)?.error ?? null,
+        refetch: () => results.forEach(result => result.error && result.refetch()),
       }
     },
   })

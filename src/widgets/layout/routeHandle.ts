@@ -1,13 +1,13 @@
 import { useMatches, useSearchParams } from 'react-router-dom'
-import { readChoice } from '@/features/mood/moods'
+import { getStep, readEvening } from '@/features/evening/address'
 import { useFavorites } from '@/features/watchlist/store'
 
 // What a route tells the layout about its page (set in app/router.tsx).
 export interface RouteHandle {
   // The page opens with a full-width picture that runs under the header.
-  // 'with-saved' only once the watchlist has films, 'with-mood' only once a
-  // mood is chosen.
-  hero?: 'always' | 'with-saved' | 'with-mood'
+  // 'with-saved' only once the watchlist has films, 'with-bill' only
+  // while the evening page shows its bill or the winner.
+  hero?: 'always' | 'with-saved' | 'with-bill'
   // The header shows the film's name instead of the site's.
   filmTitle?: boolean
 }
@@ -26,6 +26,6 @@ export function useHasHero() {
   return (
     hero === 'always' ||
     (hero === 'with-saved' && hasSavedFilms) ||
-    (hero === 'with-mood' && readChoice(params).mood !== null)
+    (hero === 'with-bill' && ['bill', 'winner'].includes(getStep(readEvening(params))))
   )
 }

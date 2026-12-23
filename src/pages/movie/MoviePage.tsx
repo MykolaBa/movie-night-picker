@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { movieQueries } from '@/entities/movie/queries'
 import { TrailerPlayer } from '@/features/video/TrailerPlayer'
 import { pickVideoKeys } from '@/features/video/pickVideoKeys'
@@ -21,6 +21,7 @@ import { getLanguage, useText } from '@/shared/i18n'
 
 const CAST_LIMIT = 12
 const TRAILER_ID = 'trailer'
+const WATCH_ID = 'watch'
 
 export function MoviePage() {
   const text = useText()
@@ -41,6 +42,17 @@ export function MoviePage() {
 
     return () => setHeaderTitle(null)
   }, [title])
+
+  // A link may lead straight to where the film can be watched. The section is
+  // there only once the film has loaded, so the browser cannot do it itself.
+  const { hash } = useLocation()
+  const isLoaded = Boolean(movie)
+
+  useEffect(() => {
+    if (isLoaded && hash === `#${WATCH_ID}`) {
+      document.getElementById(WATCH_ID)?.scrollIntoView()
+    }
+  }, [isLoaded, hash, movieId])
 
   if (isPending) {
     return (
@@ -107,7 +119,9 @@ export function MoviePage() {
           />
         </section>
 
-        <WhereToWatch movieId={movie.id} title={movie.title} />
+        <div id={WATCH_ID} className="scroll-mt-24">
+          <WhereToWatch movieId={movie.id} title={movie.title} />
+        </div>
 
         {cast.length > 0 && (
           <section>

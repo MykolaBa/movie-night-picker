@@ -1,118 +1,126 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { movieQueries } from '@/entities/movie/queries'
-import { ChoiceGroup } from '@/features/mood/ChoiceGroup'
-import { MOODS, readChoice, TIMES, toParams } from '@/features/mood/moods'
-import type { Choice } from '@/features/mood/moods'
-import { pickFilm } from '@/features/mood/pickFilm'
+import { useMovieDetails } from '@/entities/movie/queries'
+import { getStep, readEvening, toParams } from '@/features/evening/address'
+import type { Evening } from '@/features/evening/address'
+import { playDuel } from '@/features/evening/duel'
+import { DEFAULT_SCENARIO } from '@/features/evening/scenario'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { useText } from '@/shared/i18n'
-import { getScrollBehavior } from '@/shared/lib/scrollBehavior'
 import { Container } from '@/shared/ui/Container'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
-import { LetterboxHero } from '@/shared/ui/LetterboxHero'
-import { SuggestedFilm, SUGGESTION_HEIGHT } from './SuggestedFilm'
+import { BillStep } from './BillStep'
+import { DuelStep } from './DuelStep'
+import { FilmBanner } from './FilmBanner'
+import { ScenarioStep } from './ScenarioStep'
+import { WinnerStep } from './WinnerStep'
 
-// Two questions, one film: the film on top, the questions under it. The answers and the film live in the address, so
-// coming back from the film's page shows the same suggestion.
+// Tonight's bill: a short script of the evening, five films cast for it, and a
+// duel for those who cannot decide. Which of these is shown, and with what, is
+// all in the address (features/evening/address.ts).
 export function PickPage() {
   const text = useText()
-  usePageTitle(text.mood.title)
+  usePageTitle(text.evening.title)
 
-  const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
-  const { mood, time, film } = readChoice(params)
-  const [seen, setSeen] = useState<string[]>([])
+  const evening = readEvening(params)
+  const step = getStep(evening)
+  const { scenario, members, moves } = evening
 
-  const choose = (choice: Choice) => {
-    setParams(toParams(choice), { replace: true })
-    // The answer is at the top, and on a phone the questions can be below it.
-    window.scrollTo({ top: 0, behavior: getScrollBehavior() })
-  }
+  const go = (next: Partial<Evening>, options?: { replace: boolean }) =>
+    setParams(toParams({ ...evening, ...next }), options)
+  const changeScript = () => go({ members: [], moves: null })
+  const startOver = () => go({ scenario: DEFAULT_SCENARIO, members: [], moves: null })
 
-  // An address without a film asks for one; the effect below puts it there.
-  const pick = useQuery({
-    queryKey: ['pick', mood, time, seen],
-    queryFn: () => (mood ? pickFilm(queryClient, mood, time, seen) : null),
-    enabled: Boolean(mood) && !film,
-    gcTime: 0,
-    // The requests inside are retried on their own.
-    retry: false,
+  const { byId, isComplete, error, refetch } = useMovieDetails(members.map(({ id }) => id))
+  // A film removed from TMDB since the link was made is left out.
+  const cast = members.flatMap(({ role, id }) => {
+    const movie = byId.get(id)
+
+    return movie ? [{ role, movie }] : []
   })
-  const picked = pick.data
+
+  // Each screen starts at its top, and the keyboard and screen readers go on
+  // from there: the button pressed on the one before is gone.
+  const screenRef = useRef<HTMLDivElement>(null)
+  const screen = `${step} ${moves ?? ''}`
+  const shown = useRef(screen)
 
   useEffect(() => {
-    if (mood && !film && picked) {
-      setParams(toParams({ mood, time, film: picked }), { replace: true })
+    if (shown.current !== screen) {
+      shown.current = screen
+      window.scrollTo(0, 0)
+      screenRef.current?.focus({ preventScroll: true })
     }
-  }, [mood, time, film, picked, setParams])
+  }, [screen])
 
-  // The film before stays on screen until the next one is ready.
-  const details = useQuery({
-    ...movieQueries.detail(film ?? ''),
-    enabled: Boolean(film),
-    placeholderData: keepPreviousData,
-  })
-
-  const error = film ? details.error : pick.error
-  const isEmpty = !film && picked === null && Boolean(mood)
-  const isLoading = !film || details.isPlaceholderData || details.isPending
-  const movie = details.data
-
-  const showNext = () => {
-    if (film) {
-      setSeen(current => [...current, film])
-      choose({ mood, time, film: null })
+  const renderStep = () => {
+    if (step === 'scenario') {
+      return (
+        <ScenarioStep
+          initial={scenario}
+          onAnswer={answers => go({ scenario: answers }, { replace: true })}
+          onCast={(answers, bill) => go({ scenario: answers, members: bill, moves: null })}
+        />
+      )
     }
+
+    if (!isComplete) {
+      return step === 'duel' ? null : <FilmBanner />
+    }
+
+    const duel = moves === null ? null : playDuel(cast, moves)
+
+    if (cast.length === 0 || (moves !== null && !duel)) {
+      return (
+        <Container className="pb-10 pt-28">
+          <ErrorMessage error={error ?? new Error('No films')} onRetry={refetch} />
+        </Container>
+      )
+    }
+
+    if (!duel) {
+      return (
+        <BillStep
+          scenario={scenario}
+          cast={cast}
+          onReplace={member =>
+            go(
+              { members: members.map(item => (item.role === member.role ? member : item)) },
+              { replace: true },
+            )
+          }
+          onDuel={() => go({ moves: '' })}
+          onChangeScript={changeScript}
+        />
+      )
+    }
+
+    if ('winner' in duel) {
+      return (
+        <WinnerStep
+          scenario={scenario}
+          cast={cast}
+          result={duel}
+          onBack={() => go({ moves: null })}
+          onNewScript={startOver}
+        />
+      )
+    }
+
+    return (
+      <DuelStep
+        scenario={scenario}
+        cast={cast}
+        duel={duel}
+        onChoose={side => go({ moves: `${moves ?? ''}${side}` })}
+      />
+    )
   }
 
   return (
-    <>
-      {mood && !error && !isEmpty && movie && (
-        <SuggestedFilm movie={movie} isLoading={isLoading} onNext={showNext} />
-      )}
-
-      {/* The same dark frame while there is no film to show in it. */}
-      {mood && (error || isEmpty || !movie) && (
-        <div data-theme="dark">
-          <LetterboxHero height={SUGGESTION_HEIGHT}>
-            {error && (
-              <ErrorMessage
-                error={error}
-                onRetry={() => (film ? details.refetch() : pick.refetch())}
-              />
-            )}
-            {!error && isEmpty && <h1 className="max-w-xl text-lg">{text.mood.empty}</h1>}
-          </LetterboxHero>
-        </div>
-      )}
-
-      {/* Says the new film's name to screen readers. */}
-      <p role="status" className="sr-only">
-        {mood && movie && !isLoading && `${text.picker.pick}: ${movie.title}`}
-      </p>
-
-      <Container className={mood ? 'py-10' : 'pb-10 pt-6'}>
-        {!mood && <h1 className="type-section mb-6">{text.mood.title}</h1>}
-
-        <div className="flex flex-wrap gap-x-16 gap-y-6">
-          <ChoiceGroup
-            label={text.mood.question}
-            value={mood}
-            onChange={value => choose({ mood: value, time, film: null })}
-            options={MOODS.map(value => ({ value, label: text.mood.moods[value] }))}
-          />
-          {mood && (
-            <ChoiceGroup
-              label={text.mood.timeQuestion}
-              value={time}
-              onChange={value => choose({ mood, time: value, film: null })}
-              options={TIMES.map(value => ({ value, label: text.mood.times[value] }))}
-            />
-          )}
-        </div>
-      </Container>
-    </>
+    <div ref={screenRef} tabIndex={-1} className="outline-none">
+      {renderStep()}
+    </div>
   )
 }

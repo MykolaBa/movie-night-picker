@@ -9,13 +9,13 @@ import {
   watchOptionsSchema,
   watchRegionsSchema,
 } from './dto'
-import type { DiscoverFilters, MoviesPage, SuggestionCriteria } from './model'
+import type { DiscoverFilters, MoviesPage, Suggestion, SuggestionCriteria } from './model'
 
 // TMDB never serves pages beyond 500, whatever totalPages says.
 const MAX_PAGE = 500
 
-// Suggestions come from this many pages of the most popular matches.
-const SUGGESTION_PAGES = 3
+// Suggestions come from this many pages of the best known matches.
+const SUGGESTION_PAGES = 2
 // Newer films are mostly still in cinemas only, no use for a night at home.
 const HOME_RELEASE_DAYS = 90
 
@@ -101,32 +101,45 @@ export function discoverMovies(
   return getMoviesPage('/discover/movie', params, signal)
 }
 
-// Numbers of well-rated films that fit the criteria and are old enough to be
-// watched at home. TMDB's length filter is loose: check each film's runtime.
+// The best known films that fit the criteria and are old enough to be watched
+// at home. TMDB's length filter is loose: check each film's runtime.
 export async function getSuggestions(
-  { genres, without, keywords, maxRuntime }: SuggestionCriteria,
+  criteria: SuggestionCriteria,
   signal?: AbortSignal,
-) {
+): Promise<Suggestion[]> {
+  const { genres, matchAll, without, keywords, length, minRating, votes, released } = criteria
   const newest = new Date(Date.now() - HOME_RELEASE_DAYS * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10)
   const params: Record<string, string> = {
     include_adult: 'false',
-    sort_by: 'popularity.desc',
+    sort_by: 'vote_count.desc',
     // In TMDB's lists "|" means "or", a comma "and".
-    with_genres: genres.join('|'),
+    with_genres: genres.join(matchAll ? ',' : '|'),
     without_genres: without.join(),
-    'vote_average.gte': '6.5',
-    'vote_count.gte': '500',
-    'primary_release_date.lte': newest.toISOString().slice(0, 10),
-    // Leaves out short films.
-    'with_runtime.gte': '60',
+    'vote_average.gte': String(minRating),
+    'vote_count.gte': String(votes.min),
+    'with_runtime.gte': String(length.min),
+    'with_runtime.lte': String(length.max),
+    'primary_release_date.lte': released?.to ? `${released.to}-12-31` : newest,
   }
 
   if (keywords) {
     params.with_keywords = keywords.join('|')
   }
 
-  if (maxRuntime) {
-    params['with_runtime.lte'] = String(maxRuntime)
+  if (votes.max) {
+    params['vote_count.lte'] = String(votes.max)
+  }
+
+  if (released?.from) {
+    params['primary_release_date.gte'] = `${released.from}-01-01`
+  }
+
+  if (criteria.forChildren) {
+    // American ratings: the only ones TMDB has for nearly every film.
+    params.certification_country = 'US'
+    params['certification.lte'] = 'PG'
   }
 
   const getPage = (page: number) =>
@@ -139,10 +152,9 @@ export async function getSuggestions(
       (_, index) => getPage(index + 2),
     ),
   )
+  const films = [first, ...rest].flatMap(page => page.results)
 
-  return [
-    ...new Set([first, ...rest].flatMap(page => page.results.map(movie => movie.id))),
-  ]
+  return [...new Map(films.map(({ id, genreIds }) => [id, { id, genreIds }])).values()]
 }
 
 export function searchMovies(

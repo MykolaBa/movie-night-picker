@@ -40,6 +40,16 @@ export function formatRating(
     : null
 }
 
+// The time on the clock: "21:40".
+export function formatTime(date: Date, language: Language = getLanguage()) {
+  return date.toLocaleTimeString(LOCALES[language], { hour: '2-digit', minute: '2-digit' })
+}
+
+// 5487 → "5,487", «5 487».
+export function formatCount(count: number, language: Language = getLanguage()) {
+  return count.toLocaleString(LOCALES[language])
+}
+
 // "2026-11-19" → "19 November", «19 листопада»; with the year when it is not
 // this one.
 export function formatDay(date: string, language: Language = getLanguage()) {

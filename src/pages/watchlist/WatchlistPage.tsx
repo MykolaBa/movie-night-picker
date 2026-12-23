@@ -112,7 +112,7 @@ export function WatchlistPage() {
       >
         <div className="flex flex-wrap justify-center gap-3">
           <Link to="/pick" className={buttonStyles()}>
-            {text.mood.byMood}
+            {text.evening.start}
           </Link>
           <Link to="/" className={buttonStyles({ variant: 'secondary' })}>
             {text.errors.browse}

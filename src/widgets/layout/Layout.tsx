@@ -13,19 +13,20 @@ export function Layout() {
   const text = useText()
   const searchButtonRef = useRef<HTMLButtonElement>(null)
   const mainRef = useRef<HTMLElement>(null)
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const search = useSearchPanel()
   const navigationType = useNavigationType()
   // Pages with a hero image start under the header; the rest below it.
   const hasHero = useHasHero()
 
-  // A newly opened page starts at its top. Going back is left alone so the
-  // browser can return to where the reader was.
+  // A newly opened page starts at its top, unless the link names a part of it,
+  // which the page then scrolls to. Going back is left alone so the browser can
+  // return to where the reader was.
   useEffect(() => {
-    if (navigationType !== 'POP') {
+    if (navigationType !== 'POP' && !hash) {
       window.scrollTo(0, 0)
     }
-  }, [pathname, navigationType])
+  }, [pathname, hash, navigationType])
 
   // Opening a page removes the link that had focus. Carry on from the start of
   // the new page, not of the document, as a full page load would let a screen

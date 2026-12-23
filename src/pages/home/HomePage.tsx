@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { DEFAULT_FILTERS } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
-import { MoodLinks } from '@/features/mood/MoodLinks'
+import { EndingLinks } from '@/features/evening/EndingLinks'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { HERO_HEIGHT, HeroVideo } from '@/pages/home/HeroVideo'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
@@ -55,8 +55,8 @@ export function HomePage() {
 
       <Container className="py-10">
         <section className="mb-14">
-          <SectionHeading eyebrow={text.mood.eyebrow} title={text.mood.question} />
-          <MoodLinks />
+          <SectionHeading eyebrow={text.evening.eyebrow} title={text.evening.afterQuestion} />
+          <EndingLinks />
         </section>
 
         <SectionHeading eyebrow={text.home.popularEyebrow} title={text.home.popular} />

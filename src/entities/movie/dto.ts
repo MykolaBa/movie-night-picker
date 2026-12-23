@@ -203,6 +203,7 @@ export const movieDetailsSchema = v.pipe(
   v.object({
     ...movieFields,
     tagline: text,
+    vote_count: score,
     runtime: v.optional(v.nullable(v.number()), null),
     genres: list(genre),
     credits: v.optional(v.object({ cast: list(castMember), crew: list(crewMember) }), {}),
@@ -222,6 +223,7 @@ export const movieDetailsSchema = v.pipe(
         title: (isUntranslated(raw) && english?.title) || raw.title,
         overview: raw.overview || english?.overview || '',
         tagline: raw.tagline || english?.tagline || '',
+        votes: raw.vote_count,
         runtime: raw.runtime,
         genres: raw.genres,
         cast: raw.credits.cast,

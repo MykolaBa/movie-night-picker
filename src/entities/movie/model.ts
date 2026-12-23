@@ -73,6 +73,8 @@ export interface WatchOptions {
 
 export interface MovieDetails extends MovieSummary {
   tagline: string
+  // How many people the rating comes from.
+  votes: number
   runtime: number | null
   genres: Genre[]
   cast: CastMember[]
@@ -99,14 +101,27 @@ export const DEFAULT_FILTERS: DiscoverFilters = {
 
 // What a suggested film should be like. Genres and keywords are TMDB's numbers.
 export interface SuggestionCriteria {
-  // Any one of these.
+  // Any one of these, or every one with matchAll. Empty means any genre.
   genres: number[]
+  matchAll?: boolean
   // None of these.
   without: number[]
   // At least one of these, when given.
   keywords?: number[]
   // In minutes.
-  maxRuntime?: number
+  length: { min: number; max: number }
+  minRating: number
+  // How many people have rated it.
+  votes: { min: number; max?: number }
+  // Years, both included.
+  released?: { from?: number; to?: number }
+  // Only films rated for children, where TMDB knows the rating.
+  forChildren?: boolean
+}
+
+export interface Suggestion {
+  id: number
+  genreIds: number[]
 }
 
 // Only the summary fields, so a full details object is never stored or

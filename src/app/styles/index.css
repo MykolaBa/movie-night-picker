@@ -68,6 +68,11 @@
   --color-gold: #f5b83d;
   --color-gold-light: #ffcd66;
 
+  /* The script on the evening page: a sheet of paper in both themes. */
+  --color-paper: #efe9db;
+  --color-paper-ink: #1c1a16;
+  --color-paper-mark: #f3d08b;
+
   --animate-pop: pop 180ms ease-out;
 
   /*
@@ -206,6 +211,60 @@
 
   &::-webkit-scrollbar-thumb {
     border: 0;
+  }
+}
+
+/*
+  A range slider in the site's colours. --filled is how much of it is behind
+  the thumb; Firefox works that out by itself.
+*/
+@utility slider {
+  appearance: none;
+  height: 2.75rem;
+  background: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--filled),
+      var(--line) var(--filled)
+    );
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    margin-top: -0.6875rem;
+    border: 5px solid var(--bg);
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  &::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 5px solid var(--bg);
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
   }
 }
 

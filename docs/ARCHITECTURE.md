@@ -32,7 +32,8 @@ src/
 ├─ pages/                    сторінки: компонують блоки нижчих шарів
 │  ├─ home/                  HomePage, HeroVideo
 │  ├─ movie/                 MoviePage, MovieHero, CastStrip
-│  ├─ pick/                  PickPage (два запитання), SuggestedFilm
+│  ├─ pick/                  PickPage і її екрани: ScenarioStep, BillStep
+│  │                         (+SupportingFilm), DuelStep, WinnerStep; FilmBanner
 │  ├─ watchlist/             WatchlistPage, ProgrammeRow
 │  └─ not-found/             NotFoundPage
 │
@@ -46,7 +47,11 @@ src/
 │  │                         PickerReel, sortWatchlist
 │  ├─ video/                 youtube, YouTubePlayer, TrailerPlayer, MovieCardVideo,
 │  │                         useMovieVideo, pickVideoKeys
-│  ├─ mood/                  moods (настрій → критерії), pickFilm, ChoiceGroup, MoodLinks
+│  ├─ evening/               «Афіша вечора»: scenario (відповіді), roles, criteria
+│  │                         (сценарій і роль → пошук у TMDB), castBill (добір фільмів),
+│  │                         argument (чому цей фільм), duel (правила гри), address
+│  │                         (усе це в адресі), ChoiceGroup, TimeSlider, ScriptSheet,
+│  │                         EndingLinks
 │  ├─ where-to-watch/        WhereToWatch, region (країна), premiere, searchLinks
 │  └─ theme/                 store
 │
@@ -102,10 +107,15 @@ flowchart LR
   англійську. Українські трейлери йдуть першими, якщо вони є.
 - **Стан пошуку** живе в адресі: кнопка «Назад» повертає відкриту панель з тими
   самими фільтрами.
-- **Підбір за настроєм.** `moods.ts` описує кожен настрій жанрами й ключовими
-  словами TMDB. `pickFilm` бере випадковий фільм із 60 найпопулярніших і сам
-  перевіряє тривалість: фільтр TMDB пропускає фільми, довші на годину й більше.
-  Настрій, час і фільм лежать в адресі (`/pick?mood=cozy&time=90&film=…`).
+- **Афіша вечора.** `criteria.ts` перетворює сценарій і роль на пошук у TMDB
+  (жанри, ключові слова, тривалість, оцінка, кількість голосів, роки). `castBill`
+  бере для кожної ролі випадковий фільм зі знайдених і сам перевіряє тривалість:
+  фільтр TMDB пропускає фільми, довші на годину й більше. Якщо на головну роль
+  нікого немає, він шукає, скільки часу вистачило б.
+- **Дуель** не має власного стану: `playDuel(фільми, ходи)` щоразу обчислює її з
+  рядка на кшталт `01`. Сценарій, афіша й ходи лежать в адресі
+  (`/pick?who=two&after=love&time=120&films=lead-…_dark-…&duel=01`), тож кнопка
+  «Назад» скасовує хід, а посиланням можна поділитися.
 - **Сторінка про себе** повідомляє через `handle` маршруту: чи є в неї банер, чи
   показувати назву фільму в шапці. `Layout` і `Header` більше не перевіряють шляхи.
 

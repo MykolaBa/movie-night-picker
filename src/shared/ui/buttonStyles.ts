@@ -15,6 +15,7 @@ const VARIANTS = {
   // Fixed colours: for buttons over a picture, which is dark in both themes.
   'ghost-on-image': 'text-white/60 hover:text-white',
   cta: 'bg-gold text-black shadow-[0_8px_30px_-8px] shadow-gold/60 hover:bg-gold-light',
+  paper: 'bg-paper-ink text-paper hover:bg-paper-ink/85',
   glass: 'bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-white/20',
 }
 

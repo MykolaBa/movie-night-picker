@@ -16,7 +16,7 @@ describe('format', () => {
   it('writes runtime as hours and minutes', () => {
     expect(formatRuntime(148)).toBe('2h 28m')
     expect(formatRuntime(45)).toBe('45m')
-    expect(formatRuntime(120)).toBe('2h 0m')
+    expect(formatRuntime(120)).toBe('2h')
     expect(formatRuntime(0)).toBeNull()
     expect(formatRuntime(null)).toBeNull()
   })

@@ -17,9 +17,12 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Hero reel.** The home page plays trailers of six popular films one after
   another, with a progress reel. It pauses when scrolled out of view and shows
   a still image for people who prefer reduced motion.
-- **Pick by mood and time.** Two questions, one film: a well-rated one that fits
-  the mood, has been out long enough to watch at home, and is really as short as
-  asked (TMDB's own length filter is loose, so every film is checked).
+- **Tonight's bill.** Three questions and a time slider write the script of the
+  evening; up to five films are cast for it, each in a role (main role, dark
+  horse, classic, short, gamble) and with a reason taken from its data. Can't
+  decide? The films meet in a duel, two at a time, until one is left. The whole
+  game is in the URL, so the Back button takes a choice back. TMDB's own length
+  filter is loose, so every film's length is checked.
 - **Search and filters.** Search by title, filter by genre and year, sort by
   popularity, rating or release date. Filters live in the URL, so the browser's
   Back button returns to the same results and a link can be shared.
@@ -37,15 +40,15 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Dark and light themes**, picked from the system setting and remembered.
 - **Works on phones** from 375 px wide.
 
-| Pick by mood and time | Film page |
+| Tonight's bill | Film page |
 | --- | --- |
-| ![Two questions under the suggested film](docs/screenshots/pick.jpg) | ![Film page with poster and trailer button](docs/screenshots/movie.jpg) |
+| ![Five films in their roles, each with a reason](docs/screenshots/pick.jpg) | ![Film page with poster and trailer button](docs/screenshots/movie.jpg) |
 | **Where to watch** | **Search** |
 | ![Services that have the film, by country](docs/screenshots/watch.jpg) | ![Search panel with filters and results](docs/screenshots/search.jpg) |
 | **Watchlist** | **Pick for me** |
 | ![Watchlist with running order and total time](docs/screenshots/watchlist.jpg) | ![The reel has picked a film](docs/screenshots/picker.jpg) |
 | **Popular films** | **Light theme** |
-| ![Mood picker and grid of film cards](docs/screenshots/grid.jpg) | ![Film page in the light theme](docs/screenshots/movie-light.jpg) |
+| ![Links into the evening script and a grid of film cards](docs/screenshots/grid.jpg) | ![Film page in the light theme](docs/screenshots/movie-light.jpg) |
 
 The same film page in Ukrainian:
 
@@ -53,7 +56,7 @@ The same film page in Ukrainian:
 
 <p align="center">
   <img src="docs/screenshots/mobile.jpg" alt="Home page on a phone" width="300">
-  <img src="docs/screenshots/mobile-pick.jpg" alt="Picking by mood on a phone" width="300">
+  <img src="docs/screenshots/mobile-pick.jpg" alt="Writing the script of the evening on a phone" width="300">
 </p>
 
 ## Tech stack
@@ -81,7 +84,7 @@ src/
 ├─ app/        router, entry point, global styles
 ├─ pages/      home, movie, pick, watchlist, not-found
 ├─ widgets/    layout, header, movie grid
-├─ features/   search, mood, where-to-watch, watchlist, video, theme
+├─ features/   search, evening, where-to-watch, watchlist, video, theme
 ├─ entities/   movie: model, API schemas, requests, cards
 └─ shared/     UI kit, hooks, utilities; knows nothing about films
 ```
@@ -111,7 +114,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **45 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **58 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.

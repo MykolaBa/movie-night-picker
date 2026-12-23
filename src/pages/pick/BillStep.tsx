@@ -1,0 +1,89 @@
+import { Link } from 'react-router-dom'
+import type { Member } from '@/features/evening/castBill'
+import type { Scenario } from '@/features/evening/scenario'
+import { useText } from '@/shared/i18n'
+import { Button } from '@/shared/ui/Button'
+import { buttonStyles } from '@/shared/ui/buttonStyles'
+import { Container } from '@/shared/ui/Container'
+import { useArgument } from './castMember'
+import type { CastFilm } from './castMember'
+import { FilmBanner } from './FilmBanner'
+import { SupportingFilm } from './SupportingFilm'
+
+interface Props {
+  scenario: Scenario
+  cast: CastFilm[]
+  onReplace: (member: Member) => void
+  onDuel: () => void
+  onChangeScript: () => void
+}
+
+// The bill: the main role large, the rest under it.
+export function BillStep({ scenario, cast, onReplace, onDuel, onChangeScript }: Props) {
+  const text = useText()
+  const getArgument = useArgument(scenario, cast)
+  const [lead, ...others] = cast
+
+  if (!lead) {
+    return null
+  }
+
+  return (
+    <>
+      <FilmBanner
+        film={{
+          movie: lead.movie,
+          label: text.evening.roles[lead.role],
+          argument: getArgument(lead),
+        }}
+      >
+        <Link
+          to={`/movie/${lead.movie.id}`}
+          className={buttonStyles({ variant: 'cta', size: 'lg' })}
+        >
+          {text.picker.watch}
+        </Link>
+      </FilmBanner>
+
+      <Container className="py-10">
+        {others.length > 0 && (
+          <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+            {others.map(film => (
+              // By role, so replacing a film keeps the focus on its button.
+              <li key={film.role}>
+                <SupportingFilm
+                  film={film}
+                  argument={getArgument(film)}
+                  scenario={scenario}
+                  bill={cast}
+                  onReplace={onReplace}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-8">
+          {others.length > 0 && (
+            <div className="max-w-2xl">
+              <h2 className="type-section">{text.evening.undecided}</h2>
+              <p className="mt-1 text-pretty text-ink/85">
+                {text.evening.duelIntro(others.length)}
+              </p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-3">
+            {others.length > 0 && (
+              <Button size="lg" onClick={onDuel}>
+                {text.evening.startDuel}
+              </Button>
+            )}
+            <Button variant="secondary" size="lg" onClick={onChangeScript}>
+              {text.evening.changeScript}
+            </Button>
+          </div>
+        </div>
+      </Container>
+    </>
+  )
+}
