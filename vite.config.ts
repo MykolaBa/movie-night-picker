@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the site from /movie-night-picker/, not the domain
   // root. The dev server keeps working at /.
-  base: command === 'build' ? '/movie-night-picker/' : '/',
+  base: command === 'build' || isPreview ? '/movie-night-picker/' : '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     // "@/shared/ui/Button" instead of "../../shared/ui/Button".

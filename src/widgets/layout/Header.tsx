@@ -128,7 +128,8 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             }
           >
             <BookmarkIcon className="text-lg" />
-            <span className="hidden sm:inline">{text.nav.watchlist}</span>
+            {/* Phones show the icon alone, but screen readers still need the name. */}
+            <span className="max-sm:sr-only">{text.nav.watchlist}</span>
             {favoritesCount > 0 && (
               // A counter in the timecode style: two digits, outlined.
               <span

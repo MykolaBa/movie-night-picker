@@ -43,8 +43,32 @@ jobs:
         with:
           path: dist
 
+  # Uses the site as a visitor would, in Chrome, Firefox and Safari's engine.
+  # Films come from a stand-in for TMDB, so no key is needed.
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      - run: npm run test:e2e
+
+      # What the browser showed at each step of the tests that failed.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+
   deploy:
-    needs: build
+    needs: [build, browsers]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

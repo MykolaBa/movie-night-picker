@@ -12,7 +12,7 @@
 | Серверний стан | TanStack Query 5, фабрика `queryOptions` |
 | Клієнтський стан | `createStore()` на `useSyncExternalStore` |
 | Дані | TMDB API (фільми), YouTube IFrame API (трейлери) |
-| Якість | oxlint, Vitest (`npm test`) |
+| Якість | oxlint, Vitest (`npm test`), Playwright і axe (`npm run test:e2e`) |
 
 ## 2. Структура
 
@@ -76,6 +76,22 @@ src/
 
 Тести лежать поруч із кодом: `format.test.ts`, `createStore.test.ts`,
 `filters.test.ts`, `pickVideoKeys.test.ts`, `sortWatchlist.test.ts`.
+
+Тести в браузерах лежать окремо, бо перевіряють сайт цілком, а не один файл:
+
+```
+e2e/
+├─ tmdb.ts                   підставний TMDB: вигадані фільми у форматі справжнього API
+├─ test.ts                   спільне для всіх: підставний TMDB, жодних помилок на сторінці
+├─ browse.e2e.ts             головна, сторінка фільму, мова й тема, помилки
+├─ search.e2e.ts             пошук і фільтри, зокрема самою клавіатурою
+├─ watchlist.e2e.ts          список і «Обери за мене»
+├─ evening.e2e.ts            «Афіша вечора» від сценарію до переможця
+└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на десяти екранах
+```
+
+Вони йдуть проти продакшн-збірки в Chrome, Firefox і WebKit (рушій Safari). Без них
+сайт не публікується. Чого вони не бачать: справжнього TMDB, YouTube і справжніх телефонів.
 
 ## 3. Як ходять дані
 
@@ -151,7 +167,8 @@ react-router 90 KB, TanStack Query 37 KB, valibot 5 KB, власний код б
 
 - ✅ **Адаптер TMDB і перевірка схемою** зроблено: `entities/movie/dto.ts`,
   `features/watchlist/storage.ts` (valibot). Фільтри з адреси перевіряє `readFilters`.
-- 🟡 **Тести компонентів.** Testing Library + MSW для `SearchPanel`, `WatchlistPage`.
+- ✅ **Тести в браузерах** зроблено: `e2e/` (Playwright). Окремі тести компонентів
+  після цього майже нічого не додадуть.
 - 🟡 **Межі шарів лінтером.** Зараз правило «тільки вниз» тримається на дисципліні.
 - 🟢 **Розмір бандла.** Лінивий `YouTubePlayer` не дасть виграшу: головна грає
   трейлер одразу. `PickerReel` уже в лінивому чанку вішліста. Помітно менше могли б
@@ -160,4 +177,4 @@ react-router 90 KB, TanStack Query 37 KB, valibot 5 KB, власний код б
 - 🟢 **Прокрутка.** Лишився власний ефект у `Layout`, а не `ScrollRestoration`:
   той з ключем за замовчуванням скидав би прокрутку при відкритті пошуку
   (пошук теж додає запис в історію).
-- 🟢 Prettier, pre-commit перевірки, CI.
+- 🟢 Prettier, pre-commit перевірки.

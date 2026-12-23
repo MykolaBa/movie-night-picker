@@ -70,7 +70,7 @@ The same film page in Ukrainian:
 | Server state | TanStack Query 5 |
 | Validation | Valibot |
 | Client state | Small stores on `useSyncExternalStore` |
-| Tests | Vitest |
+| Tests | Vitest, Playwright, axe |
 | Lint | Oxlint |
 | Data | TMDB API, YouTube IFrame API |
 
@@ -114,7 +114,10 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **58 tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **37 browser tests** use the built site as a visitor would. 17 of them run in
+  Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 20
+  check ten screens in both themes against the WCAG 2.2 AA rules axe can test.
+- **58 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
 - **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
   own cached file and 16 KB of app code. Film and watchlist pages add about
   3 KB each when opened.
@@ -153,14 +156,19 @@ You need Node.js 20.19+ or 22.12+ and a free TMDB API key.
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm test` | Run the tests once |
-| `npm run test:watch` | Run the tests on every change |
+| `npm test` | Run the unit tests once |
+| `npm run test:watch` | Run the unit tests on every change |
+| `npm run test:e2e` | Build the site and run the browser tests |
 | `npm run lint` | Lint the code |
+
+The browser tests need their browsers downloaded once, with
+`npx playwright install`. They need no TMDB key: the films come from
+[a small stand-in](e2e/tmdb.ts).
 
 ### Deployment
 
 Every push to `main` runs [a GitHub Actions workflow](.github/workflows/deploy.yml)
-that lints, tests and builds the app, then publishes it to GitHub Pages. The
+that lints, tests and builds the app and runs the browser tests, then publishes it to GitHub Pages. The
 TMDB key comes from the repository secret `VITE_TMDB_API_KEY`. Pages has no
 URL rewrites, so the workflow also copies `index.html` to `404.html`; that lets
 direct links such as `/movie/603` open the app.

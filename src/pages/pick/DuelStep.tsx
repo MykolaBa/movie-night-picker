@@ -78,10 +78,10 @@ export function DuelStep({ scenario, cast, duel, onChoose }: Props) {
                 <button
                   type="button"
                   onClick={() => onChoose(side)}
+                  aria-label={`${text.evening.choose}: ${movie.title}`}
                   className={buttonStyles({ variant: 'cta', className: 'mt-3 sm:mt-5' })}
                 >
                   {text.evening.choose}
-                  <span className="sr-only">: {movie.title}</span>
                   <span aria-hidden="true" className="absolute -inset-[100vmax] z-10" />
                 </button>
               </div>
