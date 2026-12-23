@@ -1,14 +1,25 @@
-// Draws the shutter of a camera over the whole window: metal blades that slide
-// over one another and leave an opening in the middle, like the one in the logo.
+// The shutter of a camera, made of glass: blades that lie round an opening,
+// each over the next one, like those in the logo.
 
 const BLADES = 6
 const SECTOR = (2 * Math.PI) / BLADES
-// How far the opening turns between open and closed, in radians.
-const TWIST = 1.5
-// The width of the shadow a blade throws on what lies under it.
-const SHADOW = 34
-// Where the light on the metal comes from: above, a little to the left.
+// The width of the shadow the blades throw into the opening.
+const SHADOW = 46
+// Where the light on the glass comes from: above, a little to the left.
 const LIGHT = -2
+// Points on each side of the opening; its sides are slightly curved.
+const SIDE_POINTS = 5
+
+export interface Shutter {
+  // The middle of the opening, and how far its corners are from there.
+  x: number
+  y: number
+  opening: number
+  // How far the blades have turned, in radians.
+  turn: number
+  // How far from the middle the blades must stretch to cover the window.
+  reach: number
+}
 
 // The edge of a blade is an arc of a large circle. It starts at a corner of
 // the opening, runs along its side to the next corner and on beyond the window.
@@ -22,139 +33,115 @@ interface Edge {
   end: number
 }
 
-// The edge that starts at the corner lying at `angle`; (0, 0) is the middle.
-function getEdge(opening: number, reach: number, angle: number): Edge {
+function getEdges({ x, y, opening, turn, reach }: Shutter): Edge[] {
   const radius = reach * 1.1
-  // Half of the angle at which the side of the opening is seen from the
-  // middle of the large circle.
+  // Half of the angle that a side of the opening takes on the large circle.
   const half = Math.asin((opening * Math.sin(SECTOR / 2)) / radius)
-  const start = angle + SECTOR / 2 - half
 
-  return {
-    x: opening * Math.cos(angle) - radius * Math.cos(start),
-    y: opening * Math.sin(angle) - radius * Math.sin(start),
-    radius,
-    start,
-    corner: start + 2 * half,
-    end: start + 2 * half + (reach * 1.6) / radius,
-  }
+  return Array.from({ length: BLADES }, (_, blade) => {
+    const angle = turn + blade * SECTOR
+    const start = angle + SECTOR / 2 - half
+
+    return {
+      x: x + opening * Math.cos(angle) - radius * Math.cos(start),
+      y: y + opening * Math.sin(angle) - radius * Math.sin(start),
+      radius,
+      start,
+      corner: start + 2 * half,
+      end: start + 2 * half + (reach * 1.6) / radius,
+    }
+  })
 }
 
-const grey = (light: number) => {
-  const value = Math.round(light)
+// The opening as a CSS shape, to show the new page through.
+export function getOpening(shutter: Shutter) {
+  const points = getEdges(shutter).flatMap(({ x, y, radius, start, corner }) =>
+    Array.from({ length: SIDE_POINTS }, (_, point) => {
+      const angle = start + ((corner - start) * point) / SIDE_POINTS
 
-  return `rgb(${value} ${value} ${value + 5})`
-}
-
-// `openness` goes from 1, nothing to be seen, to 0, closed.
-export function drawShutter(
-  context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  openness: number,
-) {
-  const half = Math.hypot(width, height) / 2
-  // Far enough for the sides of the opening, not only its corners.
-  const opening = (half / Math.cos(SECTOR / 2)) * openness
-  const angles = Array.from(
-    { length: BLADES },
-    (_, blade) => (1 - openness) * TWIST + blade * SECTOR,
+      return `${(x + radius * Math.cos(angle)).toFixed(1)}px ${(y + radius * Math.sin(angle)).toFixed(1)}px`
+    }),
   )
-  const edges = angles.map(angle => getEdge(opening, half * 2, angle))
 
-  context.save()
-  context.translate(width / 2, height / 2)
+  return `polygon(${points.join(', ')})`
+}
 
-  // Each blade lies between its own edge and that of the blade before.
-  angles.forEach((angle, blade) => {
-    const own = edges[blade]
+// Draws the glass over the old page. `strength` goes from 0, clear, to 1.
+export function drawBlades(context: CanvasRenderingContext2D, shutter: Shutter, strength: number) {
+  const { x, y, opening, turn, reach } = shutter
+  const edges = getEdges(shutter)
+
+  // Each blade lies between its own edge and that of the blade before, and
+  // is lighter or darker than the page by the way it faces the light.
+  edges.forEach((own, blade) => {
     const above = edges.at(blade - 1)
 
-    if (!own || !above) {
+    if (!above) {
       return
     }
 
-    // Brushed metal: each blade catches the light by the way it faces.
-    const facing = (1 + Math.cos(angle + SECTOR - LIGHT)) / 2
-    const x = opening * Math.cos(angle)
-    const y = opening * Math.sin(angle)
-    const metal = context.createLinearGradient(
-      x,
-      y,
-      x + half * Math.cos(angle + 0.66),
-      y + half * Math.sin(angle + 0.66),
+    const angle = turn + blade * SECTOR
+    const facing = Math.cos(angle + SECTOR - LIGHT)
+    const tint = facing > 0 ? '255 255 255' : '0 0 0'
+    const fromX = x + opening * Math.cos(angle)
+    const fromY = y + opening * Math.sin(angle)
+    const glass = context.createLinearGradient(
+      fromX,
+      fromY,
+      fromX + reach * 0.45 * Math.cos(angle + 0.66),
+      fromY + reach * 0.45 * Math.sin(angle + 0.66),
     )
 
-    metal.addColorStop(0, grey(30 + facing * 40))
-    metal.addColorStop(0.45, grey(18 + facing * 26))
-    metal.addColorStop(1, grey(9 + facing * 12))
-    context.fillStyle = metal
+    glass.addColorStop(0, `rgb(${tint} / ${(0.1 + Math.abs(facing) * 0.3) * strength})`)
+    glass.addColorStop(1, `rgb(${tint} / ${Math.abs(facing) * 0.1 * strength})`)
+    context.fillStyle = glass
     context.beginPath()
     context.arc(own.x, own.y, own.radius, own.start, own.end)
     context.arc(above.x, above.y, above.radius, above.end, above.corner, true)
     context.fill()
   })
 
-  // The shadow along the inner side of every edge: on the page in the opening,
-  // then on the next blade.
-  for (const { x, y, radius, start, end } of edges) {
-    const shadow = context.createRadialGradient(x, y, radius - SHADOW, x, y, radius)
+  // The shadow along the inner side of every edge: on the new page in the
+  // opening, then on the next blade.
+  for (const edge of edges) {
+    const shadow = context.createRadialGradient(
+      edge.x,
+      edge.y,
+      edge.radius - SHADOW,
+      edge.x,
+      edge.y,
+      edge.radius,
+    )
 
     shadow.addColorStop(0, 'rgb(0 0 0 / 0)')
-    shadow.addColorStop(0.6, 'rgb(0 0 0 / 0.2)')
-    shadow.addColorStop(1, 'rgb(0 0 0 / 0.6)')
+    shadow.addColorStop(0.6, `rgb(0 0 0 / ${0.1 * strength})`)
+    shadow.addColorStop(1, `rgb(0 0 0 / ${0.38 * strength})`)
     context.fillStyle = shadow
     context.beginPath()
-    context.arc(x, y, radius, start, end)
-    context.arc(x, y, radius - SHADOW, end, start, true)
+    context.arc(edge.x, edge.y, edge.radius, edge.start, edge.end)
+    context.arc(edge.x, edge.y, edge.radius - SHADOW, edge.end, edge.start, true)
     context.fill()
   }
 
-  // The bevels, gilded more and more as the shutter closes.
-  const gilt = (1 - openness) ** 2
-  const glow = context.createRadialGradient(0, 0, 0, 0, 0, half)
+  // The cut edges of the glass, which catch the light round the opening.
+  const glow = context.createRadialGradient(x, y, opening * 0.8, x, y, opening + reach * 0.4)
 
-  glow.addColorStop(0, `rgb(255 205 110 / ${gilt})`)
-  glow.addColorStop(0.35, `rgb(232 170 60 / ${gilt * 0.7})`)
-  glow.addColorStop(1, 'rgb(232 170 60 / 0)')
+  glow.addColorStop(0, `rgb(255 214 130 / ${strength})`)
+  glow.addColorStop(0.4, `rgb(245 184 61 / ${0.6 * strength})`)
+  glow.addColorStop(1, 'rgb(245 184 61 / 0)')
   context.beginPath()
 
-  for (const { x, y, radius, start, end } of edges) {
-    context.moveTo(x + radius * Math.cos(start), y + radius * Math.sin(start))
-    context.arc(x, y, radius, start, end)
+  for (const { x: arcX, y: arcY, radius, start, end } of edges) {
+    context.moveTo(arcX + radius * Math.cos(start), arcY + radius * Math.sin(start))
+    context.arc(arcX, arcY, radius, start, end)
   }
 
-  context.lineWidth = 2
-  context.strokeStyle = 'rgb(86 86 92)'
-  context.stroke()
   context.strokeStyle = glow
+  context.lineJoin = 'round'
+  context.globalAlpha = 0.22
+  context.lineWidth = 9
   context.stroke()
-  context.restore()
-}
-
-// The camera finding its focus: a broken ring that turns and tightens round
-// the button. `progress` goes from 0 to 1.
-export function drawFocus(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  progress: number,
-) {
-  const eased = 1 - (1 - progress) ** 3
-  const radius = 58 - 36 * eased
-
-  context.save()
-  context.translate(x, y)
-  context.rotate(-1.4 * (1 - eased))
-  context.lineCap = 'round'
-  context.lineWidth = 2.5
-  context.strokeStyle = `rgb(222 150 35 / ${Math.min(1, progress * 3)})`
-
-  for (let blade = 0; blade < BLADES; blade++) {
-    context.beginPath()
-    context.arc(0, 0, radius, blade * SECTOR + 0.2, (blade + 1) * SECTOR - 0.2)
-    context.stroke()
-  }
-
-  context.restore()
+  context.globalAlpha = 1
+  context.lineWidth = 1.75
+  context.stroke()
 }

@@ -240,6 +240,43 @@
 }
 
 /*
+  The change of theme (features/theme/switchTheme.ts): glass blades, drawn on a
+  canvas, slide off the page in its new colours, over a picture of the old one.
+*/
+[data-shutter] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:root[data-shutter-opens] {
+  &::view-transition-old(root),
+  &::view-transition-new(root),
+  &::view-transition-new(shutter) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  /* The page changes as one picture, the films of a duel with it. */
+  & * {
+    view-transition-name: none !important;
+  }
+
+  & [data-shutter] {
+    view-transition-name: shutter !important;
+  }
+
+  /* Colours are new at once; what is moving, such as a progress bar, goes on. */
+  & *,
+  & ::before,
+  & ::after {
+    transition-property: width, height, transform, translate, scale, rotate, opacity !important;
+  }
+}
+
+/*
   For people who ask their system for less motion: things still fade and change
   colour, but nothing moves or grows.
 */

@@ -68,19 +68,18 @@ test('the language and the theme survive a reload', async ({ page }) => {
 test.describe('with motion on', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
-  test('the theme changes behind a shutter, and a second press takes it back', async ({ page }) => {
+  test('the theme changes through a shutter, however fast it is pressed', async ({ page }) => {
     const html = page.locator('html')
-    const shutter = page.locator('[data-shutter]')
 
     await page.goto('./watchlist')
     await page.getByRole('button', { name: 'Switch to light theme' }).click()
-    await expect(shutter).toBeAttached()
     await expect(html).toHaveAttribute('data-theme', 'light')
     // The shutter is put away once it has opened.
-    await expect(shutter).not.toBeAttached()
+    await expect(page.locator('[data-shutter]')).not.toBeAttached()
+    await expect(html).not.toHaveAttribute('data-shutter-opens')
 
     await page.getByRole('button', { name: 'Switch to dark theme' }).dblclick()
-    await expect(shutter).not.toBeAttached()
+    await expect(page.locator('[data-shutter]')).not.toBeAttached()
     await expect(html).toHaveAttribute('data-theme', 'light')
   })
 })
