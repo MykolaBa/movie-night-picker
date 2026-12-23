@@ -36,7 +36,7 @@ export function DuelStep({ scenario, cast, duel, onChoose }: Props) {
       <div className="mb-5 max-sm:px-4">
         <p className="type-label text-accent">{text.evening.duel(round, rounds)}</p>
         <h1 className="type-section mt-1">{text.evening.duelQuestion}</h1>
-        <p className="mt-1 max-w-2xl text-pretty text-ink/85">{getHint()}</p>
+        <p className="mt-1 max-w-3xl text-pretty text-ink/85">{getHint()}</p>
       </div>
 
       {/* Both films in one letterbox frame, dark in both themes. */}
@@ -48,13 +48,14 @@ export function DuelStep({ scenario, cast, duel, onChoose }: Props) {
           return (
             <li
               key={movie.id}
+              style={{ viewTransitionName: `film-${movie.id}`, viewTransitionClass: 'rival' }}
               className="group relative flex min-h-64 flex-col justify-end overflow-hidden p-4 sm:min-h-[27rem] sm:p-7"
             >
               {image && (
                 <img
                   src={image}
                   alt=""
-                  className="absolute inset-0 size-full animate-pop object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
               )}
               <div className="absolute inset-0 bg-linear-to-t from-black/95 via-black/45 to-transparent" />

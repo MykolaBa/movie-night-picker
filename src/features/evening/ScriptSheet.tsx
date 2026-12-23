@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useText } from '@/shared/i18n'
+import { cn } from '@/shared/lib/cn'
 import { formatTime } from '@/shared/lib/format'
 import { addMinutes } from './argument'
 import { isShortEvening } from './scenario'
@@ -17,10 +19,32 @@ function getPartOfDay(hours: number) {
   return hours >= 17 && hours < 23 ? 'evening' : 'night'
 }
 
-// An answer inside the script, as if gone over with a marker.
-function Mark({ children }: { children: ReactNode }) {
+interface MarkProps {
+  children: string
+  // Changes all the time while the slider moves, so it is not drawn anew.
+  steady?: boolean
+}
+
+// An answer inside the script, as if gone over with a marker. The marker is
+// seen moving when the answer changes, not when the page opens.
+function Mark({ children, steady = false }: MarkProps) {
+  const [drawn, setDrawn] = useState({ answer: children, changes: 0 })
+
+  if (drawn.answer !== children) {
+    setDrawn({ answer: children, changes: drawn.changes + 1 })
+  }
+
+  const isMoving = !steady && drawn.changes > 0
+
   return (
-    <mark className="box-decoration-clone bg-paper-mark px-1 py-0.5 text-paper-ink">
+    <mark
+      // A new element starts the animation again.
+      key={steady ? undefined : drawn.changes}
+      className={cn(
+        'box-decoration-clone bg-transparent bg-linear-to-r from-paper-mark to-paper-mark bg-size-[100%_100%] bg-no-repeat px-1 py-0.5 text-paper-ink',
+        isMoving && 'animate-mark',
+      )}
+    >
       {children}
     </mark>
   )
@@ -64,7 +88,7 @@ export function ScriptSheet({ scenario, now, children }: Props) {
           {script.credits}
           <br />
           {script.by}
-          <Mark>{formatTime(addMinutes(now, time))}</Mark>
+          <Mark steady>{formatTime(addMinutes(now, time))}</Mark>
         </p>
       </div>
       <div className="mt-auto pt-6 font-sans">{children}</div>

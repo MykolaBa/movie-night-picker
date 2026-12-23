@@ -97,3 +97,19 @@ test('offers more time when nothing is short enough', async ({ page }) => {
   await page.getByRole('button', { name: 'Give it 45m' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Stop Romance')
 })
+
+test.describe('with motion on', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('the duel keeps up with quick choices', async ({ page }) => {
+    await page.goto('./pick?films=lead-2_dark-4_classic-5_short-6_wild-3&duel=')
+
+    // Without waiting for the films to finish moving.
+    for (const round of [1, 2, 3, 4]) {
+      await expect(page.getByRole('main')).toContainText(`Duel ${round} of 4`)
+      await page.getByRole('button', { name: 'This one: Orbit of Glass' }).click()
+    }
+
+    await expect(page.getByRole('main')).toContainText('The gamble wins with 4 duels.')
+  })
+})

@@ -114,7 +114,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **37 browser tests** use the built site as a visitor would. 17 of them run in
+- **38 browser tests** use the built site as a visitor would. 18 of them run in
   Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 20
   check ten screens in both themes against the WCAG 2.2 AA rules axe can test.
 - **58 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.

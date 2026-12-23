@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import type { NavigateOptions } from 'react-router-dom'
 import { useMovieDetails } from '@/entities/movie/queries'
 import { getStep, readEvening, toParams } from '@/features/evening/address'
 import type { Evening } from '@/features/evening/address'
@@ -27,7 +28,7 @@ export function PickPage() {
   const step = getStep(evening)
   const { scenario, members, moves } = evening
 
-  const go = (next: Partial<Evening>, options?: { replace: boolean }) =>
+  const go = (next: Partial<Evening>, options?: NavigateOptions) =>
     setParams(toParams({ ...evening, ...next }), options)
   const changeScript = () => go({ members: [], moves: null })
   const startOver = () => go({ scenario: DEFAULT_SCENARIO, members: [], moves: null })
@@ -90,7 +91,7 @@ export function PickPage() {
               { replace: true },
             )
           }
-          onDuel={() => go({ moves: '' })}
+          onDuel={() => go({ moves: '' }, { viewTransition: true })}
           onChangeScript={changeScript}
         />
       )
@@ -113,7 +114,8 @@ export function PickPage() {
         scenario={scenario}
         cast={cast}
         duel={duel}
-        onChoose={side => go({ moves: `${moves ?? ''}${side}` })}
+        // The films move from one pair to the next (index.css, "The duel").
+        onChoose={side => go({ moves: `${moves ?? ''}${side}` }, { viewTransition: true })}
       />
     )
   }

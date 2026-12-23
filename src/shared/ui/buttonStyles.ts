@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/cn'
 
 const BASE =
-  'inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold transition disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold transition duration-160 ease-settle motion-safe:not-aria-disabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50'
 
 const VARIANTS = {
   // Follow the theme: for buttons on the page itself.
