@@ -38,7 +38,7 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
   the header. Film data, dates and plurals follow the language too, and films
   without a Ukrainian translation fall back to English.
 - **Dark and light themes**, picked from the system setting and remembered.
-- **Works on phones** from 375 px wide.
+- **Works on phones** from 320 px wide.
 
 | Tonight's bill | Film page |
 | --- | --- |
