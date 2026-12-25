@@ -12,6 +12,8 @@ interface Props {
   index?: number
   // A button for the top-right corner, such as "save to watchlist".
   action?: ReactNode
+  // A line under the credits, such as where the film can be watched.
+  footer?: ReactNode
   // Drawn over the still while the mouse rests on the card (a clip).
   renderPreview?: () => ReactNode
   // Leaves the still out for now, so it does not compete with a more
@@ -23,9 +25,9 @@ interface Props {
 // display face, year and rating as a timecode.
 //
 // The card knows only about the film. What it can do (saving, previews)
-// comes in through `action` and `renderPreview`, so the movie entity does
-// not depend on the features built on top of it.
-export function MovieCard({ movie, index, action, renderPreview, holdImage = false }: Props) {
+// comes in through `action`, `footer` and `renderPreview`, so the movie entity
+// does not depend on the features built on top of it.
+export function MovieCard({ movie, index, action, footer, renderPreview, holdImage = false }: Props) {
   const preview = useHoverIntent()
   const image = getMovieImage(movie)
 
@@ -68,6 +70,8 @@ export function MovieCard({ movie, index, action, renderPreview, holdImage = fal
           />
         </div>
       </Link>
+
+      {footer}
 
       {action && <div className="absolute right-2 top-2">{action}</div>}
     </article>

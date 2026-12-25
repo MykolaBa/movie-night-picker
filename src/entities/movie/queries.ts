@@ -17,6 +17,7 @@ import {
   getSuggestions,
   getWatchOptions,
   getWatchRegions,
+  getWatchServices,
   searchMovies,
 } from './api'
 import type { DiscoverFilters, Movie, MovieDetails, SuggestionCriteria } from './model'
@@ -86,6 +87,14 @@ export const movieQueries = {
     queryOptions({
       queryKey: ['watch-regions'],
       queryFn: ({ signal }) => getWatchRegions(signal),
+      staleTime: Infinity,
+    }),
+
+  // Every service TMDB knows in the country.
+  watchServices: (region: string) =>
+    queryOptions({
+      queryKey: ['watch-services', region],
+      queryFn: ({ signal }) => getWatchServices(region, signal),
       staleTime: Infinity,
     }),
 

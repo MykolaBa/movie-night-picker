@@ -4,6 +4,7 @@ import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { EndingLinks } from '@/features/evening/EndingLinks'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { HERO_HEIGHT, HeroVideo } from '@/pages/home/HeroVideo'
+import { MyServices } from '@/pages/home/MyServices'
 import { MovieGrid } from '@/widgets/movie-grid/MovieGrid'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
@@ -58,6 +59,8 @@ export function HomePage() {
           <SectionHeading eyebrow={text.evening.eyebrow} title={text.evening.afterQuestion} />
           <EndingLinks />
         </section>
+
+        <MyServices />
 
         <SectionHeading eyebrow={text.home.popularEyebrow} title={text.home.popular} />
 

@@ -96,6 +96,10 @@ function toDetails(film: Film, language: string) {
   }
 }
 
+// The only service in the stand-in, in the United Kingdom, has every other film.
+const REELFLIX = { provider_id: 8, provider_name: 'Reelflix', logo_path: '/logo.jpg' }
+const isOnReelflix = (film: Film) => film.id % 2 === 0
+
 function discover(params: URLSearchParams) {
   const number = (name: string, fallback: number) => Number(params.get(name) ?? fallback)
   const list = (name: string) => (params.get(name) ?? '').split(/[|,]/).filter(Boolean).map(Number)
@@ -106,6 +110,7 @@ function discover(params: URLSearchParams) {
 
   return FILMS.filter(
     film =>
+      (!params.has('with_watch_providers') || isOnReelflix(film)) &&
       (wanted.length === 0 ||
         wanted[matchAll ? 'every' : 'some'](genre => film.genres.includes(genre))) &&
       !unwanted.some(genre => film.genres.includes(genre)) &&
@@ -149,6 +154,10 @@ function answer(path: string, params: URLSearchParams): unknown {
     return { genres: GENRES }
   }
 
+  if (path === '/watch/providers/movie') {
+    return { results: params.get('watch_region') === 'GB' ? [REELFLIX] : [] }
+  }
+
   if (path === '/watch/providers/regions') {
     return { results: ['GB', 'UA', 'US'].map(code => ({ iso_3166_1: code })) }
   }
@@ -172,7 +181,7 @@ function answer(path: string, params: URLSearchParams): unknown {
         results: {
           GB: {
             link: 'https://www.themoviedb.org/movie/1/watch',
-            flatrate: [{ provider_id: 1, provider_name: 'Reelflix', logo_path: '/logo.jpg' }],
+            [isOnReelflix(film) ? 'flatrate' : 'rent']: [REELFLIX],
           },
         },
       }

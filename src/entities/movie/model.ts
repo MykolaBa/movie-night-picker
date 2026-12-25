@@ -91,6 +91,8 @@ export interface DiscoverFilters {
   genre: string
   year: string
   sort: SortKey
+  // Only films on any of these services (TMDB's numbers), not for extra money.
+  services?: { ids: number[]; region: string }
 }
 
 export const DEFAULT_FILTERS: DiscoverFilters = {

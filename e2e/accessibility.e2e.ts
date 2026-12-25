@@ -13,6 +13,16 @@ const SCREENS: {
   act?: (page: Page) => Promise<void>
 }[] = [
   { name: 'home', path: './', shows: 'Orbit of Glass' },
+  {
+    name: 'home with services',
+    path: './',
+    shows: 'Reelflix',
+    act: async page => {
+      await page.getByRole('button', { name: 'Reelflix' }).click()
+      await expect(page.getByText('Yours: Reelflix').first()).toBeVisible()
+      await page.waitForLoadState('networkidle')
+    },
+  },
   { name: 'film', path: './movie/2', shows: 'Max Aperture' },
   { name: 'search', path: './?search=open', shows: 'Coffee for Two' },
   {

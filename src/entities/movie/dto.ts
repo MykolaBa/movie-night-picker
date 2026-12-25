@@ -188,6 +188,11 @@ export const premieresSchema = v.pipe(
   ),
 )
 
+export const watchServicesSchema = v.pipe(
+  v.object({ results: list(provider) }),
+  v.transform(raw => raw.results),
+)
+
 // Codes of the countries TMDB has services for.
 export const watchRegionsSchema = v.pipe(
   v.object({ results: list(v.object({ iso_3166_1: v.string() })) }),

@@ -8,6 +8,7 @@ import {
   videosSchema,
   watchOptionsSchema,
   watchRegionsSchema,
+  watchServicesSchema,
 } from './dto'
 import type { DiscoverFilters, MoviesPage, Suggestion, SuggestionCriteria } from './model'
 
@@ -68,7 +69,7 @@ function getVideoLanguages() {
 }
 
 export function discoverMovies(
-  { genre, year, sort }: DiscoverFilters,
+  { genre, year, sort, services }: DiscoverFilters,
   page: number,
   signal?: AbortSignal,
 ) {
@@ -92,6 +93,12 @@ export function discoverMovies(
 
   if (genre) {
     params.with_genres = genre
+  }
+
+  if (services) {
+    params.watch_region = services.region
+    params.with_watch_providers = services.ids.join('|')
+    params.with_watch_monetization_types = 'flatrate|free|ads'
   }
 
   if (year) {
@@ -208,6 +215,10 @@ export function getPremieres(id: number, signal?: AbortSignal) {
 
 export function getWatchRegions(signal?: AbortSignal) {
   return request('/watch/providers/regions', watchRegionsSchema, {}, signal)
+}
+
+export function getWatchServices(region: string, signal?: AbortSignal) {
+  return request('/watch/providers/movie', watchServicesSchema, { watch_region: region }, signal)
 }
 
 export function getGenres(signal?: AbortSignal) {

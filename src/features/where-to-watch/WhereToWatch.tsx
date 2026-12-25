@@ -2,16 +2,18 @@ import { useQuery } from '@tanstack/react-query'
 import type { WatchProvider } from '@/entities/movie/model'
 import { movieQueries } from '@/entities/movie/queries'
 import { IMAGE_URL } from '@/shared/api/tmdb'
-import { LOCALES, useLanguage, useText } from '@/shared/i18n'
+import { useText } from '@/shared/i18n'
 import { formatDay } from '@/shared/lib/format'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
-import { Dropdown } from '@/shared/ui/Dropdown'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
-import { ExternalIcon } from '@/shared/ui/icons'
+import { CheckIcon, ExternalIcon } from '@/shared/ui/icons'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
 import { getPremiere } from './premiere'
-import { HOME_REGION, setRegion, useRegion } from './region'
+import { useMyServices } from './myServices'
+import { useRegion } from './region'
+import { RegionMenu } from './RegionMenu'
 import { getSearchLinks } from './searchLinks'
+import { useCountryNames } from './useCountryNames'
 
 // How many other countries to name when this one does not have the film.
 const NAMED_COUNTRIES = 5
@@ -27,7 +29,6 @@ interface Props {
 // each service links straight to the film.
 export function WhereToWatch({ movieId, title }: Props) {
   const text = useText()
-  const language = useLanguage()
   const region = useRegion()
   const { data, error, isPending: isLoadingOptions, refetch } = useQuery(
     movieQueries.watchOptions(movieId),
@@ -38,25 +39,15 @@ export function WhereToWatch({ movieId, title }: Props) {
   )
   const isPending = isLoadingOptions || isLoadingPremieres
 
-  const { data: allRegions = [] } = useQuery(movieQueries.watchRegions())
-
-  const names = new Intl.DisplayNames([LOCALES[language]], { type: 'region' })
-  const byName = (codes: string[]) =>
-    codes
-      .map(code => ({ value: code, label: names.of(code) ?? code }))
-      .sort((a, b) => a.label.localeCompare(b.label, LOCALES[language]))
-
-  // Every country, for every film: a menu that listed only those with the film
-  // would change as people choose from it. (The first two are there in case
-  // the list has not loaded.)
-  const regions = byName([...new Set([HOME_REGION, region, ...allRegions])])
+  const byName = useCountryNames()
+  const mine = useMyServices()
 
   const options = data?.[region]
   const groups = options
     ? [
-        { label: text.watch.subscription, providers: options.subscription },
-        { label: text.watch.free, providers: options.free },
-        { label: text.watch.rentOrBuy, providers: options.rentOrBuy },
+        { label: text.watch.subscription, providers: options.subscription, isIncluded: true },
+        { label: text.watch.free, providers: options.free, isIncluded: true },
+        { label: text.watch.rentOrBuy, providers: options.rentOrBuy, isIncluded: false },
       ].filter(group => group.providers.length > 0)
     : []
   const elsewhere = byName(Object.keys(data ?? {})).map(item => item.label)
@@ -70,12 +61,7 @@ export function WhereToWatch({ movieId, title }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-x-6">
         <SectionHeading eyebrow={text.watch.eyebrow} title={text.watch.title} />
         <div className="mb-6">
-          <Dropdown
-            label={text.watch.country}
-            value={region}
-            onChange={setRegion}
-            options={regions}
-          />
+          <RegionMenu />
         </div>
       </div>
 
@@ -99,7 +85,12 @@ export function WhereToWatch({ movieId, title }: Props) {
                 <dt className="type-label text-muted">{group.label}</dt>
                 <dd className="flex flex-wrap gap-2">
                   {group.providers.map(provider => (
-                    <ProviderLink key={provider.id} provider={provider} url={options.url} />
+                    <ProviderLink
+                      key={provider.id}
+                      provider={provider}
+                      url={options.url}
+                      isMine={group.isIncluded && mine.includes(provider.id)}
+                    />
                   ))}
                 </dd>
               </div>
@@ -158,13 +149,22 @@ export function WhereToWatch({ movieId, title }: Props) {
   )
 }
 
-function ProviderLink({ provider, url }: { provider: WatchProvider; url: string }) {
+interface ProviderLinkProps {
+  provider: WatchProvider
+  url: string
+  // One of the services the visitor has marked.
+  isMine: boolean
+}
+
+function ProviderLink({ provider, url, isMine }: ProviderLinkProps) {
+  const text = useText()
+
   return (
     <a
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="flex h-12 items-center gap-3 rounded-xl bg-surface pl-1.5 pr-4 text-sm font-medium ring-1 ring-line transition hover:ring-accent"
+      className={`flex h-12 items-center gap-3 rounded-xl bg-surface pl-1.5 pr-4 text-sm font-medium ring-1 transition hover:ring-accent ${isMine ? 'ring-accent' : 'ring-line'}`}
     >
       {provider.logoPath && (
         <img
@@ -175,6 +175,12 @@ function ProviderLink({ provider, url }: { provider: WatchProvider; url: string 
         />
       )}
       {provider.name}
+      {isMine && (
+        <span className="flex items-center gap-1 text-accent">
+          <CheckIcon />
+          {text.services.yours}
+        </span>
+      )}
     </a>
   )
 }

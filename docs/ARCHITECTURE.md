@@ -30,7 +30,7 @@ src/
 │                            typography.css: ролі тексту (type-hero, type-film…)
 │
 ├─ pages/                    сторінки: компонують блоки нижчих шарів
-│  ├─ home/                  HomePage, HeroVideo
+│  ├─ home/                  HomePage, HeroVideo, MyServices
 │  ├─ movie/                 MoviePage, MovieHero, CastStrip
 │  ├─ pick/                  PickPage і її екрани: ScenarioStep, BillStep
 │  │                         (+SupportingFilm), DuelStep, WinnerStep; FilmBanner
@@ -39,7 +39,7 @@ src/
 │
 ├─ widgets/                  великі блоки макета
 │  ├─ layout/                Layout, Header, headerTitle, routeHandle
-│  └─ movie-grid/            MovieGrid (картка + кнопка обраного + прев'ю)
+│  └─ movie-grid/            MovieGrid (картка + кнопка обраного + прев'ю + де є фільм)
 │
 ├─ features/                 самостійні можливості
 │  ├─ search/                SearchPanel, SearchResultRow, useSearchPanel, filters
@@ -52,7 +52,9 @@ src/
 │  │                         argument (чому цей фільм), duel (правила гри), address
 │  │                         (усе це в адресі), ChoiceGroup, TimeSlider, ScriptSheet,
 │  │                         EndingLinks
-│  ├─ where-to-watch/        WhereToWatch, region (країна), premiere, searchLinks
+│  ├─ where-to-watch/        WhereToWatch, region (країна), RegionMenu, useCountryNames,
+│  │                         premiere, searchLinks; «Є на моїх сервісах»: services (правила),
+│  │                         myServices (вибір відвідувача), ServicePicker, WatchStatusLine
 │  └─ theme/                 store, switchTheme (сторінка розходиться пелюстками затвора), shutter (малює їх)
 │
 ├─ entities/movie/           усе про фільм
@@ -60,7 +62,7 @@ src/
 │  ├─ dto.ts                 valibot-схеми відповідей TMDB → модель (єдине місце з полями TMDB)
 │  ├─ api.ts                 запити до TMDB, кожен зі своєю схемою
 │  ├─ queries.ts             movieQueries.*, useMovieFeed, useMovieDetails
-│  └─ ui/                    MovieCard (слоти action / renderPreview), MovieMeta
+│  └─ ui/                    MovieCard (слоти action / footer / renderPreview), MovieMeta
 │
 ├─ shared/                   нічого не знає про фільми
 │  ├─ api/tmdb.ts            request(), IMAGE_URL, помилки, shouldRetry
@@ -85,9 +87,10 @@ e2e/
 ├─ test.ts                   спільне для всіх: підставний TMDB, жодних помилок на сторінці
 ├─ browse.e2e.ts             головна, сторінка фільму, мова й тема, помилки
 ├─ search.e2e.ts             пошук і фільтри, зокрема самою клавіатурою
+├─ services.e2e.ts           «Є на моїх сервісах» і пошук на MEGOGO
 ├─ watchlist.e2e.ts          список і «Обери за мене»
 ├─ evening.e2e.ts            «Афіша вечора» від сценарію до переможця
-└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на одинадцяти екранах
+└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на дванадцяти екранах
 ```
 
 Вони йдуть проти продакшн-збірки в Chrome, Firefox і WebKit (рушій Safari). Без них

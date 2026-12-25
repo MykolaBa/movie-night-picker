@@ -68,6 +68,20 @@ export const en = {
     via: 'Services open through a page on TMDB, which links straight to the film.',
     source: 'Data by',
   },
+  services: {
+    eyebrow: 'Box office — Season tickets',
+    title: 'On my services',
+    note: 'Mark what you use, and films you can start right now will show up here.',
+    searchNote: (names: string) =>
+      `There is no data on what ${names} has, so films that are not on your other services get a link that searches there by title.`,
+    empty: 'No films from these services are known in this country.',
+    mine: (names: string) => `Yours: ${names}`,
+    other: (names: string) => `On ${names}`,
+    yours: 'yours',
+    search: (name: string) => `Search ${name}`,
+    searchFilm: (title: string, name: string) =>
+      `Search ${name} for “${title}”, opens in a new tab`,
+  },
   watchlist: {
     title: 'Watchlist',
     programme: "Tonight's programme",

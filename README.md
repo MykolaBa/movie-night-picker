@@ -29,6 +29,8 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Film pages** with tagline, synopsis, credits, cast and an embedded trailer.
 - **Where to watch.** Legal services that have the film in the visitor's
   country, by subscription, free, or to rent and buy.
+- **On my services.** Mark your subscriptions once: the home page shows what you
+  can start right now, and every card says where its film is.
 - **Watchlist** sorted by order added, rating, length or release date, with
   total running time.
 - **"Pick for me".** A reel spins through the watchlist and stops on tonight's
@@ -114,12 +116,12 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **48 browser tests** use the built site as a visitor would. 26 of them run in
-  Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 22
-  check eleven screens in both themes against the WCAG 2.2 AA rules axe can test.
-- **59 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
-- **127 KB of JavaScript** (gzip) on first load: 111 KB of libraries in their
-  own cached file and 16 KB of app code. Film and watchlist pages add about
+- **52 browser tests** use the built site as a visitor would. 28 of them run in
+  Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 24
+  check twelve screens in both themes against the WCAG 2.2 AA rules axe can test.
+- **66 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
+- **130 KB of JavaScript** (gzip) on first load: 112 KB of libraries in their
+  own cached file and 18 KB of app code. Film and watchlist pages add about
   3 KB each when opened.
 - **Home page LCP 0.5 s** on a production build (measured locally, laptop).
 
