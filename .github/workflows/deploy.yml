@@ -47,7 +47,7 @@ jobs:
   # Films come from a stand-in for TMDB, so no key is needed.
   browsers:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -57,7 +57,13 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      # The download sometimes hangs, so it gets three tries of four minutes.
+      - run: |
+          for try in 1 2 3; do
+            timeout --kill-after=10s 4m npx playwright install --with-deps --only-shell chromium firefox webkit && exit 0
+            echo "Try $try did not finish"
+          done
+          exit 1
       - run: npm run test:e2e
 
       # What the browser showed at each step of the tests that failed.
