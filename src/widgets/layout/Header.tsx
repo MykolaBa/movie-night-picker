@@ -1,7 +1,6 @@
 import type { RefObject } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useHeaderScroll } from '@/shared/hooks/useHeaderScroll'
-import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useFavorites } from '@/features/watchlist/store'
 import { useHeaderTitle } from '@/widgets/layout/headerTitle'
 import { useBackdrop, useRouteHandle } from '@/widgets/layout/routeHandle'
@@ -43,11 +42,8 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
   const location = useLocation()
   const isHome = location.pathname === '/'
   const { filmTitle } = useRouteHandle()
-  const backdrop = useBackdrop()
-  // From this width a banner has bars (LetterboxHero), and the header sits on
-  // the upper one, which follows the theme. On a phone it lies on the picture.
-  const hasBars = useMediaQuery('(min-width: 40rem)')
-  const onDark = atTop && (backdrop === 'dark' || (backdrop === 'banner' && !hasBars))
+  // On a banner the header sits on its upper bar, which follows the theme.
+  const onDark = useBackdrop() === 'dark' && atTop
 
   // A page opened directly has no history entry to go back to.
   const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))

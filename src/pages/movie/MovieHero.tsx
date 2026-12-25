@@ -26,7 +26,7 @@ export function MovieHero({ movie, trailerId }: Props) {
       preview={movie.backdropPath && IMAGE_URL.preview + movie.backdropPath}
       layout="row"
     >
-      <div className="hidden w-48 shrink-0 md:block lg:w-56">
+      <div className="hidden w-40 shrink-0 sm:block md:w-48 lg:w-56">
         {movie.posterPath ? (
           <img
             src={IMAGE_URL.poster + movie.posterPath}
