@@ -15,6 +15,53 @@ test('the home page leads to a film, and Back returns', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Last Projectionist')
 })
 
+test('a link to the site has a preview with a picture', async ({ page }) => {
+  await page.goto('./')
+
+  const read = (property: string) =>
+    page.locator(`meta[property="${property}"]`).getAttribute('content')
+
+  expect(await read('og:title')).toBe('Movie Night Picker')
+  expect(await read('og:description')).toBeTruthy()
+
+  // Messengers need the full address; here the same file is on the test server.
+  const address = (await read('og:image')) ?? ''
+  const file = address.replace('https://mykolaba.github.io/movie-night-picker/', './')
+
+  expect(file).not.toBe(address)
+  expect((await page.request.get(file)).headers()['content-type']).toBe('image/png')
+})
+
+test('the narrowest phones show the logo whole', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./')
+
+  const logo = page.getByRole('banner').getByRole('link', { name: 'Movie Night' })
+
+  await expect(logo).toBeVisible()
+  expect(await logo.evaluate(link => link.scrollWidth - link.clientWidth)).toBe(0)
+})
+
+test('on a very narrow screen banners grow with their text', async ({ page }) => {
+  // The width of a large phone at 150% zoom.
+  await page.setViewportSize({ width: 280, height: 480 })
+
+  for (const address of ['./', './movie/4', './pick?films=lead-4_dark-2_classic-3&duel=11']) {
+    await page.goto(address)
+
+    const title = page.getByRole('heading', { level: 1 })
+
+    await expect(title).toBeVisible()
+
+    // Everything over the title has to be clear of the header too.
+    const text = await title.locator('..').boundingBox()
+    const header = await page.getByRole('banner').boundingBox()
+
+    expect(text?.y, address).toBeGreaterThanOrEqual(header?.height ?? 0)
+    await expectNoSidewaysScroll(page)
+  }
+})
+
 test('scrolling down loads more films', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('article').first()).toBeVisible()
@@ -63,6 +110,20 @@ test('the language and the theme survive a reload', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Париж о пів на десяту')
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})
+
+test('a press of the theme button counts even if its icon changes under it', async ({ page }) => {
+  await page.goto('./watchlist')
+
+  const button = page.getByRole('button', { name: 'Switch to light theme' })
+
+  await button.hover()
+  await page.mouse.down()
+  // Another press, just finished, swaps the icon while this one is held.
+  await button.evaluate((element: HTMLButtonElement) => element.click())
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.mouse.up()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
 test.describe('with motion on', () => {

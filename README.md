@@ -114,7 +114,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Numbers
 
-- **43 browser tests** use the built site as a visitor would. 21 of them run in
+- **48 browser tests** use the built site as a visitor would. 26 of them run in
   Chrome, Firefox and WebKit (Safari's engine), at desktop and phone sizes; 22
   check eleven screens in both themes against the WCAG 2.2 AA rules axe can test.
 - **59 unit tests**, 0 TypeScript errors, 0 lint warnings, 0 known vulnerabilities.
@@ -171,7 +171,8 @@ Every push to `main` runs [a GitHub Actions workflow](.github/workflows/deploy.y
 that lints, tests and builds the app and runs the browser tests, then publishes it to GitHub Pages. The
 TMDB key comes from the repository secret `VITE_TMDB_API_KEY`. Pages has no
 URL rewrites, so the workflow also copies `index.html` to `404.html`; that lets
-direct links such as `/movie/603` open the app.
+direct links such as `/movie/603` open the app. They still answer with status
+404, so `/pick` and `/watchlist` also get copies of their own.
 
 ## Credits
 

@@ -89,7 +89,8 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: getScrollBehavior() })}
                 title={text.nav.toTop}
-                className={`${BRAND} cursor-pointer text-left`}
+                // The narrowest screens would show one letter of it.
+                className={`${BRAND} cursor-pointer text-left max-[21rem]:hidden`}
               >
                 {title}
               </button>
@@ -165,6 +166,8 @@ export function Header({ onOpenSearch, searchButtonRef, pinned }: Props) {
             variant="ghost"
             size="icon"
             onClick={event => switchTheme(event.currentTarget)}
+            // The icon changes: a press begun on the old one would be lost.
+            className="*:pointer-events-none"
             aria-label={theme === 'dark' ? text.nav.lightTheme : text.nav.darkTheme}
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}

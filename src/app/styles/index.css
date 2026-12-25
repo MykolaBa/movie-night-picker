@@ -63,14 +63,15 @@
 
 /*
   The bars of a letterbox frame, by the theme of the page and not of the frame
-  itself: a black bar on a light page looks like something left behind.
+  itself: a black bar on a light page looks like something left behind. Both
+  stand out from the page a little.
 */
 :root {
   --letterbox: #000000;
 }
 
 :root[data-theme='light'] {
-  --letterbox: var(--bg);
+  --letterbox: #e8e1d3;
 }
 
 @theme {

@@ -77,6 +77,21 @@ test('from the script to the bill, the duel and the winner', async ({ page }) =>
   await expect(main).toContainText('The gamble wins with 4 duels.')
 })
 
+test('the tab is named after the screen', async ({ page }) => {
+  await page.goto('./pick?after=love')
+  await expect(page).toHaveTitle(/^Write the script of your evening/)
+  await page.getByRole('button', { name: 'Make the bill' }).click()
+  await expect(page).toHaveTitle(/^Tonight's bill/)
+  await page.getByRole('button', { name: 'Start the duel' }).click()
+
+  for (const round of [1, 2, 3, 4]) {
+    await expect(page).toHaveTitle(new RegExp(`^Duel ${round} of 4`))
+    await page.getByRole('button', { name: 'This one: Orbit of Glass' }).click()
+  }
+
+  await expect(page).toHaveTitle(/^Orbit of Glass/)
+})
+
 test('the lights go down while the bill is cast, and Back returns to the answers', async ({
   page,
 }) => {

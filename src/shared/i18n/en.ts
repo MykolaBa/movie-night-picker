@@ -99,6 +99,8 @@ export const en = {
   evening: {
     eyebrow: "Casting — Tonight's film",
     title: 'Write the script of your evening',
+    // In the browser tab.
+    billTitle: "Tonight's bill",
     // The button on the empty watchlist.
     start: 'Cast a film for tonight',
     whoQuestion: 'Who is on the sofa?',

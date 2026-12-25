@@ -28,7 +28,6 @@ function getScreen(evening: Evening) {
 // all in the address (features/evening/address.ts).
 export function PickPage() {
   const text = useText()
-  usePageTitle(text.evening.title)
   useOwnScroll()
 
   const [params, setParams] = useSearchParams()
@@ -55,6 +54,25 @@ export function PickPage() {
 
     return movie ? [{ role, movie }] : []
   })
+  const duel = moves === null || !isComplete ? null : playDuel(cast, moves)
+
+  const getTitle = () => {
+    if (step === 'scenario') {
+      return text.evening.title
+    }
+
+    if (step === 'casting') {
+      return text.evening.casting
+    }
+
+    if (!duel) {
+      return text.evening.billTitle
+    }
+
+    return 'winner' in duel ? duel.winner.movie.title : text.evening.duel(duel.round, duel.rounds)
+  }
+
+  usePageTitle(getTitle())
 
   // Each screen starts at its top, and the keyboard and screen readers go on
   // from there: the button pressed on the one before is gone.
@@ -101,8 +119,6 @@ export function PickPage() {
     if (!isComplete) {
       return step === 'duel' ? null : <FilmBanner />
     }
-
-    const duel = moves === null ? null : playDuel(cast, moves)
 
     if (cast.length === 0 || (moves !== null && !duel)) {
       return (

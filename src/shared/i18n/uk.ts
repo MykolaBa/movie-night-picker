@@ -105,6 +105,7 @@ export const uk: Dictionary = {
   evening: {
     eyebrow: 'Кастинг — Фільм на вечір',
     title: 'Напиши сценарій вечора',
+    billTitle: 'Афіша вечора',
     start: 'Зібрати афішу вечора',
     whoQuestion: 'Хто на дивані?',
     who: { one: 'Я сам', two: 'Удвох', pals: 'З друзями', kids: 'З дітьми' },

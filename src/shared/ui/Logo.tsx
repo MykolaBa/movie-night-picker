@@ -13,7 +13,10 @@ export function Logo({ className = '', compact = false }: Props) {
   return (
     <span className={`group/logo inline-flex items-center gap-2.5 align-top ${className}`}>
       <ApertureIcon className="shrink-0 text-[1.1em] text-accent transition-transform duration-700 ease-out group-hover/logo:rotate-60" />
-      <span className={cn('type-brand truncate', compact && 'max-sm:sr-only')}>
+      {/* The narrowest phones have no room for the name on any page. */}
+      <span
+        className={cn('type-brand truncate', compact ? 'max-sm:sr-only' : 'max-[21rem]:sr-only')}
+      >
         Movie Night{' '}
         {/* Phones show the mark and the first two words only. */}
         <span className="text-accent max-sm:hidden">Picker</span>

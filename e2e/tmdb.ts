@@ -28,6 +28,7 @@ interface Film {
   rating: number
   votes: number
   genres: number[]
+  tagline?: string
 }
 
 // In order of popularity.
@@ -35,7 +36,7 @@ export const FILMS: Film[] = [
   { id: 1, title: 'The Last Projectionist', uk: 'Останній кіномеханік', year: 2019, runtime: 110, rating: 7.6, votes: 9000, genres: [DRAMA] },
   { id: 2, title: 'Paris at Half Past Nine', uk: 'Париж о пів на десяту', year: 2014, runtime: 104, rating: 7.4, votes: 8000, genres: [ROMANCE] },
   { id: 3, title: 'Orbit of Glass', uk: 'Скляна орбіта', year: 2016, runtime: 118, rating: 8.3, votes: 12000, genres: [SCIENCE_FICTION] },
-  { id: 4, title: 'Letters to the Lighthouse', uk: 'Листи на маяк', year: 2009, runtime: 98, rating: 7.3, votes: 700, genres: [ROMANCE, DRAMA] },
+  { id: 4, title: 'Letters to the Lighthouse', uk: 'Листи на маяк', year: 2009, runtime: 98, rating: 7.3, votes: 700, genres: [ROMANCE, DRAMA], tagline: 'A storm, a lamp and forty years of post that never reached the other shore.' },
   { id: 5, title: 'A Waltz in the Rain', uk: 'Вальс під дощем', year: 1958, runtime: 101, rating: 7.9, votes: 2100, genres: [ROMANCE] },
   { id: 6, title: 'Coffee for Two', uk: 'Кава на двох', year: 2011, runtime: 82, rating: 6.8, votes: 2600, genres: [ROMANCE, COMEDY] },
   { id: 7, title: 'The Endless Wedding', uk: 'Нескінченне весілля', year: 2003, runtime: 238, rating: 8.1, votes: 9500, genres: [ROMANCE] },
@@ -77,7 +78,7 @@ function toSummary(film: Film, language: string) {
 function toDetails(film: Film, language: string) {
   return {
     ...toSummary(film, language),
-    tagline: 'Every seat has a story.',
+    tagline: film.tagline ?? 'Every seat has a story.',
     runtime: film.runtime,
     genres: GENRES.filter(genre => film.genres.includes(genre.id)),
     credits: {

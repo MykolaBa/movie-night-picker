@@ -16,7 +16,7 @@ const LAYOUTS = {
 
 interface Props {
   ref?: Ref<HTMLElement>
-  // CSS height of the whole frame, bars included.
+  // CSS height of the whole frame, bars included; longer text makes it taller.
   height: string
   image?: string | null
   // A tiny version of it, shown blurred until it loads.
@@ -52,7 +52,7 @@ export function LetterboxHero({
     <section
       ref={ref}
       className="relative flex flex-col overflow-hidden bg-black text-white [--bar:0px] sm:[--bar:4rem]"
-      style={{ height }}
+      style={{ minHeight: height }}
     >
       {preview && (
         <img
@@ -87,7 +87,7 @@ export function LetterboxHero({
       <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 to-transparent sm:hidden" />
 
       <Container
-        className={cn('relative flex min-h-0 flex-1', LAYOUTS[layout])}
+        className={cn('relative flex flex-1', LAYOUTS[layout])}
       >
         {children}
       </Container>

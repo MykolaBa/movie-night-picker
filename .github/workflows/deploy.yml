@@ -37,6 +37,11 @@ jobs:
       # Pages has no rewrites: it serves 404.html for unknown paths, so a
       # copy of the app there lets direct links like /movie/603 load.
       - run: cp dist/index.html dist/404.html
+      # The pages with a fixed address get files of their own, so that search
+      # engines and messengers are not told "404" there.
+      - run: |
+          cp dist/index.html dist/pick.html
+          cp dist/index.html dist/watchlist.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
