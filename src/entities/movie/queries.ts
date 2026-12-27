@@ -156,3 +156,17 @@ export function useMovieDetails(ids: number[]) {
     },
   })
 }
+
+// Where each of several films can be watched, in the order of the ids. Shares
+// cache entries with the lines under the films.
+export function useWatchOptions(ids: number[], enabled: boolean) {
+  return useQueries({
+    queries: ids.map(id => ({ ...movieQueries.watchOptions(id), enabled })),
+    combine: results => ({
+      options: results.map(result => result.data),
+      isPending: results.some(result => result.isPending),
+      hasError: results.some(result => result.isError && !result.data),
+      refetch: () => results.forEach(result => result.isError && result.refetch()),
+    }),
+  })
+}

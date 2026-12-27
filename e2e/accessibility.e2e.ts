@@ -32,6 +32,24 @@ const SCREENS: {
     act: page => page.getByRole('button', { name: /^Genre/ }).click(),
   },
   { name: 'empty watchlist', path: './watchlist', shows: 'Cast a film for tonight' },
+  {
+    name: 'watchlist with services',
+    path: './',
+    shows: 'Reelflix',
+    act: async page => {
+      await page.getByRole('button', { name: 'Reelflix' }).click()
+      await page
+        .getByRole('article')
+        .filter({ hasText: 'Yours: Reelflix' })
+        .getByRole('button', { name: 'Add to watchlist' })
+        .first()
+        .click()
+      await page.goto('./watchlist')
+      await page.getByRole('button', { name: 'Only on my services' }).click()
+      await expect(page.getByText('Choosing from 1 film')).toBeVisible()
+      await page.waitForLoadState('networkidle')
+    },
+  },
   { name: 'evening script', path: './pick', shows: 'INT. LIVING ROOM' },
   { name: 'evening without films', path: './pick?after=love&time=30&films=', shows: 'does not fit' },
   { name: 'evening bill', path: `./pick?films=${BILL}`, shows: 'Orbit of Glass' },

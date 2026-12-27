@@ -30,11 +30,12 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
 - **Where to watch.** Legal services that have the film in the visitor's
   country, by subscription, free, or to rent and buy.
 - **On my services.** Mark your subscriptions once: the home page shows what you
-  can start right now, and every card says where its film is.
+  can start right now, and every card and watchlist row says where
+  its film is.
 - **Watchlist** sorted by order added, rating, length or release date, with
   total running time.
 - **"Pick for me".** A reel spins through the watchlist and stops on tonight's
-  film.
+  film. It can choose only from the films on your services.
 - **Trailer previews.** Resting the mouse on a card plays a short clip.
 - **English and Ukrainian**, picked from the browser's language, with a switch in
   the header. Film data, dates and plurals follow the language too, and films

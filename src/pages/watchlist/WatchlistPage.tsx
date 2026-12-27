@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { MovieSummary } from '@/entities/movie/model'
 import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
@@ -15,8 +15,8 @@ import { Container } from '@/shared/ui/Container'
 import { Dropdown } from '@/shared/ui/Dropdown'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { GlidingList } from '@/shared/ui/GlidingList'
-import { ShuffleIcon } from '@/shared/ui/icons'
 import { HeroText, LetterboxHero } from '@/shared/ui/LetterboxHero'
+import { PickForMe } from './PickForMe'
 import { ProgrammeRow } from './ProgrammeRow'
 import { useText } from '@/shared/i18n'
 
@@ -84,7 +84,8 @@ export function WatchlistPage() {
 
   const saved = useFavorites()
   const [sort, setSort] = useState<WatchlistSort>('added')
-  const [isPicking, setIsPicking] = useState(false)
+  // The films on the reel, while it is open.
+  const [reel, setReel] = useState<MovieSummary[] | null>(null)
   const { rowsRef, leavingIds, remove } = useAnimatedRemoval(saved.length)
   const { byId: details, isComplete } = useMovieDetails(
     saved.map(movie => movie.id),
@@ -101,8 +102,6 @@ export function WatchlistPage() {
     () => sortWatchlist(favorites, sort, id => details.get(id)?.runtime),
     [favorites, sort, details],
   )
-
-  const closePicker = useCallback(() => setIsPicking(false), [])
 
   if (favorites.length === 0) {
     return (
@@ -154,16 +153,7 @@ export function WatchlistPage() {
           </p>
         </HeroText>
 
-        <div className="mt-7">
-          <button
-            type="button"
-            onClick={() => setIsPicking(true)}
-            className={buttonStyles({ variant: 'cta', size: 'lg', icon: 'start', className: 'group/cta' })}
-          >
-            <ShuffleIcon className="transition-transform duration-500 group-hover/cta:rotate-180" />
-            {text.watchlist.pick}
-          </button>
-        </div>
+        <PickForMe movies={favorites} onPick={setReel} />
       </LetterboxHero>
 
       <Container width="narrow" className="py-12">
@@ -201,7 +191,7 @@ export function WatchlistPage() {
         </div>
       </Container>
 
-      {isPicking && <PickerReel movies={favorites} onClose={closePicker} />}
+      {reel && <PickerReel movies={reel} onClose={() => setReel(null)} />}
     </>
   )
 }

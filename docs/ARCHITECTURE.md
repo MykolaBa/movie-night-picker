@@ -34,7 +34,7 @@ src/
 │  ├─ movie/                 MoviePage, MovieHero, CastStrip
 │  ├─ pick/                  PickPage і її екрани: ScenarioStep, BillStep
 │  │                         (+SupportingFilm), DuelStep, WinnerStep; FilmBanner
-│  ├─ watchlist/             WatchlistPage, ProgrammeRow
+│  ├─ watchlist/             WatchlistPage, PickForMe, ProgrammeRow
 │  └─ not-found/             NotFoundPage
 │
 ├─ widgets/                  великі блоки макета
@@ -61,7 +61,7 @@ src/
 │  ├─ model.ts               власна модель (camelCase), toSummary(), getMovieImage()
 │  ├─ dto.ts                 valibot-схеми відповідей TMDB → модель (єдине місце з полями TMDB)
 │  ├─ api.ts                 запити до TMDB, кожен зі своєю схемою
-│  ├─ queries.ts             movieQueries.*, useMovieFeed, useMovieDetails
+│  ├─ queries.ts             movieQueries.*, useMovieFeed, useMovieDetails, useWatchOptions
 │  └─ ui/                    MovieCard (слоти action / footer / renderPreview), MovieMeta
 │
 ├─ shared/                   нічого не знає про фільми
@@ -87,10 +87,10 @@ e2e/
 ├─ test.ts                   спільне для всіх: підставний TMDB, жодних помилок на сторінці
 ├─ browse.e2e.ts             головна, сторінка фільму, мова й тема, помилки
 ├─ search.e2e.ts             пошук і фільтри, зокрема самою клавіатурою
-├─ services.e2e.ts           «Є на моїх сервісах» і пошук на MEGOGO
+├─ services.e2e.ts           «Є на моїх сервісах» на головній і в списку, пошук на MEGOGO
 ├─ watchlist.e2e.ts          список і «Обери за мене»
 ├─ evening.e2e.ts            «Афіша вечора» від сценарію до переможця
-└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на дванадцяти екранах
+└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на тринадцяти екранах
 ```
 
 Вони йдуть проти продакшн-збірки в Chrome, Firefox і WebKit (рушій Safari). Без них
