@@ -10,7 +10,13 @@ import {
   watchRegionsSchema,
   watchServicesSchema,
 } from './dto'
-import type { DiscoverFilters, MoviesPage, Suggestion, SuggestionCriteria } from './model'
+import type {
+  DiscoverFilters,
+  MoviesPage,
+  Services,
+  Suggestion,
+  SuggestionCriteria,
+} from './model'
 
 // TMDB never serves pages beyond 500, whatever totalPages says.
 const MAX_PAGE = 500
@@ -68,6 +74,14 @@ function getVideoLanguages() {
   return [...new Set([getLanguage(), 'en'])].join()
 }
 
+function toServiceParams({ ids, region }: Services) {
+  return {
+    watch_region: region,
+    with_watch_providers: ids.join('|'),
+    with_watch_monetization_types: 'flatrate|free|ads',
+  }
+}
+
 export function discoverMovies(
   { genre, year, sort, services }: DiscoverFilters,
   page: number,
@@ -96,9 +110,7 @@ export function discoverMovies(
   }
 
   if (services) {
-    params.watch_region = services.region
-    params.with_watch_providers = services.ids.join('|')
-    params.with_watch_monetization_types = 'flatrate|free|ads'
+    Object.assign(params, toServiceParams(services))
   }
 
   if (year) {
@@ -141,6 +153,10 @@ export async function getSuggestions(
 
   if (released?.from) {
     params['primary_release_date.gte'] = `${released.from}-01-01`
+  }
+
+  if (criteria.services) {
+    Object.assign(params, toServiceParams(criteria.services))
   }
 
   if (criteria.forChildren) {

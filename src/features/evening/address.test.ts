@@ -6,7 +6,7 @@ import { DEFAULT_SCENARIO } from './scenario'
 const read = (query: string) => readEvening(new URLSearchParams(query))
 
 const EVENING: Evening = {
-  scenario: { who: 'kids', after: 'scare', risk: 'odd', time: 45 },
+  scenario: { who: 'kids', after: 'scare', risk: 'odd', time: 45, where: 'mine' },
   members: [
     { role: 'lead', id: 10681 },
     { role: 'classic', id: 2493 },
@@ -21,8 +21,16 @@ describe('the evening in the address', () => {
     expect(readEvening(new URLSearchParams(toParams(EVENING)))).toEqual(EVENING)
   })
 
+  it('mentions services only when the films are to be on them', () => {
+    const anywhere = { ...EVENING, scenario: DEFAULT_SCENARIO }
+
+    expect(toParams(EVENING)).toHaveProperty('where', 'mine')
+    expect(toParams(anywhere)).not.toHaveProperty('where')
+    expect(read('who=two').scenario.where).toBe('any')
+  })
+
   it('drops values that do not exist', () => {
-    expect(read('who=cat&after=angry&risk=5&time=9000&films=boss-1_lead-x&duel=7')).toEqual({
+    expect(read('who=cat&where=moon&after=angry&risk=5&time=9000&films=boss-1_lead-x&duel=7')).toEqual({
       scenario: DEFAULT_SCENARIO,
       members: [],
       isCasting: false,

@@ -132,6 +132,11 @@ export const en = {
     },
     riskQuestion: 'How much of a risk?',
     risk: { sure: 'Tried and tested', fresh: 'Something newer', odd: 'Surprise me' },
+    whereQuestion: 'Where are the films from?',
+    where: { any: 'Anywhere', mine: 'On my services' },
+    noServices: 'Mark what you use. Until you do, the bill is made from all films.',
+    servicesFirst:
+      'We look here first. If nobody there suits a role, it goes to a film from elsewhere, and the bill says where each one is.',
     timeQuestion: 'How much time is there?',
     endsBy: (time: string) => `over by ${time}`,
     script: {
@@ -152,6 +157,7 @@ export const en = {
         odd: 'Everyone is ready for the unexpected.',
       },
       shorts: 'There is only time for a short.',
+      mine: 'Their own services come first.',
       credits: 'CREDITS',
       by: 'no later than ',
     },

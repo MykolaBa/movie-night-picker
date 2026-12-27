@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { MovieDetails } from '@/entities/movie/model'
+import type { MovieDetails, Services } from '@/entities/movie/model'
 import { movieQueries } from '@/entities/movie/queries'
 import { NotFoundError } from '@/shared/api/tmdb'
 import { getSearches, suitsCompany } from './criteria'
@@ -39,8 +39,9 @@ export async function castRole(
   role: Role,
   scenario: Scenario,
   taken: Set<number>,
+  services?: Services,
 ): Promise<Member | null> {
-  const searches = getSearches(role, scenario, new Date().getFullYear())
+  const searches = getSearches(role, scenario, new Date().getFullYear(), services)
 
   for (const criteria of searches) {
     const found = await queryClient.ensureQueryData(movieQueries.suggestions(criteria))
@@ -83,11 +84,18 @@ export async function castRole(
 export async function castBill(
   queryClient: QueryClient,
   scenario: Scenario,
-  // Told about each role as soon as it has its film.
-  onCast?: (role: Role) => void,
+  {
+    services,
+    onCast,
+  }: {
+    // Where to look for films first.
+    services?: Services
+    // Told about each role as soon as it has its film.
+    onCast?: (role: Role) => void
+  } = {},
 ) {
   const taken = new Set<number>()
-  const lead = await castRole(queryClient, 'lead', scenario, taken)
+  const lead = await castRole(queryClient, 'lead', scenario, taken, services)
 
   if (!lead) {
     for (const time of LONGER.filter(value => value > scenario.time)) {
@@ -103,7 +111,7 @@ export async function castBill(
 
   const others = await Promise.all(
     ROLES.filter(role => role !== 'lead').map(async role => {
-      const member = await castRole(queryClient, role, scenario, taken)
+      const member = await castRole(queryClient, role, scenario, taken, services)
 
       if (member) {
         onCast?.(role)

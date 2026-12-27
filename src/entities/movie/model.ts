@@ -87,12 +87,17 @@ export const SORT_KEYS = ['popular', 'top_rated', 'newest'] as const
 
 export type SortKey = (typeof SORT_KEYS)[number]
 
+// Only films on any of these services (TMDB's numbers), not for extra money.
+export interface Services {
+  ids: number[]
+  region: string
+}
+
 export interface DiscoverFilters {
   genre: string
   year: string
   sort: SortKey
-  // Only films on any of these services (TMDB's numbers), not for extra money.
-  services?: { ids: number[]; region: string }
+  services?: Services
 }
 
 export const DEFAULT_FILTERS: DiscoverFilters = {
@@ -103,6 +108,7 @@ export const DEFAULT_FILTERS: DiscoverFilters = {
 
 // What a suggested film should be like. Genres and keywords are TMDB's numbers.
 export interface SuggestionCriteria {
+  services?: Services
   // Any one of these, or every one with matchAll. Empty means any genre.
   genres: number[]
   matchAll?: boolean

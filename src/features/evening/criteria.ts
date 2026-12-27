@@ -1,4 +1,4 @@
-import type { SuggestionCriteria } from '@/entities/movie/model'
+import type { Services, SuggestionCriteria } from '@/entities/movie/model'
 import { ROLES } from './roles'
 import type { Role } from './roles'
 import { getLength, isShortEvening } from './scenario'
@@ -149,7 +149,7 @@ function getTaste({ who, after, time }: Scenario): Taste {
   return (isShortEvening(time) && SHORT_TASTES[after]) || TASTES[after]
 }
 
-type Demands = Omit<SuggestionCriteria, keyof Taste | 'forChildren' | 'length'>
+type Demands = Omit<SuggestionCriteria, keyof Taste | 'forChildren' | 'length' | 'services'>
 
 // A film older than this many years is a classic, one newer than FRESH fresh.
 const CLASSIC_YEARS = 30
@@ -172,11 +172,21 @@ function getLeadDemands(risk: Risk, year: number): Demands {
 
 // What to search for to fill a role, best first: the next search is used only
 // when the one before found nobody. No searches means the role is left out.
+// With services, their films come first, and others only when none of those fit.
 export function getSearches(
   role: Role,
   scenario: Scenario,
   year: number,
+  services?: Services,
 ): SuggestionCriteria[] {
+  const everywhere = getRoleSearches(role, scenario, year)
+
+  return services
+    ? [...everywhere.map(criteria => ({ ...criteria, services })), ...everywhere]
+    : everywhere
+}
+
+function getRoleSearches(role: Role, scenario: Scenario, year: number): SuggestionCriteria[] {
   const { who, risk, time } = scenario
   const isShort = isShortEvening(time)
   const taste = getTaste(scenario)

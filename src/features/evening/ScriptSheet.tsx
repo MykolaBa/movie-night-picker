@@ -61,7 +61,7 @@ interface Props {
 export function ScriptSheet({ scenario, now, children }: Props) {
   const text = useText()
   const { script, after } = text.evening
-  const { who, risk, time } = scenario
+  const { who, risk, time, where } = scenario
 
   return (
     <section
@@ -83,6 +83,7 @@ export function ScriptSheet({ scenario, now, children }: Props) {
         <p>
           <Mark>{script.risk[risk]}</Mark>
           {isShortEvening(time) && ` ${script.shorts}`}
+          {where === 'mine' && ` ${script.mine}`}
         </p>
         <p className="pt-2 text-center">
           {script.credits}

@@ -14,6 +14,7 @@ import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
 import { FilmLeader } from './FilmLeader'
+import { useEveningServices } from './useEveningServices'
 
 // The least time the screen stays, so that it never just flashes by.
 const MIN_MS = 900
@@ -31,16 +32,20 @@ export function CastingStep({ scenario, onDone, onGiveTime, onChangeScript }: Pr
   const text = useText()
   const now = useNow()
   const queryClient = useQueryClient()
+  const services = useEveningServices(scenario)
   // Roles that already have their film.
   const [ready, setReady] = useState<Role[]>([])
 
   const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ['bill', scenario],
+    queryKey: ['bill', scenario, services],
     queryFn: async () => {
       setReady([])
 
       const [bill] = await Promise.all([
-        castBill(queryClient, scenario, role => setReady(current => [...current, role])),
+        castBill(queryClient, scenario, {
+          services,
+          onCast: role => setReady(current => [...current, role]),
+        }),
         new Promise(resolve => setTimeout(resolve, MIN_MS)),
       ])
 

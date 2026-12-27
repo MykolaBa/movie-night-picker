@@ -163,6 +163,56 @@ test('offers more time when nothing is short enough', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Stop Romance')
 })
 
+test('films on my services come first, the rest say where they are', async ({ page }) => {
+  const main = page.getByRole('main')
+  const lead = page.getByRole('heading', { level: 1 })
+  const service = page.getByRole('button', { name: 'Reelflix' })
+
+  // Unasked, services change nothing.
+  await page.goto('./pick?after=cry')
+  await expect(service).toBeHidden()
+  await page.getByRole('button', { name: 'Make the bill' }).click()
+  await expect(lead).toHaveText('The Last Projectionist')
+  await expect(main).not.toContainText('Reelflix')
+
+  await page.getByRole('button', { name: 'Change the script' }).click()
+  await page.getByRole('radio', { name: 'On my services' }).check()
+  await expect(main).toContainText('Until you do, the bill is made from all films.')
+  await service.click()
+  await expect(service).toHaveAttribute('aria-pressed', 'true')
+  await expect(main).toContainText('If nobody there suits a role')
+  await expectNoSidewaysScroll(page)
+  await page.getByRole('button', { name: 'Make the bill' }).click()
+
+  await expect(lead).toHaveText('Letters to the Lighthouse')
+  await expect(main.getByText('Yours: Reelflix').first()).toBeVisible()
+  // Nothing there suits this role.
+  await expect(main.getByRole('article').filter({ hasText: 'The gamble' })).toContainText(
+    /Orbit of Glass.*Rent or buy/s,
+  )
+  await expectNoSidewaysScroll(page)
+
+  await page.reload()
+  await expect(lead).toHaveText('Letters to the Lighthouse')
+  await expect(main.getByText('Yours: Reelflix').first()).toBeVisible()
+})
+
+test('services without data get a search link on the bill', async ({ page }) => {
+  await page.goto('./pick?after=love&where=mine')
+  await page.getByRole('button', { name: /^Country/ }).click()
+  await page.getByRole('option', { name: 'Ukraine' }).click()
+  await page.getByRole('button', { name: 'MEGOGO' }).click()
+  await expect(page.getByText('There is no data on what MEGOGO has')).toBeVisible()
+  await expect(page.getByText('Until you do')).toBeHidden()
+  await page.getByRole('button', { name: 'Make the bill' }).click()
+
+  const link = page.getByRole('link', { name: 'Search MEGOGO for “Orbit of Glass”' })
+
+  await expect(link).toHaveAttribute('href', /megogo\.net/)
+  // Not covered by the link to the film.
+  await link.click({ trial: true })
+})
+
 test.describe('with motion on', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 

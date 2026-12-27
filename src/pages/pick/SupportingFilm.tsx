@@ -6,10 +6,12 @@ import { MovieMeta } from '@/entities/movie/ui/MovieMeta'
 import { castRole } from '@/features/evening/castBill'
 import type { Member } from '@/features/evening/castBill'
 import type { Scenario } from '@/features/evening/scenario'
+import { WatchStatusLine } from '@/features/where-to-watch/WatchStatusLine'
 import { useText } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { formatRuntime, formatYear } from '@/shared/lib/format'
 import type { CastFilm } from './castMember'
+import { useEveningServices } from './useEveningServices'
 
 interface Props {
   film: CastFilm
@@ -24,6 +26,7 @@ interface Props {
 export function SupportingFilm({ film, argument, scenario, bill, onReplace }: Props) {
   const text = useText()
   const queryClient = useQueryClient()
+  const services = useEveningServices(scenario)
   const { role, movie } = film
   const image = getMovieImage(movie)
   // Films already turned down for this role do not come back.
@@ -38,6 +41,7 @@ export function SupportingFilm({ film, argument, scenario, bill, onReplace }: Pr
         role,
         scenario,
         new Set([...turnedDown.current, ...bill.map(item => item.movie.id)]),
+        services,
       )
     },
   })
@@ -78,6 +82,12 @@ export function SupportingFilm({ film, argument, scenario, bill, onReplace }: Pr
           className="mt-1"
         />
         <p className="mt-2 text-pretty text-[0.9375rem] text-ink/85">{argument}</p>
+        {scenario.where === 'mine' && (
+          // Above the link that covers the card, for the links it may have.
+          <div className="relative z-10 -ml-1 mt-2 w-fit">
+            <WatchStatusLine movie={movie} />
+          </div>
+        )}
       </div>
       <button
         type="button"

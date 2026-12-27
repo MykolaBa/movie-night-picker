@@ -1,7 +1,7 @@
 import type { Member } from './castBill'
 import { readMoves } from './duel'
 import { ROLES } from './roles'
-import { COMPANIES, DEFAULT_SCENARIO, ENDINGS, RISKS, TIME } from './scenario'
+import { COMPANIES, DEFAULT_SCENARIO, ENDINGS, PLACES, RISKS, TIME } from './scenario'
 import type { Scenario } from './scenario'
 
 // The evening in the address of the page:
@@ -54,6 +54,7 @@ export function readEvening(params: URLSearchParams): Evening {
       after: readOne(ENDINGS, params.get('after'), DEFAULT_SCENARIO.after),
       risk: readOne(RISKS, params.get('risk'), DEFAULT_SCENARIO.risk),
       time: readTime(params.get('time')),
+      where: readOne(PLACES, params.get('where'), DEFAULT_SCENARIO.where),
     },
     members,
     isCasting: params.get('films') === '',
@@ -67,6 +68,8 @@ export function toParams({ scenario, members, isCasting, moves }: Evening) {
     after: scenario.after,
     risk: scenario.risk,
     time: String(scenario.time),
+    // Which services, is not said: a link opens with those of whoever follows it.
+    ...(scenario.where === 'mine' && { where: scenario.where }),
     ...((members.length > 0 || isCasting) && {
       films: members.map(({ role, id }) => `${role}-${id}`).join('_'),
     }),

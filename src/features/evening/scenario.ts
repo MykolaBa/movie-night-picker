@@ -1,5 +1,6 @@
 // The evening as the visitor describes it. The names of the answers are in the
-// dictionaries (evening.who, evening.after, evening.risk).
+// dictionaries (evening.who, evening.after, evening.risk,
+// evening.where).
 export const COMPANIES = ['one', 'two', 'pals', 'kids'] as const
 export const ENDINGS = [
   'laugh',
@@ -12,6 +13,8 @@ export const ENDINGS = [
   'scare',
 ] as const
 export const RISKS = ['sure', 'fresh', 'odd'] as const
+// Films from anywhere, or from the visitor's services first.
+export const PLACES = ['any', 'mine'] as const
 
 // Minutes on the slider.
 export const TIME = { min: 30, max: 180 }
@@ -22,6 +25,7 @@ const FULL_LENGTH_FROM = 75
 export type Company = (typeof COMPANIES)[number]
 export type Ending = (typeof ENDINGS)[number]
 export type Risk = (typeof RISKS)[number]
+export type Place = (typeof PLACES)[number]
 
 export interface Scenario {
   who: Company
@@ -30,6 +34,7 @@ export interface Scenario {
   risk: Risk
   // Minutes to spare.
   time: number
+  where: Place
 }
 
 export const DEFAULT_SCENARIO: Scenario = {
@@ -37,6 +42,7 @@ export const DEFAULT_SCENARIO: Scenario = {
   after: 'love',
   risk: 'sure',
   time: 120,
+  where: 'any',
 }
 
 export function isShortEvening(time: number) {

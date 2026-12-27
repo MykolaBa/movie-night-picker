@@ -22,7 +22,8 @@ API, with trailers from YouTube. The design borrows from the cinema: letterboxed
   horse, classic, short, gamble) and with a reason taken from its data. Can't
   decide? The films meet in a duel, two at a time, until one is left. The whole
   game is in the URL, so the Back button takes a choice back. TMDB's own length
-  filter is loose, so every film's length is checked.
+  filter is loose, so every film's length is checked. Films on the visitor's own
+  services can come first; roles nobody there suits go to films from elsewhere.
 - **Search and filters.** Search by title, filter by genre and year, sort by
   popularity, rating or release date. Filters live in the URL, so the browser's
   Back button returns to the same results and a link can be shared.

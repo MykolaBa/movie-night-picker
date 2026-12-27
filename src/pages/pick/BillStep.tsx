@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Member } from '@/features/evening/castBill'
 import type { Scenario } from '@/features/evening/scenario'
+import { WatchStatusLine } from '@/features/where-to-watch/WatchStatusLine'
 import { useText } from '@/shared/i18n'
 import { Button } from '@/shared/ui/Button'
 import { buttonStyles } from '@/shared/ui/buttonStyles'
@@ -55,6 +56,12 @@ export function BillStep({
         >
           {text.picker.watch}
         </Link>
+        {scenario.where === 'mine' && (
+          // Grey would be lost on a bright picture.
+          <div className="[--muted:var(--color-white)]">
+            <WatchStatusLine movie={lead.movie} />
+          </div>
+        )}
       </FilmBanner>
 
       <Container className="py-10">

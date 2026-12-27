@@ -32,7 +32,7 @@ src/
 ├─ pages/                    сторінки: компонують блоки нижчих шарів
 │  ├─ home/                  HomePage, HeroVideo, MyServices
 │  ├─ movie/                 MoviePage, MovieHero, CastStrip
-│  ├─ pick/                  PickPage і її екрани: ScenarioStep, BillStep
+│  ├─ pick/                  PickPage і її екрани: ScenarioStep (+ServicesChoice), BillStep
 │  │                         (+SupportingFilm), DuelStep, WinnerStep; FilmBanner
 │  ├─ watchlist/             WatchlistPage, ProgrammeRow
 │  └─ not-found/             NotFoundPage
@@ -54,7 +54,7 @@ src/
 │  │                         EndingLinks
 │  ├─ where-to-watch/        WhereToWatch, region (країна), RegionMenu, useCountryNames,
 │  │                         premiere, searchLinks; «Є на моїх сервісах»: services (правила),
-│  │                         myServices (вибір відвідувача), ServicePicker, WatchStatusLine
+│  │                         myServices (вибір відвідувача), useServicesHere, ServicePicker, WatchStatusLine
 │  └─ theme/                 store, switchTheme (сторінка розходиться пелюстками затвора), shutter (малює їх)
 │
 ├─ entities/movie/           усе про фільм
@@ -90,7 +90,7 @@ e2e/
 ├─ services.e2e.ts           «Є на моїх сервісах» і пошук на MEGOGO
 ├─ watchlist.e2e.ts          список і «Обери за мене»
 ├─ evening.e2e.ts            «Афіша вечора» від сценарію до переможця
-└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на дванадцяти екранах
+└─ accessibility.e2e.ts      правила WCAG 2.2 AA (axe) на чотирнадцяти екранах
 ```
 
 Вони йдуть проти продакшн-збірки в Chrome, Firefox і WebKit (рушій Safari). Без них
@@ -132,6 +132,9 @@ flowchart LR
   фільтр TMDB пропускає фільми, довші на годину й більше. Якщо на головну роль
   нікого немає, він шукає, скільки часу вистачило б. Поки він працює, видно екран
   кастингу (порожній `films=` в адресі): ролі загоряються, щойно знайдено фільм.
+  З відповіддю «З моїх сервісів» кожна роль шукає спершу там, а якщо нікого немає,
+  то серед усіх фільмів. В адресі є лише `where=mine`: самі сервіси в кожного свої,
+  з `myServices`.
 - **Дуель** не має власного стану: `playDuel(фільми, ходи)` щоразу обчислює її з
   рядка на кшталт `01`. Сценарій, афіша й ходи лежать в адресі
   (`/pick?who=two&after=love&time=120&films=lead-…_dark-…&duel=01`), тож кнопка

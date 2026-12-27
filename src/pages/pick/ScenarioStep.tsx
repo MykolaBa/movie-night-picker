@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChoiceGroup } from '@/features/evening/ChoiceGroup'
-import { COMPANIES, ENDINGS, RISKS } from '@/features/evening/scenario'
+import { COMPANIES, ENDINGS, PLACES, RISKS } from '@/features/evening/scenario'
 import type { Scenario } from '@/features/evening/scenario'
 import { ScriptSheet } from '@/features/evening/ScriptSheet'
 import { TimeSlider } from '@/features/evening/TimeSlider'
@@ -8,13 +8,14 @@ import { useNow } from '@/shared/hooks/useNow'
 import { useText } from '@/shared/i18n'
 import { Button } from '@/shared/ui/Button'
 import { Container } from '@/shared/ui/Container'
+import { ServicesChoice } from './ServicesChoice'
 
 interface Props {
   initial: Scenario
   onCast: (scenario: Scenario) => void
 }
 
-// Three questions and a slider on the left, the script they write on the right.
+// The questions and a slider on the left, the script they write on the right.
 export function ScenarioStep({ initial, onCast }: Props) {
   const text = useText()
   const now = useNow()
@@ -53,6 +54,16 @@ export function ScenarioStep({ initial, onCast }: Props) {
           onChange={risk => change({ risk })}
         />
         <TimeSlider value={scenario.time} onChange={time => change({ time })} now={now} />
+        <div className="space-y-4">
+          <ChoiceGroup
+            label={text.evening.whereQuestion}
+            options={PLACES}
+            names={text.evening.where}
+            value={scenario.where}
+            onChange={where => change({ where })}
+          />
+          {scenario.where === 'mine' && <ServicesChoice />}
+        </div>
       </div>
 
       <ScriptSheet scenario={scenario} now={now}>

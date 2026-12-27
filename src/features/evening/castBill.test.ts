@@ -8,16 +8,25 @@ import { DEFAULT_SCENARIO, TIME } from './scenario'
 import type { Scenario } from './scenario'
 
 const YEAR = new Date().getFullYear()
+const SERVICES = { ids: [8], region: 'UA' }
 
 // The cache is filled beforehand, so nothing is requested: every search of
 // these scenarios finds the same films.
-function createClient(runtimes: Record<number, number>, scenarios: Scenario[]) {
+// (With services, the searches on them find only the films listed for them.)
+function createClient(
+  runtimes: Record<number, number>,
+  scenarios: Scenario[],
+  onServices: number[] = [],
+) {
   const client = new QueryClient()
   const found = Object.keys(runtimes).map(id => ({ id: Number(id), genreIds: [] }))
 
   scenarios.forEach(scenario =>
-    ROLES.flatMap(role => getSearches(role, scenario, YEAR)).forEach(criteria =>
-      client.setQueryData(movieQueries.suggestions(criteria).queryKey, found),
+    ROLES.flatMap(role => getSearches(role, scenario, YEAR, SERVICES)).forEach(criteria =>
+      client.setQueryData(
+        movieQueries.suggestions(criteria).queryKey,
+        criteria.services ? found.filter(({ id }) => onServices.includes(id)) : found,
+      ),
     ),
   )
   Object.entries(runtimes).forEach(([id, runtime]) =>
@@ -46,6 +55,19 @@ describe('castBill', () => {
     expect((await castBill(client, DEFAULT_SCENARIO)).members).toEqual([{ role: 'lead', id: 1 }])
   })
 
+  it('takes films from the services, and fills the roles left from elsewhere', async () => {
+    const films = { 1: 90, 2: 91, 3: 92, 4: 93, 5: 94, 6: 95, 7: 96 }
+    const client = createClient(films, [DEFAULT_SCENARIO], [6, 7])
+    const { members } = await castBill(client, DEFAULT_SCENARIO, { services: SERVICES })
+    const ids = members.map(({ id }) => id)
+
+    expect(members.map(({ role }) => role)).toEqual([...ROLES])
+    expect(new Set(ids).size).toBe(5)
+    expect(ids).toEqual(expect.arrayContaining([6, 7]))
+    // The main role is filled first.
+    expect([6, 7]).toContain(ids[0])
+  })
+
   it('says how much time would be enough', async () => {
     const at = (time: number) => ({ ...DEFAULT_SCENARIO, time })
     const client = createClient({ 1: 110 }, [60, 90, 120].map(at))
@@ -64,6 +86,15 @@ describe('castBill', () => {
 })
 
 describe('castRole', () => {
+  it('goes beyond the services once their films are turned down', async () => {
+    const client = createClient({ 1: 90, 2: 91 }, [DEFAULT_SCENARIO], [2])
+    const cast = (turnedDown: number[]) =>
+      castRole(client, 'dark', DEFAULT_SCENARIO, new Set(turnedDown), SERVICES)
+
+    expect(await cast([])).toEqual({ role: 'dark', id: 2 })
+    expect(await cast([2])).toEqual({ role: 'dark', id: 1 })
+  })
+
   it('does not offer again those already turned down', async () => {
     const client = createClient({ 1: 90, 2: 91 }, [DEFAULT_SCENARIO])
 

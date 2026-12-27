@@ -1,15 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { DEFAULT_FILTERS } from '@/entities/movie/model'
 import type { MovieSummary } from '@/entities/movie/model'
 import { movieQueries, useMovieFeed } from '@/entities/movie/queries'
 import { PickerReel } from '@/features/watchlist/PickerReel'
-import { useMyServices } from '@/features/where-to-watch/myServices'
-import { useRegion } from '@/features/where-to-watch/region'
 import { RegionMenu } from '@/features/where-to-watch/RegionMenu'
-import { getSearchLinks } from '@/features/where-to-watch/searchLinks'
 import { ServicePicker } from '@/features/where-to-watch/ServicePicker'
-import { pickKnown } from '@/features/where-to-watch/services'
+import { useServicesHere } from '@/features/where-to-watch/useServicesHere'
 import { LOCALES, useLanguage, useText } from '@/shared/i18n'
 import { Button } from '@/shared/ui/Button'
 import { ErrorMessage } from '@/shared/ui/ErrorMessage'
@@ -27,16 +23,8 @@ const REEL_MIN_RATING = 6.5
 // right now. Marked services also show on every card and on film pages.
 export function MyServices() {
   const text = useText()
-  const region = useRegion()
-  const mine = useMyServices()
   const listNames = new Intl.ListFormat(LOCALES[useLanguage()])
-  const { data: services = [] } = useQuery(movieQueries.watchServices(region))
-  const providers = pickKnown(services)
-  const searchNames = getSearchLinks(region, '')
-    .map(link => link.name)
-    .filter(name => mine.includes(name))
-  // Services marked in another country do not count in this one.
-  const ids = providers.map(provider => provider.id).filter(id => mine.includes(id))
+  const { region, providers, ids, searchNames } = useServicesHere()
 
   return (
     <section className="mb-14">
